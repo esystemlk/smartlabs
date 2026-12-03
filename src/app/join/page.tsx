@@ -85,9 +85,15 @@ export default function JoinPage() {
               <h2 className="mt-5 text-3xl font-extrabold text-slate-900">Thank you, {f.name.trim().split(' ')[0]}!</h2>
               <p className="mt-3 text-slate-600">We saved your details for <b>{LEAD_COURSES.find(c => c.id === f.courseId)?.name}</b>. Our team will contact you soon.</p>
               <div className="mt-8 grid sm:grid-cols-2 gap-3">
-                <a href="https://wa.me/94774533233" className="h-14 rounded-2xl bg-emerald-600 text-white font-bold inline-flex items-center justify-center gap-2"><MessageCircle size={18} /> WhatsApp us</a>
+                <a href="https://wa.me/94706914652" className="h-14 rounded-2xl bg-emerald-600 text-white font-bold inline-flex items-center justify-center gap-2"><MessageCircle size={18} /> WhatsApp us</a>
                 <Link href="/" className="h-14 rounded-2xl border border-slate-200 font-bold text-slate-800 inline-flex items-center justify-center gap-2">Visit our website <ArrowRight size={18} /></Link>
               </div>
+              <details className="mt-3">
+                <summary className="h-14 rounded-2xl bg-blue-600 text-white font-bold flex items-center justify-center gap-2 cursor-pointer list-none [&::-webkit-details-marker]:hidden"><Phone size={18} /> Call us</summary>
+                <div className="mt-3 grid sm:grid-cols-2 gap-3">
+                  {['077 453 3233', '070 691 4652'].map(n => <a key={n} href={`tel:+94${n.replace(/\s/g, '').slice(1)}`} className="h-14 rounded-2xl border-2 border-blue-200 bg-blue-50 text-blue-700 font-bold inline-flex items-center justify-center gap-2"><Phone size={18} /> {n}</a>)}
+                </div>
+              </details>
               <button onClick={again} className="mt-5 min-h-11 text-sm font-semibold text-blue-700">Add another student</button>
             </div>
           ) : (
