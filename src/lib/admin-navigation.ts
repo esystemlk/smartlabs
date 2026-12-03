@@ -159,6 +159,11 @@ export const adminNavigation: {title:string;items:AdminTool[]}[] = [
     "title": "Student support",
     "items": [
       {
+        "title": "QR Form Students",
+        "description": "Students who scanned the banner QR and asked about IELTS or PTE courses",
+        "href": "/admin/dashboard/stall-leads"
+      },
+      {
         "title": "Certificate Requests",
         "description": "Review and issue PTE certificates",
         "href": "/admin/dashboard/certificates"
