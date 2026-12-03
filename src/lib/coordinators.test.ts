@@ -1,6 +1,6 @@
 // Self-check for the coordinator tracker rules. Run: npx tsx src/lib/coordinators.test.ts
 import assert from 'node:assert/strict';
-import { normalizePhone, monthOf, previousMonth, markDuplicates, summarize, reportCsv, type CoordEntry } from './coordinators';
+import { normalizePhone, monthOf, previousMonth, markDuplicates, summarize, reportCsv, reportHtml, openMonths, pickMonth, upcomingFor, type CoordEntry } from './coordinators';
 
 assert.equal(normalizePhone('077 123 4567'), '+94771234567');
 assert.equal(normalizePhone('+94 77 123 4567'), '+94771234567');
@@ -38,4 +38,20 @@ assert.equal(z.students, 2); assert.equal(z.flagged, 1); assert.equal(z.balance,
 const csv = reportCsv('2026-11', [{ ...list[2], name: 'Perera, "Nimal"' }]);
 assert.ok(csv.startsWith('﻿'));
 assert.ok(csv.includes('"Perera, ""Nimal"""'), 'quotes and commas escaped');
+// Batch months: this month plus three, across a year end; old months stay put and can't be chosen.
+assert.deepEqual(openMonths('2026-11'), ['2026-11', '2026-12', '2027-01', '2027-02']);
+assert.equal(pickMonth(undefined, '2026-12', null, false), '2026-12');
+assert.equal(pickMonth(undefined, '2026-12', '2026-11', false), '2026-11', 'an old open tab keeps the saved month');
+assert.equal(pickMonth('2027-01', '2026-12', '2026-12', false), '2027-01');
+assert.equal(pickMonth('2026-11', '2026-12', '2026-12', false), null);
+assert.equal(pickMonth('2026-11', '2026-12', '2026-11', false), '2026-11', 'unlocked entry keeps its month');
+assert.equal(pickMonth('2026-11', '2026-12', null, true), '2026-11');
+assert.equal(pickMonth('2026-13', '2026-12', null, true), null);
+
+// Added in November for January: listed as upcoming in November, not counted there.
+const early = { ...list[2], month: '2027-01', createdAt: Date.UTC(2026, 10, 20), name: '<b>Kamal</b>' };
+const late = { ...early, createdAt: Date.UTC(2026, 11, 5) };
+assert.deepEqual(upcomingFor('2026-11', [list[2], early, late]), [early]);
+assert.ok(reportCsv('2026-11', [list[2]], undefined, [early]).includes('January 2027'));
+assert.ok(reportHtml('2026-11', [list[2]], [early]).includes('&lt;b&gt;Kamal'), 'names escaped in the email');
 console.log('coordinators: all checks passed');

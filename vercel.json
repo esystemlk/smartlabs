@@ -22,6 +22,10 @@
     },
     {
       "path": "/api/cron/coord-monthly-report",
+      "schedule": "0 19 28-31 * *"
+    },
+    {
+      "path": "/api/cron/coord-monthly-report?run=backup",
       "schedule": "30 3 1 * *"
     },
     {

@@ -49,7 +49,7 @@ export function toEntry(id: string, d: FirebaseFirestore.DocumentData): CoordEnt
     id, coordinatorUid: d.coordinatorUid, coordinatorEmail: d.coordinatorEmail || '', coordinatorName: d.coordinatorName || '',
     name: d.name || '', phone: d.phone || '', email: d.email || '', courseId: d.courseId || '', courseName: d.courseName || '',
     batchId: d.batchId || '', batchName: d.batchName || '', fee: Number(d.fee) || 0, paid: Number(d.paid) || 0,
-    method: d.method || '', paidOn: d.paidOn || '', note: d.note || '', slipPath: d.slipPath || '', month: d.month || '',
+    method: d.method || '', paidOn: d.paidOn || '', note: d.note || '', slipPath: d.slipPath || '', month: d.month || '', movedFrom: d.movedFrom || '',
     createdAt: d.createdAt?.toMillis?.() ?? 0, unlocked: !!d.unlocked, dupDecision: d.dupDecision ?? null,
   };
 }
@@ -60,7 +60,7 @@ export async function allEntriesMarked() {
   return markDuplicates(snap.docs.map(d => toEntry(d.id, d.data())));
 }
 
-/** Coordinators may change their own entries only while that month is open (or the developer unlocked it). */
+/** Coordinators may change their own entries only until that batch month ends (or the developer unlocked it). */
 export async function editable(a: Extract<CoordAccess, { ok: true }>, id: string) {
   const ref = adminDb!.collection(ENTRIES).doc(id);
   const snap = await ref.get();
@@ -68,7 +68,7 @@ export async function editable(a: Extract<CoordAccess, { ok: true }>, id: string
   const d = snap.data()!;
   if (!a.isDev) {
     if (d.coordinatorUid !== a.uid) return { error: 'Entry not found.', status: 404 } as const;
-    if (d.month !== monthOf(Date.now()) && !d.unlocked) return { error: 'This month is closed. Ask the developer to unlock this entry.', status: 423 } as const;
+    if (d.month < monthOf(Date.now()) && !d.unlocked) return { error: 'This month is closed. Ask the developer to unlock this entry.', status: 423 } as const;
   }
   return { ref, data: d } as const;
 }

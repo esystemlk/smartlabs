@@ -1,11 +1,12 @@
 import { NextResponse } from 'next/server';
 import admin from 'firebase-admin';
 import { adminDb } from '@/lib/firebase-admin';
-import { PAYMENT_METHODS, monthOf, normalizePhone } from '@/lib/coordinators';
+import { PAYMENT_METHODS, monthLabel, monthOf, normalizePhone, pickMonth } from '@/lib/coordinators';
 import { COURSES, ENTRIES, coordAccess, editable, slipFile } from '@/lib/server/coordinators';
 
 export const runtime = 'nodejs';
 
+const BAD_MONTH = 'Choose this month or one of the next three months.';
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 /** Validates the student form; returns the clean fields or an error message. */
@@ -35,11 +36,14 @@ async function readStudent(body: any) {
 export async function POST(request: Request) {
   const a = await coordAccess(request);
   if (!a.ok) return NextResponse.json({ error: a.error }, { status: a.status });
-  const s = await readStudent(await request.json().catch(() => ({})));
+  const body = await request.json().catch(() => ({}));
+  const s = await readStudent(body);
   if (typeof s === 'string') return NextResponse.json({ error: s }, { status: 400 });
+  const month = pickMonth(body.month, monthOf(Date.now()), null, a.isDev);
+  if (!month) return NextResponse.json({ error: BAD_MONTH }, { status: 400 });
   const ref = await adminDb!.collection(ENTRIES).add({
     ...s, coordinatorUid: a.uid, coordinatorEmail: a.email, coordinatorName: a.name,
-    month: monthOf(Date.now()), slipPath: '', dupDecision: null, unlocked: false,
+    month, slipPath: '', dupDecision: null, unlocked: false,
     createdAt: admin.firestore.FieldValue.serverTimestamp(), updatedAt: admin.firestore.FieldValue.serverTimestamp(),
   });
   return NextResponse.json({ id: ref.id });
@@ -68,8 +72,12 @@ export async function PATCH(request: Request) {
 
   const s = await readStudent(body);
   if (typeof s === 'string') return NextResponse.json({ error: s }, { status: 400 });
+  const month = pickMonth(body.month, monthOf(Date.now()), e.data.month, a.isDev);
+  if (!month) return NextResponse.json({ error: BAD_MONTH }, { status: 400 });
+  const moved = month !== e.data.month || s.courseId !== e.data.courseId || s.batchId !== e.data.batchId;
+  const movedFrom = moved ? { movedFrom: [e.data.month && monthLabel(e.data.month), e.data.courseName, e.data.batchName].filter(Boolean).join(' · ') } : {};
   // A changed phone number re-opens any earlier duplicate decision.
-  await e.ref.update({ ...s, ...(s.phone !== e.data.phone ? { dupDecision: null } : {}), updatedAt: admin.firestore.FieldValue.serverTimestamp() });
+  await e.ref.update({ ...s, month, ...movedFrom, ...(s.phone !== e.data.phone ? { dupDecision: null } : {}), updatedAt: admin.firestore.FieldValue.serverTimestamp() });
   return NextResponse.json({ ok: true });
 }
 

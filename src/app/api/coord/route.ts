@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { adminDb } from '@/lib/firebase-admin';
-import { monthOf, summarize } from '@/lib/coordinators';
+import { monthOf, openMonths, summarize, type CoordEntry } from '@/lib/coordinators';
 import { COURSES, ENTRIES, allEntriesMarked, coordAccess, getSettings, saveSettings, toEntry } from '@/lib/server/coordinators';
 
 export const runtime = 'nodejs';
@@ -19,6 +19,7 @@ export async function GET(request: Request) {
 
   const courseSnap = await adminDb!.collection(COURSES).orderBy('name').get();
   const courses = courseSnap.docs.map(d => ({ id: d.id, name: d.data().name, batches: d.data().batches || [] }));
+  const monthCounts = (es: CoordEntry[]) => Object.fromEntries(openMonths(monthOf(Date.now())).map(m => [m, es.filter(e => e.month === m).length]));
   const me = { name: a.name, email: a.email, isDev: a.isDev, currentMonth: monthOf(Date.now()) };
 
   if (a.isDev) {
@@ -27,13 +28,14 @@ export async function GET(request: Request) {
     // Duplicates from any month, so a match with an older entry is still visible.
     const dupPhones = new Set(entries.filter(e => e.duplicate).map(e => e.phone));
     const related = all.filter(e => dupPhones.has(e.phone) && e.month !== month);
-    return NextResponse.json({ me, month, courses, entries, related, summary: summarize(entries), settings: await getSettings() }, { headers: NO_STORE });
+    return NextResponse.json({ me, month, courses, entries, related, monthCounts: monthCounts(all), summary: summarize(entries), settings: await getSettings() }, { headers: NO_STORE });
   }
 
   const snap = await adminDb!.collection(ENTRIES).where('coordinatorUid', '==', a.uid).get();
-  const entries = snap.docs.map(d => toEntry(d.id, d.data())).filter(e => e.month === month).sort((x, y) => y.createdAt - x.createdAt);
+  const mine = snap.docs.map(d => toEntry(d.id, d.data()));
+  const entries = mine.filter(e => e.month === month).sort((x, y) => y.createdAt - x.createdAt);
   // Coordinators never see duplicate flags or each other's work.
-  return NextResponse.json({ me, month, courses, entries: entries.map(({ dupDecision, ...e }) => e) }, { headers: NO_STORE });
+  return NextResponse.json({ me, month, courses, monthCounts: monthCounts(mine), entries: entries.map(({ dupDecision, ...e }) => e) }, { headers: NO_STORE });
 }
 
 /** POST (developer): { coordinatorEmails, managementEmails } */
