@@ -1,9 +1,10 @@
 import type { Metadata } from 'next';
-import { Bricolage_Grotesque, Instrument_Serif } from 'next/font/google';
+import localFont from 'next/font/local';
+import { Instrument_Serif } from 'next/font/google';
 import './login.css';
 
 // Same heading fonts as the homepage, loaded only here.
-const bricolage = Bricolage_Grotesque({ subsets: ['latin'], weight: ['700', '800'], variable: '--font-bricolage', display: 'swap' });
+const bricolage = localFont({ src: '../../fonts/bricolage-grotesque-latin.woff2', weight: '700 800', variable: '--font-bricolage', display: 'swap' }); // self-hosted: Google fetch kept failing on Vercel
 const instrument = Instrument_Serif({ subsets: ['latin'], weight: '400', style: ['normal', 'italic'], variable: '--font-instrument', display: 'swap' });
 
 export const metadata: Metadata = {
