@@ -2,6 +2,7 @@
 
 import { z } from 'genkit';
 import { callWithFallback } from '@/ai/genkit';
+import { speakingOverall } from '@/lib/pte-scoring-rules';
 
 /**
  * AI scoring for PTE Academic SPEAKING tasks. The student's recorded audio is
@@ -233,6 +234,7 @@ ${scoringSteps}`,
       config: { temperature: 0.2 },
     });
     if (!output) throw new Error('AI failed to score the recording.');
-    return output;
+    // The AI's own overall ran higher than its sub-scores; compute it in code instead.
+    return { ...output, overall: speakingOverall(input.taskType, output) };
   }, { task: 'server-action' });
 }

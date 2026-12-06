@@ -8,6 +8,7 @@ import { hasCreditFor, deductionFor, type PoolConfig } from '@/lib/services/ai-c
 import { generateWithFailover, AiBusyError } from '@/lib/gemini-fetch';
 import { getCachedScore, putCachedScore, scoreCacheKey } from '@/lib/score-cache';
 import { normalizeEssayResult } from '@/lib/essay-result-normalize';
+import { countWords, pteEssayForm, ESSAY_MAX } from '@/lib/pte-scoring-rules';
 
 // ─── Retry helpers ────────────────────────────────────────────────────────────
 const sleep = (ms: number) => new Promise<void>(r => setTimeout(r, ms));
@@ -132,19 +133,12 @@ SCORE:
   ⚠️ GATE RULE 1: If Content = 0, ALL other criteria MUST be scored 0.
 
 ━━━ 2. FORM (0–2) ━━━
-Before scoring, verify ALL of these:
-  [F1] Count EXACT paragraphs (separated by blank line or clear indent)
-  [F2] Count EXACT word count
-  [F3] Introduction: exactly 2 sentences?
-  [F4] Each body paragraph: approximately 4–6 sentences?
-  [F5] Conclusion: exactly 1 sentence?
-  [F6] Total paragraphs = exactly 4?
-
+Form is decided by WORD COUNT ONLY (official PTE). The server counts the words and gives you the number — use it, do not recount. Paragraph count does NOT change Form.
 SCORE:
-  2: [F1]=4 paragraphs AND [F2]=200–300 words
-  1: [F2]=180–199 or 301–350 words, OR [F1]=3 or 5 paragraphs
-  0: [F2] below 180 or above 350, OR [F1] = 1, 2, or 6+ paragraphs
-  ⚠️ GATE RULE 2: If Form = 0, ALL of DSC, GLR, Vocabulary, Grammar, Spelling MUST be scored 0.
+  2: 200–300 words
+  1: 120–199 or 301–380 words
+  0: below 120 or above 380 words
+  ⚠️ GATE RULE 2: If Form = 0, ALL of DSC, GLR, Vocabulary, Grammar, Spelling MUST be scored 0. (The server enforces this.)
 
 ━━━ 3. DEVELOPMENT, STRUCTURE & COHERENCE — DSC (0–6) ← Human-reviewed ━━━
 Before scoring, check EACH of these items and note your finding:
@@ -377,7 +371,7 @@ Return ONLY valid JSON (no markdown, no text outside the JSON object). overallBa
   "summaryText": "<2-3 sentences of overall honest feedback>",
   "criteria": [
     {"name":"Content","score":<0-6>,"max":6,"color":"#8b5cf6","comment":"<state which content checks passed/failed and why this score was given>"},
-    {"name":"Form","score":<0-2>,"max":2,"color":"#2563eb","comment":"<state exact paragraph count and word count>"},
+    {"name":"Form","score":<0-2>,"max":2,"color":"#2563eb","comment":"<state the word count given and the resulting Form band>"},
     {"name":"Development, Structure & Coherence","score":<0-6>,"max":6,"color":"#10b981","comment":"<state which DSC checks passed/failed — note DSC threshold if score ≤ 3>"},
     {"name":"General Linguistic Range","score":<0-6>,"max":6,"color":"#f59e0b","comment":"<state which sentence types were found and whether structures were controlled>"},
     {"name":"Vocabulary","score":<0-2>,"max":2,"color":"#ec4899","comment":"<list collocations found and note any memorised phrases or repetition>"},
@@ -390,7 +384,7 @@ Return ONLY valid JSON (no markdown, no text outside the JSON object). overallBa
   },
   "structureDetail": {
     "paragraphCount": <number>,
-    "paragraphCountCorrect": <boolean — true only if exactly 4 paragraphs>,
+    "paragraphCountCorrect": <boolean — true if the essay has a clear introduction, body and conclusion>,
     "introduction": "<analysis: exact sentence count, quality of background + thesis statement, what works or is missing>",
     "bodyParagraph1": "<analysis: sentence count, what is the central idea, does the paragraph stay on ONE idea or drift?>",
     "bodyParagraph2": "<analysis: sentence count, what is the central idea, does the paragraph stay on ONE idea or drift?>",
@@ -682,7 +676,7 @@ export async function POST(request: Request) {
     } catch { /* non-fatal */ }
 
     // ── 2. Parse request body ─────────────────────────────────────────────────
-    const { topic, essay, wordCount, requestModelEssay, targetScore } = await request.json();
+    const { topic, essay, requestModelEssay, targetScore } = await request.json();
 
     if (!topic || !essay) {
       return NextResponse.json(
@@ -692,13 +686,15 @@ export async function POST(request: Request) {
     }
 
     // Same essay → same score: reuse the saved result for this exact text and options.
-    const cacheKey = scoreCacheKey('pte-essay', 'v1', [topic, essay, !!requestModelEssay, typeof targetScore === 'number' ? targetScore : null]);
+    const cacheKey = scoreCacheKey('pte-essay', 'v2', [topic, essay, !!requestModelEssay, typeof targetScore === 'number' ? targetScore : null]);
     const cached = await getCachedScore<Record<string, unknown>>(cacheKey);
     if (cached) return NextResponse.json({ ...normalizeEssayResult(cached), _cached: true });
 
+    // Count on the server: the client count and the AI's count are both unreliable.
+    const wordCount = countWords(String(essay));
     let userMessage = `Essay Topic: ${topic}
 
-Student Essay (${wordCount} words):
+Student Essay (${wordCount} words — counted by the server, this is final):
 ${essay}
 
 Now evaluate this essay carefully following all the scoring rules. Be critical, strategic, and realistic in your assessment. Return only valid JSON with no extra text.`;
@@ -773,6 +769,12 @@ Note: Only list criteria in criteriaGaps that are actually below the required th
 
     // Apply official PTE August 2025 gate rules, then calculate band from criteria
     if (parsed.criteria && Array.isArray(parsed.criteria)) {
+      // Fixed maxima, scores clamped to them, and Form from the real word count.
+      parsed.criteria = parsed.criteria.map((c: { name: string; score: number; max: number; comment?: string }) => {
+        const max = ESSAY_MAX[c.name] ?? c.max;
+        if (c.name === 'Form') { const score = pteEssayForm(wordCount); return { ...c, max, score, comment: `${wordCount} words → Form ${score}/2 (200–300 words = 2, 120–199 or 301–380 = 1).` }; }
+        return { ...c, max, score: Math.max(0, Math.min(max, Math.round(Number(c.score) || 0))) };
+      });
       const contentC = parsed.criteria.find((c: { name: string }) => c.name === 'Content');
       const formC    = parsed.criteria.find((c: { name: string }) => c.name === 'Form');
 
