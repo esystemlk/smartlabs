@@ -121,7 +121,7 @@ export default function History() {
                 {g.items.map((r, i) => (
                   <Pressable
                     key={`${r.at}-${i}`}
-                    onPress={() => router.push(`/section/${r.skill}`)}
+                    onPress={() => router.push({ pathname: '/(tabs)/practice', params: { skill: r.skill } })}
                     style={[s.row, i < g.items.length - 1 && s.rowBorder]}
                   >
                     <View style={[s.rowIcon, { backgroundColor: SKILL_COLOR[r.skill] + '18' }]}>

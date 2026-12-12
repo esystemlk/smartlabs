@@ -129,7 +129,7 @@ The app is one Expo codebase for Android and iOS (`bundleIdentifier` and `packag
 | Phase | Scope | Done when |
 |---|---|---|
 | 0 | Branch, theme, components, navigation shell, auth screens | **Done 2026-12-12** on branch `app-rebuild` (not committed): new colourful theme, pill tab bar, re-skinned auth |
-| 1 | Home, Practice hub, all 21 PTE trainers re-skinned, score result, Me + credits view | Every trainer scores via the live API and deducts the same credits as the web |
+| 1 | Home, Practice hub, all 21 PTE trainers re-skinned, score result, Me + credits view | **Built 2026-12-12** on `app-rebuild`; still to check signed in: every trainer scores via the live API and deducts the same credits as the web |
 | 2 | Mock tests (list, runner, results) on `/api/mock/*`, level test | A mock runs end to end and shows on the website dashboard too |
 | 3 | Results + progress synced to Firestore, credits purchase (PayHere), purchases | A sandbox purchase credits the shared account |
 | 4 | Notifications, support, settings/delete account, Sign in with Apple, iOS Google sign-in, IELTS link, polish, Play Store + App Store release | Both store builds approved |

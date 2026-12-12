@@ -3,7 +3,9 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useLocalSearchParams, useNavigation } from 'expo-router';
 import { fetchCatalog, fetchQuestions, type PteTask } from '@/api/questions';
-import { hueFor } from '@/theme';
+import { C } from '@/theme';
+import { SKILLS } from '@/ui/skills';
+import type { SkillKey } from '@/lib/attempts';
 import { trainerFor } from '@/trainers';
 import type { AnyQuestion } from '@/trainers/types';
 import { TrainerHeader, SelectionCard, slate, tint } from '@/ui/web';
@@ -37,6 +39,7 @@ export default function TaskScreen() {
   const navigation = useNavigation();
 
   const [task, setTask] = useState<PteTask | null>(null);
+  const [skill, setSkill] = useState<SkillKey>('speaking');
   const [questions, setQuestions] = useState<AnyQuestion[] | null>(null);
   const [selected, setSelected] = useState<AnyQuestion | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -51,7 +54,9 @@ export default function TaskScreen() {
       try {
         const [c, qs] = await Promise.all([fetchCatalog(), fetchQuestions<AnyQuestion>(taskType!)]);
         if (!alive) return;
-        const found = c.catalog.flatMap((s) => s.tasks).find((t) => t.taskType === taskType) ?? null;
+        const sec = c.catalog.find((s) => s.tasks.some((t) => t.taskType === taskType));
+        const found = sec?.tasks.find((t) => t.taskType === taskType) ?? null;
+        if (sec && sec.id in SKILLS) setSkill(sec.id as SkillKey);
         setTask(found);
         setQuestions(qs.questions);
         if (qs.questions.some((q) => q.group === 'prediction')) setGroup('prediction');
@@ -83,7 +88,8 @@ export default function TaskScreen() {
   if (error) return <Centered><Text style={styles.error}>{error}</Text></Centered>;
   if (!task || !questions) return <Centered><ActivityIndicator color={slate[400]} size="large" /></Centered>;
 
-  const accent = hueFor(task.color);
+  // One colour per skill (blue / yellow / green / red) instead of a hue per task.
+  const accent = SKILLS[skill].fg;
   const Trainer = trainerFor(task.taskType);
   const audio = AUDIO_TASKS.has(task.taskType);
 
@@ -167,17 +173,17 @@ function Centered({ children }: { children: React.ReactNode }) {
 }
 
 const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: slate.white },
+  screen: { flex: 1, backgroundColor: C.bg },
   content: { padding: 18, gap: 18, paddingBottom: 40 },
-  center: { flex: 1, backgroundColor: slate.white, alignItems: 'center', justifyContent: 'center', padding: 24 },
+  center: { flex: 1, backgroundColor: C.bg, alignItems: 'center', justifyContent: 'center', padding: 24 },
   error: { color: slate.red, textAlign: 'center' },
   chooseLabel: { fontSize: 12, fontWeight: '800', letterSpacing: 1, color: slate[500] },
   soon: { alignItems: 'center', gap: 6, padding: 28, borderRadius: 24, borderWidth: 1, borderColor: slate[200], borderStyle: 'dashed', backgroundColor: slate[50] },
   soonTitle: { fontSize: 16, fontWeight: '800', color: slate[700] },
   soonBody: { fontSize: 13, color: slate[400], textAlign: 'center', lineHeight: 19 },
 
-  segment: { flexDirection: 'row', backgroundColor: slate[100], borderRadius: 14, padding: 4, gap: 4 },
-  seg: { flex: 1, paddingVertical: 10, borderRadius: 11, alignItems: 'center' },
+  segment: { flexDirection: 'row', backgroundColor: '#E8EEF5', borderRadius: 999, padding: 4, gap: 4 },
+  seg: { flex: 1, paddingVertical: 11, borderRadius: 999, alignItems: 'center' },
   segText: { fontSize: 13.5, fontWeight: '800', color: slate[600] },
   chips: { gap: 8, paddingVertical: 2 },
   chip: { paddingHorizontal: 14, height: 34, borderRadius: 999, borderWidth: 1, borderColor: slate[200], backgroundColor: '#fff', justifyContent: 'center' },

@@ -8,7 +8,7 @@ import { AuthProvider, useAuth } from '@/auth/AuthContext';
 import { CreditsProvider } from '@/credits/CreditsContext';
 import { SplashHost } from '@/ui/splash';
 import { initNotifications } from '@/lib/notifications';
-import { theme } from '@/theme';
+import { theme, SHADOW } from '@/theme';
 
 /** A consistent header back / close control for pushed screens. */
 function HeaderBack({ label = 'Back', close = false }: { label?: string; close?: boolean }) {
@@ -17,10 +17,11 @@ function HeaderBack({ label = 'Back', close = false }: { label?: string; close?:
     <Pressable
       onPress={() => (router.canGoBack() ? router.back() : router.replace('/(tabs)'))}
       hitSlop={10}
-      style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 2, opacity: pressed ? 0.6 : 1, paddingRight: 8 })}
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      style={({ pressed }) => ({ width: 42, height: 42, borderRadius: 21, backgroundColor: '#FFFFFF', alignItems: 'center', justifyContent: 'center', marginRight: 8, opacity: pressed ? 0.7 : 1, ...SHADOW })}
     >
-      <Ionicons name={close ? 'close' : 'chevron-back'} size={22} color={theme.colors.accent} />
-      <Text style={{ color: theme.colors.accent, fontSize: 16, fontWeight: '700' }}>{label}</Text>
+      <Ionicons name={close ? 'close' : 'arrow-back'} size={20} color={theme.colors.text} />
     </Pressable>
   );
 }
@@ -73,7 +74,7 @@ export default function RootLayout() {
           <AuthGate>
             <Stack
               screenOptions={{
-                headerStyle: { backgroundColor: theme.colors.surface },
+                headerStyle: { backgroundColor: theme.colors.bg },
                 headerTintColor: theme.colors.accent,
                 headerTitleStyle: { color: theme.colors.text, fontWeight: '800' },
                 headerShadowVisible: false,
@@ -85,7 +86,6 @@ export default function RootLayout() {
               <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
               <Stack.Screen name="mock" options={{ headerShown: false }} />
               <Stack.Screen name="settings" options={{ headerShown: false }} />
-              <Stack.Screen name="section/[id]" options={{ headerShown: false }} />
               <Stack.Screen
                 name="practice/[taskType]"
                 options={{ title: 'Practice', headerLeft: () => <HeaderBack label="Practice" /> }}

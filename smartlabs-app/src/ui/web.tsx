@@ -22,21 +22,22 @@ import { PromptPlayer } from '@/audio/player';
 
 // slate palette from the website (bg-white text-slate-900 …)
 export const slate = {
-  900: '#0F172A',
-  800: '#1E293B',
-  700: '#334155',
-  600: '#475569',
-  500: '#64748B',
-  400: '#94A3B8',
-  300: '#CBD5E1',
-  200: '#E2E8F0',
-  100: '#F1F5F9',
-  50: '#F8FAFC',
+  // 2026 app palette (names kept so every trainer re-skins at once)
+  900: '#0F1115',
+  800: '#1B2029',
+  700: '#3D4552',
+  600: '#4A5260',
+  500: '#5B6472',
+  400: '#6B7482',
+  300: '#CFD8E3',
+  200: '#E1E7EF',
+  100: '#F1F4F8',
+  50: '#F5F8FC',
   white: '#FFFFFF',
-  emerald: '#059669',
-  emeraldBg: '#ECFDF5',
-  red: '#DC2626',
-  redBg: '#FEF2F2',
+  emerald: '#12805C',
+  emeraldBg: '#DDF5E9',
+  red: '#C2282E',
+  redBg: '#FFE3E4',
 };
 
 /** Translucent tint of an accent hex (for bg-50 / border-200 style fills). */
@@ -186,7 +187,7 @@ export function PrimaryButton({
     <Pressable
       onPress={onPress}
       disabled={off}
-      style={({ pressed }) => [styles.primaryBtn, { backgroundColor: accent, opacity: off ? 0.5 : pressed ? 0.9 : 1 }]}
+      style={({ pressed }) => [styles.primaryBtn, { backgroundColor: slate[900], opacity: off ? 0.5 : pressed ? 0.9 : 1 }]}
     >
       {loading ? (
         <ActivityIndicator color="#fff" />
@@ -441,7 +442,7 @@ const styles = StyleSheet.create({
   subtitle: { fontSize: 14, color: slate[500], textAlign: 'center', lineHeight: 20, paddingHorizontal: 8 },
   backLink: { flexDirection: 'row', alignItems: 'center', gap: 2, alignSelf: 'flex-start' },
   backText: { fontSize: 13, fontWeight: '700' },
-  selCard: { backgroundColor: slate.white, borderRadius: 22, borderWidth: 1, padding: 18, gap: 8 },
+  selCard: { backgroundColor: slate.white, borderRadius: 24, borderWidth: 1, padding: 18, gap: 8, shadowColor: '#0F172A', shadowOpacity: 0.07, shadowRadius: 18, shadowOffset: { width: 0, height: 8 }, elevation: 3 },
   selTop: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   selIndex: { fontSize: 10, fontWeight: '800', letterSpacing: 1.5 },
   chip: { paddingHorizontal: 8, paddingVertical: 2, borderRadius: 999, borderWidth: 1 },
@@ -451,13 +452,13 @@ const styles = StyleSheet.create({
   audioHint: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   selCta: { flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: 2 },
   selCtaText: { fontSize: 12, fontWeight: '700' },
-  promptPanel: { backgroundColor: slate[50], borderRadius: 22, borderWidth: 1, borderColor: slate[200], padding: 18, gap: 8 },
+  promptPanel: { backgroundColor: slate.white, borderRadius: 24, padding: 20, gap: 8, shadowColor: '#0F172A', shadowOpacity: 0.07, shadowRadius: 18, shadowOffset: { width: 0, height: 8 }, elevation: 3 },
   panelLabel: { fontSize: 11, fontWeight: '800', letterSpacing: 1.5 },
-  promptText: { fontSize: 15, lineHeight: 23, color: slate[700] },
+  promptText: { fontSize: 16, lineHeight: 26, color: slate[800], fontWeight: '500' },
   textarea: {
     backgroundColor: slate.white,
-    borderRadius: 16,
-    borderWidth: 1,
+    borderRadius: 20,
+    borderWidth: 1.5,
     borderColor: slate[200],
     color: slate[900],
     padding: 14,
@@ -470,48 +471,48 @@ const styles = StyleSheet.create({
   checkText: { fontSize: 12, fontWeight: '600' },
   primaryBtn: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8,
-    minHeight: 52, paddingVertical: 14, borderRadius: 16, paddingHorizontal: 24,
+    minHeight: 58, paddingVertical: 16, borderRadius: 999, paddingHorizontal: 26,
   },
-  primaryBtnText: { color: '#fff', fontSize: 15, fontWeight: '800', flexShrink: 1, textAlign: 'center' },
+  primaryBtnText: { color: '#fff', fontSize: 16, fontWeight: '800', flexShrink: 1, textAlign: 'center' },
   audioBtn: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10,
-    minHeight: 52, paddingVertical: 14, borderRadius: 16,
+    minHeight: 54, paddingVertical: 14, borderRadius: 999,
   },
   darkBtn: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8,
-    minHeight: 52, paddingVertical: 14, borderRadius: 16, backgroundColor: slate[900],
+    minHeight: 58, paddingVertical: 16, borderRadius: 999, backgroundColor: slate[900],
   },
   circle: {
-    width: 128, height: 128, borderRadius: 64, borderWidth: 4,
+    width: 148, height: 148, borderRadius: 74, borderWidth: 12,
     backgroundColor: slate.white, alignItems: 'center', justifyContent: 'center',
   },
   circleLabel: { fontSize: 9, fontWeight: '700', letterSpacing: 1, color: slate[400] },
-  circleValue: { fontSize: 38, fontWeight: '800', marginVertical: 1 },
+  circleValue: { fontSize: 44, fontWeight: '800', marginVertical: 1 },
   circleMax: { fontSize: 10, fontWeight: '700', color: slate[400] },
   pctPill: { paddingHorizontal: 12, paddingVertical: 4, borderRadius: 999, borderWidth: 1 },
   pctText: { fontSize: 11, fontWeight: '800' },
-  scoreHeader: { borderRadius: 24, borderWidth: 1, padding: 20, alignItems: 'center' },
+  scoreHeader: { borderRadius: 28, borderWidth: 1, padding: 22, alignItems: 'center' },
   scoreTitle: { fontSize: 19, fontWeight: '800', color: slate[900], textAlign: 'center' },
   scoreText: { fontSize: 14, color: slate[600], lineHeight: 21, textAlign: 'center' },
   pillsRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, justifyContent: 'center' },
   scorePill: {
-    backgroundColor: slate.white, borderRadius: 16, borderWidth: 1, borderColor: slate[200],
-    paddingVertical: 10, paddingHorizontal: 12, alignItems: 'center', minWidth: 72, flexGrow: 1,
+    backgroundColor: slate.white, borderRadius: 20, shadowColor: '#0F172A', shadowOpacity: 0.07, shadowRadius: 18, shadowOffset: { width: 0, height: 8 }, elevation: 3,
+    paddingVertical: 12, paddingHorizontal: 12, alignItems: 'center', minWidth: 72, flexGrow: 1,
   },
   scorePillValue: { fontSize: 20, fontWeight: '800' },
   scorePillMax: { fontSize: 12, color: slate[400] },
   scorePillLabel: { fontSize: 9, fontWeight: '800', letterSpacing: 0.5, color: slate[500], marginTop: 2 },
   sectionHead: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  sectionBar: { width: 20, height: 2, borderRadius: 2 },
+  sectionBar: { width: 20, height: 4, borderRadius: 2 },
   sectionTitle: { fontSize: 13, fontWeight: '800', letterSpacing: 0.5, color: slate[800] },
-  resultCard: { backgroundColor: slate.white, borderRadius: 16, borderWidth: 1, borderColor: slate[200], padding: 14 },
+  resultCard: { backgroundColor: slate.white, borderRadius: 20, padding: 16, shadowColor: '#0F172A', shadowOpacity: 0.07, shadowRadius: 18, shadowOffset: { width: 0, height: 8 }, elevation: 3 },
   bulletRow: { flexDirection: 'row', gap: 8 },
   bulletSymbol: { fontWeight: '800', fontSize: 14 },
   bulletText: { flex: 1, fontSize: 14, color: slate[700], lineHeight: 20 },
   correctionError: { fontSize: 14, color: slate.red, textDecorationLine: 'line-through' },
   correctionFix: { fontSize: 14, color: slate.emerald, fontWeight: '600', marginTop: 2 },
   correctionNote: { fontSize: 12, color: slate[500], marginTop: 4 },
-  modelCard: { backgroundColor: slate.emeraldBg, borderRadius: 16, borderWidth: 1, borderColor: '#A7F3D0', padding: 14 },
+  modelCard: { backgroundColor: slate.emeraldBg, borderRadius: 20, padding: 16 },
   modelText: { fontSize: 14, color: slate[900], fontStyle: 'italic', fontWeight: '600', lineHeight: 22 },
   modelWhy: { fontSize: 12, color: slate[600], marginTop: 8, lineHeight: 18 },
   chipWrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },

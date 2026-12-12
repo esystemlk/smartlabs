@@ -99,7 +99,7 @@ export default function Progress() {
           {SKILL_ORDER.map((k, i) => {
             const v = a.skillScores[k];
             return (
-              <Pressable key={k} onPress={() => router.push(`/section/${k}`)} style={[s.barRow, i < SKILL_ORDER.length - 1 && s.barBorder]}>
+              <Pressable key={k} onPress={() => router.push({ pathname: '/(tabs)/practice', params: { skill: k } })} style={[s.barRow, i < SKILL_ORDER.length - 1 && s.barBorder]}>
                 <Text style={s.barLabel}>{SKILL_LABEL[k]}</Text>
                 <View style={s.barTrack}><ProgressBar pct={v ? (v / 90) * 100 : 0} color={SKILL_COLOR[k]} /></View>
                 <Text style={[s.barValue, { color: v ? C.navy : C.faint }]}>{v ?? '—'}</Text>
@@ -123,7 +123,7 @@ export default function Progress() {
                     <Text style={s.focusLabel}>{taskLabel(w.taskType)}</Text>
                     <Text style={s.focusMeta}>Avg {w.avg} · {w.count} {w.count === 1 ? 'attempt' : 'attempts'}</Text>
                   </View>
-                  <Pressable onPress={() => router.push(`/section/${w.skill}`)} style={[s.focusBtn, { backgroundColor: SKILL_COLOR[w.skill] }]}>
+                  <Pressable onPress={() => router.push({ pathname: '/(tabs)/practice', params: { skill: w.skill } })} style={[s.focusBtn, { backgroundColor: SKILL_COLOR[w.skill] }]}>
                     <Text style={s.focusBtnText}>Practice</Text>
                   </Pressable>
                 </View>

@@ -1,23 +1,17 @@
-import { useAppLayout } from '@/ui/layout';
 import React from 'react';
-import { Linking, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Image, Platform, Pressable, ScrollView, StyleSheet, Text, View, type ImageSourcePropType } from 'react-native';
 import { useRouter } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
+import * as WebBrowser from 'expo-web-browser';
 import { useAuth } from '@/auth/AuthContext';
 import { useCredits } from '@/credits/CreditsContext';
-import { useProfileMeta, totalPaidCredits } from '@/lib/meta';
-import { C } from '@/theme';
+import { useProfileMeta } from '@/lib/meta';
+import { useAppLayout } from '@/ui/layout';
+import { ART } from '@/ui/skills';
+import { API_BASE_URL } from '@/config';
+import { C, SHADOW } from '@/theme';
 
-const MENU: { icon: keyof typeof Ionicons.glyphMap; label: string; route?: string; url?: string }[] = [
-  { icon: 'settings-outline', label: 'Settings', route: '/settings' },
-  { icon: 'mic-outline', label: 'My practice space', route: '/(tabs)/practice' },
-  { icon: 'bar-chart-outline', label: 'My progress', route: '/(tabs)/progress' },
-  { icon: 'document-text-outline', label: 'Explore mock tests', route: '/mock' },
-  { icon: 'help-buoy-outline', label: 'Help & Support', url: 'https://www.smartlabs.lk/contact' },
-];
-
-/** Screen 12 — Profile. */
 export default function Account() {
   const layout = useAppLayout();
   const { user, signOut } = useAuth();
@@ -25,82 +19,90 @@ export default function Account() {
   const meta = useProfileMeta();
   const router = useRouter();
 
-  const name = user?.displayName ?? 'Student';
-  const initial = name.charAt(0).toUpperCase();
-  const paid = totalPaidCredits(credits);
-  const creditLabel = credits.unlimited ? 'Unlimited' : `${paid.toLocaleString()} Credits`;
-  const examLabel = meta.examDate
-    ? meta.examDate.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' })
-    : 'Not set';
+  const name = user?.displayName?.trim() || 'Student';
+  const exam = meta.examDate ? ` · exam ${meta.examDate.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}` : '';
+  const pools = [
+    { label: 'Universal', n: credits.universalPaid },
+    { label: 'Speaking', n: credits.speaking.paid },
+    { label: 'Essay', n: credits.essay.paid },
+    { label: 'SWT', n: credits.swt.paid },
+    { label: 'SST', n: credits.sst.paid },
+  ];
+  const web = (path: string) => () => WebBrowser.openBrowserAsync(`${API_BASE_URL}${path}`);
+  const tiles: { label: string; sub: string; art: ImageSourcePropType; go: () => void }[] = [
+    { label: 'Progress', sub: 'Scores and streak', art: ART.progress, go: () => router.push('/(tabs)/progress') },
+    { label: 'My results', sub: 'Mocks and practice', art: ART.results, go: () => router.push('/(tabs)/tests') },
+    { label: 'History', sub: 'Past attempts', art: ART.level, go: () => router.push('/history') },
+    { label: 'Purchases', sub: 'Receipts', art: ART.purchases, go: web('/my-purchases') },
+    { label: 'Support', sub: 'Help and contact', art: ART.support, go: web('/contact') },
+    { label: 'Settings', sub: 'Goal, reminders', art: ART.settings, go: () => router.push('/settings') },
+  ];
 
   return (
     <SafeAreaView style={s.safe} edges={['top', 'left', 'right']}>
       <ScrollView contentContainerStyle={[s.content, layout.content]} showsVerticalScrollIndicator={false}>
-        <View style={s.titleRow}>
-          <Text style={s.title}>Profile</Text>
-          <Pressable accessibilityRole="button" accessibilityLabel="Settings" style={s.gear} onPress={() => router.push('/settings')}>
-            <Ionicons name="settings-outline" size={20} color={C.slate} />
-          </Pressable>
-        </View>
-
-        {/* Identity */}
-        <View style={s.idCard}>
-          <View style={s.avatar}><Text style={s.avatarText}>{initial}</Text></View>
-          <View style={{ flex: 1 }}>
-            <Text style={s.name}>{name}</Text>
-            <Text style={s.email}>{user?.email}</Text>
+        <View style={s.header}>
+          <View style={s.avatar}><Text style={s.avatarText}>{name.charAt(0).toUpperCase()}</Text></View>
+          <View style={{ flex: 1, gap: 3 }}>
+            <Text style={s.name} numberOfLines={1}>{name}</Text>
+            <Text style={s.meta} numberOfLines={1}>PTE · target {meta.targetScore}{exam}</Text>
           </View>
-        </View>
-
-        {/* Stat cards — tap to edit in Settings */}
-        <View style={[s.statRow, layout.compact && { flexDirection: 'column' }]}>
-          <Pressable style={s.statCard} onPress={() => router.push('/settings')}>
-            <View style={s.statIcon}><Ionicons name="flag" size={16} color={C.blue} /></View>
-            <Text style={s.statLabel}>PTE Target</Text>
-            <Text style={s.statValue}>{meta.targetScore}</Text>
-          </Pressable>
-          <Pressable style={s.statCard} onPress={() => router.push('/settings')}>
-            <View style={[s.statIcon, { backgroundColor: C.writingBg }]}><Ionicons name="calendar" size={16} color={C.writing} /></View>
-            <Text style={s.statLabel}>Exam Date</Text>
-            <Text style={[s.statValue, { fontSize: 15 }]}>{examLabel}</Text>
+          <Pressable accessibilityRole="button" accessibilityLabel="Edit goal and exam date" onPress={() => router.push('/settings')} style={s.round}>
+            <Ionicons name="create-outline" size={19} color={C.ink} />
           </Pressable>
         </View>
 
-        {/* AI Credits */}
-        <Pressable style={[s.creditRow, layout.compact && { flexWrap: 'wrap' }]} onPress={() => !credits.unlimited && router.push('/credits')}>
-          <View style={s.creditIcon}><Ionicons name="flash" size={18} color="#fff" /></View>
-          <View style={{ flex: 1 }}>
-            <Text style={s.creditLabel}>AI Credits</Text>
-            <Text style={s.creditValue}>{creditLabel}</Text>
+        <View style={s.wallet}>
+          <View style={s.walletTop}>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+              <Image source={ART.credits} style={{ width: 32, height: 32 }} resizeMode="contain" />
+              <Text style={s.walletTitle}>My credits</Text>
+            </View>
+            <Text style={s.walletNote}>Shared with smartlabs.lk</Text>
           </View>
-          {!credits.unlimited ? (
-            <View style={s.manage}><Text style={s.manageText}>Manage</Text></View>
+          {credits.unlimited ? (
+            <Text style={s.unlimited}>Unlimited (staff account)</Text>
+          ) : (
+            <View style={s.pools}>
+              {pools.map((p) => (
+                <View key={p.label} style={s.pool}>
+                  <Text style={s.poolN}>{p.n}</Text>
+                  <Text style={s.poolLabel}>{p.label}</Text>
+                </View>
+              ))}
+            </View>
+          )}
+          {/* App Store rule 3.1.1: no in-app web checkout for digital credits on iOS. */}
+          {!credits.unlimited && Platform.OS !== 'ios' ? (
+            <Pressable accessibilityRole="button" onPress={() => router.push('/credits')} style={s.buy}><Text style={s.buyText}>Buy credits</Text></Pressable>
           ) : null}
-        </Pressable>
+        </View>
 
-        {/* Menu */}
-        <View style={s.menu}>
-          {MENU.map((m, i) => (
-            <Pressable
-              accessibilityRole="button"
-              key={m.label}
-              style={[s.menuRow, i < MENU.length - 1 && s.menuBorder]}
-              onPress={() => (m.url ? Linking.openURL(m.url) : m.route ? router.push(m.route as never) : undefined)}
-            >
-              <View style={s.menuIcon}><Ionicons name={m.icon} size={19} color={C.slate} /></View>
-              <Text style={s.menuLabel}>{m.label}</Text>
-              <Ionicons name="chevron-forward" size={18} color={C.faint} />
+        <View style={s.grid}>
+          {tiles.map((t) => (
+            <Pressable key={t.label} accessibilityRole="button" onPress={t.go} style={({ pressed }) => [s.tile, { opacity: pressed ? 0.85 : 1 }]}>
+              <Image source={t.art} style={{ width: 38, height: 38 }} resizeMode="contain" />
+              <View style={{ flexShrink: 1 }}>
+                <Text style={s.tileLabel}>{t.label}</Text>
+                <Text style={s.tileSub} numberOfLines={1}>{t.sub}</Text>
+              </View>
             </Pressable>
           ))}
         </View>
 
-        {/* Sign out */}
-        <Pressable accessibilityRole="button" style={s.signOut} onPress={signOut}>
-          <Ionicons name="log-out-outline" size={19} color={C.danger} />
-          <Text style={s.signOutText}>Sign Out</Text>
-        </Pressable>
-
-        <Text style={s.version}>SmartLabs PTE · same account as smartlabs.lk</Text>
+        <View style={s.list}>
+          <Pressable accessibilityRole="link" onPress={() => WebBrowser.openBrowserAsync('https://ielts.smartlabs.lk')} style={s.listRow}>
+            <Image source={ART.ielts} style={{ width: 30, height: 30 }} resizeMode="contain" />
+            <Text style={s.listLabel}>IELTS Studio</Text>
+            <Ionicons name="open-outline" size={18} color={C.blue} />
+          </Pressable>
+          <View style={s.sep} />
+          <Pressable accessibilityRole="button" onPress={signOut} style={s.listRow}>
+            <Ionicons name="log-out-outline" size={22} color={C.redText} />
+            <Text style={[s.listLabel, { color: C.redText }]}>Log out</Text>
+          </Pressable>
+        </View>
+        <Text style={s.foot}>{user?.email}</Text>
       </ScrollView>
     </SafeAreaView>
   );
@@ -108,37 +110,31 @@ export default function Account() {
 
 const s = StyleSheet.create({
   safe: { flex: 1, backgroundColor: C.bg },
-  content: { padding: 20, paddingBottom: 28 },
-  titleRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  title: { fontSize: 26, fontWeight: '800', color: C.navy },
-  gear: { width: 40, height: 40, borderRadius: 12, backgroundColor: '#fff', borderWidth: 1, borderColor: C.border, alignItems: 'center', justifyContent: 'center' },
-
-  idCard: { flexDirection: 'row', alignItems: 'center', gap: 14, backgroundColor: '#EDEBFF', borderRadius: 24, borderWidth: 1, borderColor: '#E3DFFE', padding: 20, marginTop: 18 },
-  avatar: { width: 54, height: 54, borderRadius: 27, backgroundColor: C.blue, alignItems: 'center', justifyContent: 'center' },
-  avatarText: { color: '#fff', fontSize: 22, fontWeight: '800' },
-  name: { fontSize: 18, fontWeight: '800', color: C.navy },
-  email: { fontSize: 13, color: C.slateLight, marginTop: 2 },
-
-  statRow: { flexDirection: 'row', gap: 12, marginTop: 14 },
-  statCard: { flex: 1, backgroundColor: '#fff', borderRadius: 16, borderWidth: 1, borderColor: C.border, padding: 16 },
-  statIcon: { width: 34, height: 34, borderRadius: 11, backgroundColor: C.tintBlue, alignItems: 'center', justifyContent: 'center' },
-  statLabel: { fontSize: 12, color: C.slateLight, fontWeight: '600', marginTop: 10 },
-  statValue: { fontSize: 20, color: C.navy, fontWeight: '800', marginTop: 2 },
-
-  creditRow: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: '#fff', borderRadius: 16, borderWidth: 1, borderColor: C.border, padding: 16, marginTop: 14 },
-  creditIcon: { width: 40, height: 40, borderRadius: 12, backgroundColor: C.amber, alignItems: 'center', justifyContent: 'center' },
-  creditLabel: { fontSize: 12, color: C.slateLight, fontWeight: '600' },
-  creditValue: { fontSize: 18, color: C.navy, fontWeight: '800' },
-  manage: { backgroundColor: C.tintBlue, paddingHorizontal: 14, paddingVertical: 8, borderRadius: 10 },
-  manageText: { color: C.blue, fontSize: 13, fontWeight: '800' },
-
-  menu: { backgroundColor: '#fff', borderRadius: 16, borderWidth: 1, borderColor: C.border, marginTop: 14, paddingHorizontal: 16 },
-  menuRow: { flexDirection: 'row', alignItems: 'center', gap: 14, paddingVertical: 15 },
-  menuBorder: { borderBottomWidth: 1, borderBottomColor: C.border },
-  menuIcon: { width: 34, height: 34, borderRadius: 10, backgroundColor: C.bg, alignItems: 'center', justifyContent: 'center' },
-  menuLabel: { flex: 1, fontSize: 15, color: C.navy, fontWeight: '600' },
-
-  signOut: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, backgroundColor: C.dangerBg, borderRadius: 14, paddingVertical: 15, marginTop: 18 },
-  signOutText: { color: C.danger, fontSize: 15, fontWeight: '800' },
-  version: { textAlign: 'center', color: C.faint, fontSize: 12, marginTop: 18 },
+  content: { paddingTop: 16, paddingBottom: 24, gap: 16 },
+  header: { flexDirection: 'row', alignItems: 'center', gap: 14 },
+  avatar: { width: 64, height: 64, borderRadius: 32, backgroundColor: C.blueSoft, borderWidth: 4, borderColor: C.white, alignItems: 'center', justifyContent: 'center', ...SHADOW },
+  avatarText: { fontSize: 24, fontWeight: '800', color: C.ink },
+  name: { fontSize: 22, fontWeight: '800', color: C.ink },
+  meta: { fontSize: 13, fontWeight: '600', color: C.slate },
+  round: { width: 44, height: 44, borderRadius: 22, backgroundColor: C.white, alignItems: 'center', justifyContent: 'center', ...SHADOW },
+  wallet: { backgroundColor: C.ink, borderRadius: 26, padding: 18, gap: 14 },
+  walletTop: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 6 },
+  walletTitle: { color: C.white, fontSize: 16, fontWeight: '800' },
+  walletNote: { color: '#B9C2CF', fontSize: 12, fontWeight: '700' },
+  unlimited: { color: C.white, fontSize: 18, fontWeight: '800' },
+  pools: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  pool: { width: '30%', flexGrow: 1, backgroundColor: '#1C2029', borderRadius: 16, paddingVertical: 10, paddingHorizontal: 12 },
+  poolN: { color: C.white, fontSize: 20, fontWeight: '800' },
+  poolLabel: { color: '#B9C2CF', fontSize: 11, fontWeight: '600' },
+  buy: { height: 50, borderRadius: 25, backgroundColor: C.blueFill, alignItems: 'center', justifyContent: 'center' },
+  buyText: { color: C.ink, fontSize: 15, fontWeight: '800' },
+  grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
+  tile: { width: '47%', flexGrow: 1, flexDirection: 'row', alignItems: 'center', gap: 10, padding: 12, borderRadius: 20, backgroundColor: C.white, ...SHADOW, shadowOpacity: 0.05 },
+  tileLabel: { fontSize: 14, fontWeight: '800', color: C.ink },
+  tileSub: { fontSize: 11, fontWeight: '600', color: C.slate },
+  list: { backgroundColor: C.white, borderRadius: 22, ...SHADOW, shadowOpacity: 0.05 },
+  listRow: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 14, paddingHorizontal: 16, minHeight: 56 },
+  listLabel: { flex: 1, fontSize: 15, fontWeight: '800', color: C.ink },
+  sep: { height: 1, backgroundColor: C.border, marginHorizontal: 16 },
+  foot: { textAlign: 'center', color: C.slate, fontSize: 12 },
 });
