@@ -93,6 +93,40 @@ function NativeGoogleButton({ onError }: { onError: (m: string) => void }) {
 
 const NATIVE_GOOGLE_READY = !!(Platform.OS === 'ios' ? extra.googleIosClientId : extra.googleAndroidClientId);
 
+/** Sign in with Apple, iOS only (App Store 4.8 when another social login is offered). */
+function AppleButton({ onError }: { onError: (m: string) => void }) {
+  const { signInWithAppleIdToken } = useAuth();
+  const [available, setAvailable] = useState(false);
+  React.useEffect(() => {
+    if (Platform.OS !== 'ios') return;
+    require('expo-apple-authentication').isAvailableAsync().then(setAvailable).catch(() => {});
+  }, []);
+  if (!available) return null;
+  const Apple = require('expo-apple-authentication');
+  const go = async () => {
+    try {
+      const Crypto = require('expo-crypto');
+      const rawNonce = Crypto.randomUUID();
+      const nonce = await Crypto.digestStringAsync(Crypto.CryptoDigestAlgorithm.SHA256, rawNonce);
+      const r = await Apple.signInAsync({ requestedScopes: [Apple.AppleAuthenticationScope.FULL_NAME, Apple.AppleAuthenticationScope.EMAIL], nonce });
+      if (!r.identityToken) throw new Error('Apple did not return a sign-in token.');
+      const name = [r.fullName?.givenName, r.fullName?.familyName].filter(Boolean).join(' ');
+      await signInWithAppleIdToken(r.identityToken, rawNonce, name || undefined);
+    } catch (e) {
+      if ((e as { code?: string })?.code !== 'ERR_REQUEST_CANCELED') onError(mapAuthError(e));
+    }
+  };
+  return (
+    <Apple.AppleAuthenticationButton
+      buttonType={Apple.AppleAuthenticationButtonType.CONTINUE}
+      buttonStyle={Apple.AppleAuthenticationButtonStyle.BLACK}
+      cornerRadius={999}
+      style={{ width: '100%', height: 54 }}
+      onPress={go}
+    />
+  );
+}
+
 /** Screen 3 — Sign In. */
 export default function Login() {
   const { signIn } = useAuth();
@@ -121,14 +155,15 @@ export default function Login() {
   return (
     <AuthScreen title="Welcome back." subtitle="Your next step toward PTE confidence starts here." eyebrow="GOOD TO SEE YOU AGAIN">
           {/* No dead button: store reviewers reject a sign-in option that can't work (e.g. iOS before its client ID is set). */}
-          {Platform.OS === 'web' || NATIVE_GOOGLE_READY ? (
+          {Platform.OS === 'web' || Platform.OS === 'ios' || NATIVE_GOOGLE_READY ? (
             <>
-              <View style={styles.googleWrap}>
+              <View style={[styles.googleWrap, { gap: 10 }]}>
+                <AppleButton onError={(m) => setError(m || null)} />
                 {Platform.OS === 'web' ? (
                   <WebGoogleButton onError={(m) => setError(m || null)} />
-                ) : (
+                ) : NATIVE_GOOGLE_READY ? (
                   <NativeGoogleButton onError={(m) => setError(m || null)} />
-                )}
+                ) : null}
               </View>
               <View style={styles.dividerRow}>
                 <View style={styles.divider} />

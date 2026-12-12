@@ -1,7 +1,9 @@
 import { useCallback, useEffect, useState } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useFocusEffect } from 'expo-router';
+import { addDoc, collection, getDocs, limit, orderBy, query, serverTimestamp } from 'firebase/firestore';
 import { useAuth } from '@/auth/AuthContext';
+import { db } from '@/firebase';
 
 export type SkillKey = 'speaking' | 'reading' | 'writing' | 'listening';
 export const SKILL_ORDER: SkillKey[] = ['speaking', 'reading', 'writing', 'listening'];
@@ -38,7 +40,7 @@ export const TASK_LABEL: Record<string, string> = {
 };
 export const taskLabel = (t: string) => TASK_LABEL[t] ?? t.replace(/-/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
 
-export async function loadAttempts(uid: string): Promise<Attempt[]> {
+async function loadLocal(uid: string): Promise<Attempt[]> {
   try {
     const raw = await AsyncStorage.getItem(KEY(uid));
     const list = raw ? (JSON.parse(raw) as Attempt[]) : [];
@@ -46,6 +48,30 @@ export async function loadAttempts(uid: string): Promise<Attempt[]> {
   } catch {
     return [];
   }
+}
+
+/**
+ * App practice synced through the website's own activity log
+ * (users/{uid}/activities, owner-create in the live rules), so history follows
+ * the student to a new phone. Offline, the local copy still works.
+ */
+async function loadRemote(uid: string): Promise<Attempt[]> {
+  try {
+    const snap = await getDocs(query(collection(db, 'users', uid, 'activities'), orderBy('timestamp', 'desc'), limit(MAX)));
+    return snap.docs.flatMap((d) => {
+      const m = d.data().metadata ?? {};
+      if (m.source !== 'app' || !SKILL_ORDER.includes(m.skill) || typeof m.taskType !== 'string') return [];
+      return [{ skill: m.skill, taskType: m.taskType, score: Number(m.score) || 0, at: Number(m.at) || 0 }];
+    });
+  } catch {
+    return [];
+  }
+}
+
+export async function loadAttempts(uid: string): Promise<Attempt[]> {
+  const [local, remote] = await Promise.all([loadLocal(uid), loadRemote(uid)]);
+  const seen = new Set(local.map((a) => a.at));
+  return [...local, ...remote.filter((a) => !seen.has(a.at))].sort((a, b) => a.at - b.at);
 }
 
 /**
@@ -61,13 +87,27 @@ export async function recordAttempt(
 ): Promise<void> {
   if (!uid) return;
   const score = Math.max(0, Math.min(90, Math.round((value / (max || 1)) * 90)));
+  const at = Date.now();
   try {
-    const list = await loadAttempts(uid);
-    list.push({ skill, taskType, score, at: Date.now() });
+    const list = await loadLocal(uid);
+    list.push({ skill, taskType, score, at });
     await AsyncStorage.setItem(KEY(uid), JSON.stringify(list.slice(-MAX)));
   } catch {
     /* best effort */
   }
+  // Same records the website writes (recordPracticeResult), so app practice
+  // counts on the web dashboard too. Never blocks or fails the trainer.
+  const title = taskLabel(taskType);
+  const category = skill.charAt(0).toUpperCase() + skill.slice(1);
+  Promise.allSettled([
+    addDoc(collection(db, 'users', uid, 'activities'), {
+      activityType: 'test', title, description: `Scored ${score} on PTE Academic`, timestamp: new Date(at),
+      metadata: { score, testType: 'PTE Academic', source: 'app', skill, taskType, at },
+    }),
+    addDoc(collection(db, 'test_results'), {
+      userId: uid, testId: taskType, testType: 'PTE Academic', category, score, maxScore: 90, completedAt: serverTimestamp(),
+    }),
+  ]);
 }
 
 /* ── Pure analytics ─────────────────────────────────────────────────────── */

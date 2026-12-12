@@ -4,6 +4,7 @@ import { Tabs } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { C } from '@/theme';
+import { useAppLayout } from './layout';
 
 type TabBarProps = Parameters<NonNullable<React.ComponentProps<typeof Tabs>['tabBar']>>[0];
 
@@ -18,6 +19,8 @@ export const TAB_ITEMS: { name: string; label: string; icon: keyof typeof Ionico
 /** Floating dark pill: the active tab is a white pill with its label, the rest are icons. */
 export function PillTabBar({ state, navigation }: TabBarProps) {
   const insets = useSafeAreaInsets();
+  const { width } = useAppLayout();
+  const tight = width < 360; // small phones: slimmer pills so all four fit
   const active = state.routes[state.index]?.name;
   return (
     <View style={[s.wrap, { paddingBottom: Math.max(insets.bottom, 12) }]}>
@@ -37,7 +40,7 @@ export function PillTabBar({ state, navigation }: TabBarProps) {
               accessibilityState={{ selected: focused }}
               accessibilityLabel={item.label}
               onPress={onPress}
-              style={({ pressed }) => [focused ? s.on : s.off, { opacity: pressed ? 0.8 : 1 }]}
+              style={({ pressed }) => [focused ? s.on : s.off, tight && (focused ? { paddingHorizontal: 14 } : { width: 44 }), { opacity: pressed ? 0.8 : 1 }]}
             >
               <Ionicons name={focused ? item.icon : (`${item.icon}-outline` as keyof typeof Ionicons.glyphMap)} size={21} color={focused ? C.ink : '#FFFFFF'} />
               {focused ? <Text style={s.label} numberOfLines={1}>{item.label}</Text> : null}
@@ -53,7 +56,7 @@ const s = StyleSheet.create({
   // In normal flow (not absolute) on the screen colour, so content never hides behind it.
   wrap: { backgroundColor: C.bg, paddingHorizontal: 20, paddingTop: 8 },
   bar: {
-    height: 66, borderRadius: 999, backgroundColor: C.ink, paddingHorizontal: 9,
+    width: '100%', maxWidth: 520, alignSelf: 'center', height: 66, borderRadius: 999, backgroundColor: C.ink, paddingHorizontal: 9,
     flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
     shadowColor: C.ink, shadowOpacity: 0.28, shadowRadius: 20, shadowOffset: { width: 0, height: 12 }, elevation: 10,
   },

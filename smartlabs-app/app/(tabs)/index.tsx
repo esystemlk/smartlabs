@@ -77,15 +77,15 @@ export default function Home() {
 
         <View style={s.grid}>
           {tiles.map((t) => (
-            <Pressable key={t.key} accessibilityRole="button" accessibilityLabel={t.label} onPress={t.go} style={({ pressed }) => [s.tile, { opacity: pressed ? 0.85 : 1 }]}>
+            <Pressable key={t.key} accessibilityRole="button" accessibilityLabel={t.label} onPress={t.go} style={({ pressed }) => [s.tile, layout.wide && { width: '14%' }, { opacity: pressed ? 0.85 : 1 }]}>
               <View style={[s.tileArt, { backgroundColor: t.bg }]}><Image source={t.art} style={s.tileImg} resizeMode="contain" /></View>
-              <Text style={s.tileLabel} numberOfLines={1}>{t.label}</Text>
+              <Text style={s.tileLabel} numberOfLines={2}>{t.label}</Text>
             </Pressable>
           ))}
         </View>
 
-        <View style={s.row}>
-          <Pressable accessibilityRole="button" accessibilityLabel="Exam date" onPress={() => router.push('/settings')} style={s.dateCard}>
+        <View style={[s.row, layout.compact && { flexDirection: 'column' }]}>
+          <Pressable accessibilityRole="button" accessibilityLabel="Exam date" onPress={() => router.push('/settings')} style={[s.dateCard, layout.compact && { width: '100%' }, layout.wide && { width: 200 }]}>
             <Text style={s.dateEyebrow}>Exam day</Text>
             {meta.examDate && daysLeft !== null && daysLeft >= 0 ? (
               <>

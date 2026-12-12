@@ -34,7 +34,7 @@ const OVERLINE: Record<string, string> = {
 };
 
 export default function TaskScreen() {
-  const layout = useAppLayout();
+  const layout = useAppLayout(760); // comfortable reading width on tablets
   const { taskType } = useLocalSearchParams<{ taskType: string }>();
   const navigation = useNavigation();
 

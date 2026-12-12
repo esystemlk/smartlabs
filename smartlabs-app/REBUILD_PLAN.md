@@ -130,9 +130,9 @@ The app is one Expo codebase for Android and iOS (`bundleIdentifier` and `packag
 |---|---|---|
 | 0 | Branch, theme, components, navigation shell, auth screens | **Done 2026-12-12** on branch `app-rebuild` (not committed): new colourful theme, pill tab bar, re-skinned auth |
 | 1 | Home, Practice hub, all 21 PTE trainers re-skinned, score result, Me + credits view | **Built 2026-12-12** on `app-rebuild`; still to check signed in: every trainer scores via the live API and deducts the same credits as the web |
-| 2 | Mock tests (list, runner, results) on `/api/mock/*`, level test | A mock runs end to end and shows on the website dashboard too |
-| 3 | Results + progress synced to Firestore, credits purchase (PayHere), purchases | A sandbox purchase credits the shared account |
-| 4 | Notifications, support, settings/delete account, Sign in with Apple, iOS Google sign-in, IELTS link, polish, Play Store + App Store release | Both store builds approved |
+| 2 | Mock tests (list, runner, results) on `/api/mock/*`, level test | **Built 2026-12-12.** Writing mocks native; full PTE mock + level test open smartlabs.lk. Still to check: one real mock end to end |
+| 3 | Results + progress synced to Firestore, credits purchase (PayHere), purchases | **Built 2026-12-12.** Practice syncs via `users/{uid}/activities` + `test_results` (live rules, no change). Payments: owner chose **balance only** on both stores (2026-12-12) — Play's payments policy forbids selling or linking to buy digital credits outside Play Billing; students buy on smartlabs.lk |
+| 4 | Notifications, support, settings/delete account, Sign in with Apple, iOS Google sign-in, IELTS link, polish, Play Store + App Store release | **Partly built 2026-12-12:** in-app delete account, Sign in with Apple (needs Apple provider on in Firebase + Apple developer setup), phones + tablets + rotation. Left: iOS Google client ID, store listings, release builds |
 
 ## 9. Questions that change the plan
 

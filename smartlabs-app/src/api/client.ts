@@ -30,6 +30,8 @@ const AI_TIMEOUT_MS = 150_000;
 
 /** Longer budget for the AI scoring endpoints, which legitimately run slowly. */
 function timeoutFor(path: string): number {
+  // Mock submit marks all 8 answers one after another (server maxDuration 300s).
+  if (path === '/api/mock/submit') return 310_000;
   return path.startsWith('/api/score') ? AI_TIMEOUT_MS : DEFAULT_TIMEOUT_MS;
 }
 

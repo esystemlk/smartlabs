@@ -102,7 +102,7 @@ export default function Practice() {
         ) : rows.length === 0 ? (
           <View style={s.state}><Text style={s.stateText}>No tasks match “{query}”.</Text></View>
         ) : (
-          <View style={{ gap: 10 }}>
+          <View style={{ gap: 10, flexDirection: 'row', flexWrap: 'wrap' }}>
             {rows.map(({ task, skill: sk }) => {
               const ok = isImplemented(task.taskType);
               const ai = task.scoring === 'ai';
@@ -113,7 +113,7 @@ export default function Practice() {
                   accessibilityState={{ disabled: !ok }}
                   disabled={!ok}
                   onPress={() => router.push(`/practice/${task.taskType}`)}
-                  style={({ pressed }) => [s.row, { opacity: !ok ? 0.55 : pressed ? 0.85 : 1 }]}
+                  style={({ pressed }) => [s.row, { width: layout.wide ? '48%' : '100%', flexGrow: 1 }, { opacity: !ok ? 0.55 : pressed ? 0.85 : 1 }]}
                 >
                   <View style={[s.code, { backgroundColor: SKILLS[sk].bg }]}><Text style={[s.codeText, { color: SKILLS[sk].fg }]}>{abbr(task.label)}</Text></View>
                   <View style={{ flex: 1, gap: 5 }}>

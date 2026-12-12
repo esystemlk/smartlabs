@@ -9,6 +9,7 @@ import {
   updateProfile,
   signOut as fbSignOut,
   GoogleAuthProvider,
+  OAuthProvider,
   signInWithPopup,
   signInWithCredential,
   type User,
@@ -32,6 +33,7 @@ interface AuthState {
   signInWithGoogleWeb: () => Promise<void>;
   /** Native: finish Google sign-in with an id token from expo-auth-session. */
   signInWithGoogleIdToken: (idToken: string) => Promise<void>;
+  signInWithAppleIdToken: (idToken: string, rawNonce: string, fullName?: string) => Promise<void>;
 }
 
 const AuthContext = createContext<AuthState | undefined>(undefined);
@@ -146,9 +148,17 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     await ensureUserDoc(cred);
   };
 
+  // Sign in with Apple (App Store 4.8). Apple only sends the name on the very first sign-in.
+  const signInWithAppleIdToken = async (idToken: string, rawNonce: string, fullName?: string) => {
+    const credential = new OAuthProvider('apple.com').credential({ idToken, rawNonce });
+    const cred = await signInWithCredential(auth, credential);
+    if (fullName && !cred.user.displayName) await updateProfile(cred.user, { displayName: fullName });
+    await ensureUserDoc(cred);
+  };
+
   return (
     <AuthContext.Provider
-      value={{ user, initializing, signIn, signUp, resetPassword, resendVerification, updateName, signOut, signInWithGoogleWeb, signInWithGoogleIdToken }}
+      value={{ user, initializing, signIn, signUp, resetPassword, resendVerification, updateName, signOut, signInWithGoogleWeb, signInWithGoogleIdToken, signInWithAppleIdToken }}
     >
       {children}
     </AuthContext.Provider>

@@ -84,8 +84,9 @@ export default function RootLayout() {
             >
               <Stack.Screen name="(auth)" options={{ headerShown: false }} />
               <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-              <Stack.Screen name="mock" options={{ headerShown: false }} />
+              <Stack.Screen name="mock/[id]" options={{ headerShown: false, gestureEnabled: false }} />
               <Stack.Screen name="settings" options={{ headerShown: false }} />
+              <Stack.Screen name="delete-account" options={{ headerShown: false }} />
               <Stack.Screen
                 name="practice/[taskType]"
                 options={{ title: 'Practice', headerLeft: () => <HeaderBack label="Practice" /> }}

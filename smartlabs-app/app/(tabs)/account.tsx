@@ -1,5 +1,5 @@
 import React from 'react';
-import { Image, Platform, Pressable, ScrollView, StyleSheet, Text, View, type ImageSourcePropType } from 'react-native';
+import { Image, Pressable, ScrollView, StyleSheet, Text, View, type ImageSourcePropType } from 'react-native';
 import { useRouter } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
@@ -13,7 +13,7 @@ import { API_BASE_URL } from '@/config';
 import { C, SHADOW } from '@/theme';
 
 export default function Account() {
-  const layout = useAppLayout();
+  const layout = useAppLayout(860);
   const { user, signOut } = useAuth();
   const credits = useCredits();
   const meta = useProfileMeta();
@@ -72,15 +72,13 @@ export default function Account() {
               ))}
             </View>
           )}
-          {/* App Store rule 3.1.1: no in-app web checkout for digital credits on iOS. */}
-          {!credits.unlimited && Platform.OS !== 'ios' ? (
-            <Pressable accessibilityRole="button" onPress={() => router.push('/credits')} style={s.buy}><Text style={s.buyText}>Buy credits</Text></Pressable>
-          ) : null}
+          {/* Play payments policy + App Store 3.1.1: no selling or linking to buy digital credits in the app. */}
+          <Pressable accessibilityRole="button" onPress={() => router.push('/credits')} style={s.buy}><Text style={s.buyText}>What credits cover</Text></Pressable>
         </View>
 
         <View style={s.grid}>
           {tiles.map((t) => (
-            <Pressable key={t.label} accessibilityRole="button" onPress={t.go} style={({ pressed }) => [s.tile, { opacity: pressed ? 0.85 : 1 }]}>
+            <Pressable key={t.label} accessibilityRole="button" onPress={t.go} style={({ pressed }) => [s.tile, layout.wide && { width: '31%' }, { opacity: pressed ? 0.85 : 1 }]}>
               <Image source={t.art} style={{ width: 38, height: 38 }} resizeMode="contain" />
               <View style={{ flexShrink: 1 }}>
                 <Text style={s.tileLabel}>{t.label}</Text>
@@ -95,6 +93,12 @@ export default function Account() {
             <Image source={ART.ielts} style={{ width: 30, height: 30 }} resizeMode="contain" />
             <Text style={s.listLabel}>IELTS Studio</Text>
             <Ionicons name="open-outline" size={18} color={C.blue} />
+          </Pressable>
+          <View style={s.sep} />
+          <Pressable accessibilityRole="button" onPress={() => router.push('/delete-account')} style={s.listRow}>
+            <Ionicons name="trash-outline" size={22} color={C.slate} />
+            <Text style={s.listLabel}>Delete account</Text>
+            <Ionicons name="chevron-forward" size={18} color={C.faint} />
           </Pressable>
           <View style={s.sep} />
           <Pressable accessibilityRole="button" onPress={signOut} style={s.listRow}>
