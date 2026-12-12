@@ -91,7 +91,7 @@ function NativeGoogleButton({ onError }: { onError: (m: string) => void }) {
   return <GoogleButtonShell onPress={go} loading={loading} />;
 }
 
-const NATIVE_GOOGLE_READY = !!(extra.googleAndroidClientId || extra.googleIosClientId);
+const NATIVE_GOOGLE_READY = !!(Platform.OS === 'ios' ? extra.googleIosClientId : extra.googleAndroidClientId);
 
 /** Screen 3 — Sign In. */
 export default function Login() {
@@ -120,21 +120,23 @@ export default function Login() {
 
   return (
     <AuthScreen title="Welcome back." subtitle="Your next step toward PTE confidence starts here." eyebrow="GOOD TO SEE YOU AGAIN">
-          <View style={styles.googleWrap}>
-            {Platform.OS === 'web' ? (
-              <WebGoogleButton onError={(m) => setError(m || null)} />
-            ) : NATIVE_GOOGLE_READY ? (
-              <NativeGoogleButton onError={(m) => setError(m || null)} />
-            ) : (
-              <GoogleButtonShell disabled />
-            )}
-          </View>
-
-          <View style={styles.dividerRow}>
-            <View style={styles.divider} />
-            <Text style={styles.dividerText}>OR</Text>
-            <View style={styles.divider} />
-          </View>
+          {/* No dead button: store reviewers reject a sign-in option that can't work (e.g. iOS before its client ID is set). */}
+          {Platform.OS === 'web' || NATIVE_GOOGLE_READY ? (
+            <>
+              <View style={styles.googleWrap}>
+                {Platform.OS === 'web' ? (
+                  <WebGoogleButton onError={(m) => setError(m || null)} />
+                ) : (
+                  <NativeGoogleButton onError={(m) => setError(m || null)} />
+                )}
+              </View>
+              <View style={styles.dividerRow}>
+                <View style={styles.divider} />
+                <Text style={styles.dividerText}>OR</Text>
+                <View style={styles.divider} />
+              </View>
+            </>
+          ) : null}
 
           <View style={{ gap: 16 }}>
             <AuthField

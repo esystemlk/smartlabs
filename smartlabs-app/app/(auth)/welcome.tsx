@@ -24,7 +24,7 @@ export default function Welcome() {
       <View style={[s.main, layout.wide && s.wide]}>
         <View style={[s.visual, layout.wide && { flex: 1.1 }]}>
           <StudyArtwork />
-          <View style={s.caption}><View style={s.spark}><Ionicons name="sparkles" size={20} color={C.blue} /></View><View style={{ flex: 1 }}><Text style={s.captionTitle}>A smarter way to practice</Text><Text style={s.captionBody}>Your ambition. Your pace. Your journey.</Text></View></View>
+          <View style={s.caption}><View style={s.spark}><Ionicons name="sparkles" size={20} color={C.yellowText} /></View><View style={{ flex: 1 }}><Text style={s.captionTitle}>A smarter way to practice</Text><Text style={s.captionBody}>Your ambition. Your pace. Your journey.</Text></View></View>
         </View>
         <View style={[s.copy, layout.wide && { flex: 1 }]}>
           <Text style={s.eyebrow}>{slide.label}</Text>
@@ -33,7 +33,7 @@ export default function Welcome() {
           <SkillTags />
           <View style={s.steps}>
             <View style={s.dots}>{SLIDES.map((_, i) => <Pressable key={i} accessibilityRole="button" accessibilityLabel={`Introduction ${i + 1} of 3`} accessibilityState={{ selected: i === index }} onPress={() => setIndex(i)} style={s.dotTouch}><View style={[s.dot, i === index && s.activeDot]} /></Pressable>)}</View>
-            <Pressable accessibilityRole="button" accessibilityLabel="Next introduction" onPress={() => setIndex((index + 1) % SLIDES.length)} style={s.next}><Ionicons name="arrow-forward" color={C.blue} size={21} /></Pressable>
+            <Pressable accessibilityRole="button" accessibilityLabel="Next introduction" onPress={() => setIndex((index + 1) % SLIDES.length)} style={s.next}><Ionicons name="arrow-forward" color={C.ink} size={21} /></Pressable>
           </View>
           <GradientButton label="Start my journey" icon="arrow-forward" onPress={() => router.push('/(auth)/signup')} />
           <View style={s.signin}><Text style={s.bodySmall}>Already part of SmartLabs?</Text><Pressable accessibilityRole="button" onPress={() => router.push('/(auth)/login')} style={s.signinButton}><Text style={s.link}>Sign in</Text></Pressable></View>
@@ -46,13 +46,13 @@ const s = StyleSheet.create({
   safe: { flex: 1, backgroundColor: C.bg },
   scroll: { flexGrow: 1, paddingTop: 16, paddingBottom: 22 },
   header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12, marginBottom: 28, flexWrap: 'wrap' },
-  pte: { backgroundColor: '#E9E6FF', borderRadius: 10, paddingHorizontal: 10, paddingVertical: 7 },
-  pteText: { fontSize: 9, fontWeight: '800', letterSpacing: 1, color: C.listening },
+  pte: { backgroundColor: C.yellowTint, borderRadius: 999, paddingHorizontal: 10, paddingVertical: 7 },
+  pteText: { fontSize: 9, fontWeight: '800', letterSpacing: 1, color: C.yellowText },
   main: { width: '100%', maxWidth: 520, alignSelf: 'center', gap: 26, flexGrow: 1, justifyContent: 'center' },
   wide: { flexDirection: 'row', alignItems: 'center', maxWidth: 1100, gap: 44 },
   visual: { minWidth: 0 }, copy: { minWidth: 0 },
-  caption: { flexDirection: 'row', alignItems: 'center', gap: 12, marginHorizontal: 12, marginTop: -18, backgroundColor: C.white, borderRadius: 18, padding: 14, borderWidth: 1, borderColor: C.border, shadowColor: '#413799', shadowOpacity: 0.08, shadowRadius: 18, shadowOffset: { width: 0, height: 8 }, elevation: 3 },
-  spark: { width: 42, height: 42, borderRadius: 14, backgroundColor: C.tintBlue, justifyContent: 'center', alignItems: 'center' },
+  caption: { flexDirection: 'row', alignItems: 'center', gap: 12, marginHorizontal: 12, marginTop: -18, backgroundColor: C.white, borderRadius: 18, padding: 14, shadowColor: '#0F172A', shadowOpacity: 0.08, shadowRadius: 18, shadowOffset: { width: 0, height: 8 }, elevation: 3 },
+  spark: { width: 42, height: 42, borderRadius: 14, backgroundColor: C.yellowTint, justifyContent: 'center', alignItems: 'center' },
   captionTitle: { fontSize: 14, fontWeight: '800', color: C.navy },
   captionBody: { fontSize: 11, color: C.slate, marginTop: 3, lineHeight: 16 },
   eyebrow: { fontSize: 10, fontWeight: '800', color: C.blue, letterSpacing: 1.6, marginBottom: 12 },
@@ -61,9 +61,9 @@ const s = StyleSheet.create({
   steps: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginVertical: 12 },
   dots: { flexDirection: 'row' },
   dotTouch: { minWidth: 36, height: 44, alignItems: 'center', justifyContent: 'center' },
-  dot: { height: 7, width: 7, borderRadius: 4, backgroundColor: '#CBCFE5' },
-  activeDot: { width: 25, backgroundColor: C.blue },
-  next: { width: 44, height: 44, borderRadius: 15, borderWidth: 1, borderColor: C.borderStrong, alignItems: 'center', justifyContent: 'center' },
+  dot: { height: 7, width: 7, borderRadius: 4, backgroundColor: C.blueSoft },
+  activeDot: { width: 25, backgroundColor: C.ink },
+  next: { width: 44, height: 44, borderRadius: 999, backgroundColor: C.blueSoft, alignItems: 'center', justifyContent: 'center' },
   signin: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'center', gap: 5, marginTop: 12 },
   bodySmall: { color: C.slate, fontSize: 13 },
   signinButton: { minHeight: 44, justifyContent: 'center', paddingHorizontal: 5 },

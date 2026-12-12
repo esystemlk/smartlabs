@@ -71,7 +71,7 @@ export function Splash() {
   const sweepLeft = sweep.interpolate({ inputRange: [0, 1], outputRange: ['-40%', '100%'] });
 
   return (
-    <LinearGradient colors={['#0B1E52', '#12296B', '#0A183F']} start={{ x: 0.1, y: 0 }} end={{ x: 0.9, y: 1 }} style={s.root}>
+    <LinearGradient colors={['#0F1115', '#16202E', '#0F1115']} start={{ x: 0.1, y: 0 }} end={{ x: 0.9, y: 1 }} style={s.root}>
       {/* corner glazes for depth */}
       <View style={[s.glaze, { top: -140, right: -120, backgroundColor: 'rgba(64,110,220,0.20)' }]} />
       <View style={[s.glaze, { bottom: -160, left: -120, backgroundColor: 'rgba(20,40,110,0.35)' }]} />

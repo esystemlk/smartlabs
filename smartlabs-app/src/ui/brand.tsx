@@ -11,11 +11,10 @@ import {
   type TextInputProps,
   type ViewStyle,
 } from 'react-native';
-import { LinearGradient } from 'expo-linear-gradient';
 import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import Svg, { Circle } from 'react-native-svg';
-import { C, GRADIENTS } from '@/theme';
+import { C, SHADOW } from '@/theme';
 
 /** Frame the original wordmark without its large transparent vertical margins. */
 export function Logo({ height = 40 }: { height?: number }) {
@@ -29,7 +28,7 @@ export function Logo({ height = 40 }: { height?: number }) {
   );
 }
 
-/** Full-width primary button with the brand gradient. */
+/** Full-width primary button: the big black pill. */
 export function GradientButton({
   label,
   onPress,
@@ -48,7 +47,7 @@ export function GradientButton({
   const off = disabled || loading;
   return (
     <Pressable accessibilityRole="button" accessibilityState={{ disabled: !!off, busy: !!loading }} onPress={onPress} disabled={off} style={({ pressed }) => [{ opacity: off ? 0.55 : pressed ? 0.9 : 1, transform: [{ scale: pressed ? 0.985 : 1 }] }, style]}>
-      <LinearGradient colors={GRADIENTS.button} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={s.gBtn}>
+      <View style={s.gBtn}>
         {loading ? (
           <ActivityIndicator color="#fff" />
         ) : (
@@ -57,7 +56,7 @@ export function GradientButton({
             <Text style={s.gBtnText}>{label}</Text>
           </View>
         )}
-      </LinearGradient>
+      </View>
     </Pressable>
   );
 }
@@ -97,7 +96,7 @@ export function AuthField({
   return (
     <View style={{ gap: 7 }}>
       {label ? <Text style={s.fieldLabel}>{label}</Text> : null}
-      <View style={[s.fieldBox, focused && { borderColor: C.blue, backgroundColor: C.tintBlueSoft }]}>
+      <View style={[s.fieldBox, focused && { borderColor: C.blueFill, backgroundColor: C.tintBlueSoft }]}>
         {icon ? <Ionicons name={icon} size={18} color={C.slateLight} /> : null}
         <TextInput
           accessibilityLabel={label}
@@ -201,23 +200,23 @@ export function ScreenHeader({
 }
 
 const s = StyleSheet.create({
-  gBtn: { minHeight: 56, paddingVertical: 16, borderRadius: 18, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 20 },
+  gBtn: { minHeight: 58, paddingVertical: 16, borderRadius: 999, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 22, backgroundColor: C.ink },
   gBtnRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  gBtnText: { color: '#fff', fontSize: 16, fontWeight: '700', flexShrink: 1, textAlign: 'center' },
+  gBtnText: { color: '#fff', fontSize: 16, fontWeight: '800', flexShrink: 1, textAlign: 'center' },
   outline: {
-    minHeight: 52, paddingVertical: 12, borderRadius: 16, borderWidth: 1.5, alignItems: 'center', justifyContent: 'center',
-    flexDirection: 'row', gap: 8, paddingHorizontal: 16, backgroundColor: '#fff',
+    minHeight: 52, paddingVertical: 12, borderRadius: 999, borderWidth: 1.5, alignItems: 'center', justifyContent: 'center',
+    flexDirection: 'row', gap: 8, paddingHorizontal: 18, backgroundColor: '#fff',
   },
-  outlineText: { fontSize: 15, fontWeight: '700', flexShrink: 1, textAlign: 'center' },
-  card: { backgroundColor: C.card, borderRadius: 18, borderWidth: 1, borderColor: C.border, padding: 18 },
+  outlineText: { fontSize: 15, fontWeight: '800', flexShrink: 1, textAlign: 'center' },
+  card: { backgroundColor: C.card, borderRadius: 24, padding: 18, ...SHADOW },
   fieldLabel: { color: C.slate, fontSize: 13, fontWeight: '700' },
   fieldBox: {
-    flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 58, borderRadius: 16,
-    borderWidth: 1, borderColor: C.borderStrong, backgroundColor: '#fff', paddingHorizontal: 14,
+    flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 56, borderRadius: 18,
+    borderWidth: 1.5, borderColor: C.borderStrong, backgroundColor: '#fff', paddingHorizontal: 16,
   },
-  fieldInput: { flex: 1, minWidth: 0, fontSize: 16, color: C.navy, paddingVertical: 17 },
-  header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', height: 48, marginBottom: 6 },
-  backBtn: { width: 38, height: 38, borderRadius: 12, backgroundColor: '#fff', borderWidth: 1, borderColor: C.border, alignItems: 'center', justifyContent: 'center' },
+  fieldInput: { flex: 1, minWidth: 0, fontSize: 16, color: C.navy, paddingVertical: 16 },
+  header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', height: 52, marginBottom: 6 },
+  backBtn: { width: 44, height: 44, borderRadius: 999, backgroundColor: '#fff', alignItems: 'center', justifyContent: 'center', ...SHADOW },
   headerTitle: { flex: 1, textAlign: 'center', fontSize: 17, fontWeight: '800', color: C.navy },
-  headerRight: { minWidth: 38, alignItems: 'flex-end' },
+  headerRight: { minWidth: 44, alignItems: 'flex-end' },
 });

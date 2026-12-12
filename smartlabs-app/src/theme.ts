@@ -13,38 +13,27 @@
  */
 export const theme = {
   colors: {
-    bg: '#F6F7FF', // Soft lavender canvas shared with the mobile app.
-    surface: '#FFFFFF', // --card 0 0% 100%
-    surfaceAlt: '#F1F5F9', // --muted / --secondary 210 40% 96.1%
-    border: '#E2E8F0', // --border 214 32% 91%
-    text: '#0A0A0B', // --foreground 240 10% 3.9%
-    textMuted: '#71717A', // --muted-foreground 240 3.8% 46.1%
-    textFaint: '#A1A1AA',
-    accent: '#3B82F6', // --primary 217 91% 60%
-    accentDeep: '#2563EB',
-    accentSoft: 'rgba(59, 130, 246, 0.12)',
-    coral: '#F43F6D', // --accent-1 rose 347 89% 68%
-    amber: '#F59E0B', // --accent-4 amber 38 92% 60%
-    success: '#10B981', // --accent-2 emerald 159 70% 55%
-    danger: '#EF4444', // --destructive 0 84% 60%
-    onAccent: '#FFFFFF', // --primary-foreground
+    bg: '#F5F8FC',
+    surface: '#FFFFFF',
+    surfaceAlt: '#F1F4F8',
+    border: '#E1E7EF',
+    text: '#0F1115',
+    textMuted: '#5B6472',
+    textFaint: '#8A93A3',
+    accent: '#1D6FD1', // text-safe light-blue partner
+    accentDeep: '#155BB0',
+    accentSoft: '#EAF4FE',
+    coral: '#F2555A',
+    amber: '#FFC93C',
+    success: '#12805C',
+    danger: '#D92D20',
+    onAccent: '#FFFFFF',
   },
-  radius: { sm: 10, md: 14, lg: 16, xl: 22, pill: 999 }, // --radius 1rem
+  radius: { sm: 12, md: 16, lg: 20, xl: 24, pill: 999 },
   spacing: (n: number) => n * 4,
-  font: {
-    h1: 30,
-    h2: 22,
-    h3: 18,
-    body: 15,
-    small: 13,
-    tiny: 11,
-  },
+  font: { h1: 28, h2: 20, h3: 18, body: 15, small: 13, tiny: 11 },
 } as const;
 
-/**
- * Per-task accent hues — the website cycles task colours through this palette.
- * Tuned to the 500/600 level so they stay legible on the light background.
- */
 export const TASK_HUES: Record<string, string> = {
   orange: '#EA580C',
   violet: '#7C3AED',
@@ -65,57 +54,82 @@ export function hueFor(color?: string): string {
 }
 
 /**
- * Design-system palette for the SmartLabs mobile UI (matches the app mockups).
- * A single source of truth so every screen shares the same blues, greys and
- * gradients. `C` is intentionally flat and verbose for readability in screens.
+ * App palette (2026 rebuild): white ground, light blue accent, black for primary
+ * actions, plus green / yellow / red so each skill and status has its own colour.
+ * Fill colours (`blueFill`, `green`, `yellow`, `red`) are for shapes; the `*Text`
+ * and skill colours are dark enough for text on white and on their own tint.
  */
 export const C = {
-  // Brand blues
-  blue: '#2563EB',
-  blueDeep: '#1D4ED8',
-  blueDark: '#1E3A8A',
-  sky: '#38BDF8',
-  cyan: '#22B0E6',
-
-  // Surfaces
+  // Core
+  ink: '#0F1115',
   white: '#FFFFFF',
-  bg: '#F6F7FF',
+  bg: '#F5F8FC',
   card: '#FFFFFF',
-  tintBlue: '#EAF1FD',
-  tintBlueSoft: '#F1F6FE',
-  track: '#E4EBF5',
-  border: '#EDF1F7',
-  borderStrong: '#E2E8F0',
+
+  // Light blue (main accent)
+  blueFill: '#3B9CF0',
+  blueSoft: '#CFE6FD',
+  blue: '#1D6FD1',
+  blueDeep: '#155BB0',
+  blueDark: '#103E78',
+  sky: '#3B9CF0',
+  cyan: '#3B9CF0',
+  tintBlue: '#EAF4FE',
+  tintBlueSoft: '#F2F8FF',
+
+  // Extra colours
+  green: '#2BB673',
+  greenText: '#12805C',
+  greenTint: '#DDF5E9',
+  yellow: '#FFC93C',
+  yellowText: '#8A6100',
+  yellowTint: '#FFF4D6',
+  red: '#F2555A',
+  redText: '#C2282E',
+  redTint: '#FFE3E4',
+
+  // Lines
+  track: '#E6ECF3',
+  border: '#EDF1F6',
+  borderStrong: '#E1E7EF',
 
   // Text
-  navy: '#0F1E3D',
-  ink: '#12203C',
-  slate: '#556482',
-  slateLight: '#66738D',
-  faint: '#76829A',
+  navy: '#0F1115',
+  slate: '#5B6472',
+  slateLight: '#667085',
+  faint: '#8A93A3',
 
-  // Skill accents (Speaking / Reading / Writing / Listening)
-  speaking: '#2563EB',
-  speakingBg: '#E7F0FE',
-  reading: '#16A34A',
-  readingBg: '#E4F7EB',
-  writing: '#B96508',
-  writingBg: '#FEF3DA',
-  listening: '#7C3AED',
-  listeningBg: '#EFE8FE',
+  // Skills: Speaking blue · Reading green · Writing yellow · Listening red
+  speaking: '#1D6FD1',
+  speakingBg: '#EAF4FE',
+  reading: '#12805C',
+  readingBg: '#DDF5E9',
+  writing: '#8A6100',
+  writingBg: '#FFF4D6',
+  listening: '#C2282E',
+  listeningBg: '#FFE3E4',
 
   // Status
-  success: '#16A34A',
-  successBg: '#E4F7EB',
-  amber: '#F59E0B',
-  danger: '#EF4444',
-  dangerBg: '#FEECEC',
+  success: '#12805C',
+  successBg: '#DDF5E9',
+  amber: '#FFC93C',
+  danger: '#D92D20',
+  dangerBg: '#FFE3E4',
 } as const;
 
-/** Gradient stop sets used with expo-linear-gradient across the brand UI. */
+/** Soft card shadow used on every white card. */
+export const SHADOW = {
+  shadowColor: '#0F172A',
+  shadowOpacity: 0.07,
+  shadowRadius: 18,
+  shadowOffset: { width: 0, height: 8 },
+  elevation: 3,
+} as const;
+
+/** Gradient stop sets (kept for older screens; the new look is mostly flat). */
 export const GRADIENTS = {
-  brand: ['#2563EB', '#5143DB', '#7139C9'] as const,
-  splash: ['#0E2A6B', '#122E74', '#0A1C4A'] as const,
-  button: ['#2563EB', '#5941DA'] as const,
-  sky: ['#EAF2FE', '#F5F9FF'] as const,
+  brand: ['#0F1115', '#1B2433', '#0F1115'] as const,
+  splash: ['#0F1115', '#16202E', '#0F1115'] as const,
+  button: ['#0F1115', '#0F1115'] as const,
+  sky: ['#F5F8FC', '#FFFFFF'] as const,
 };

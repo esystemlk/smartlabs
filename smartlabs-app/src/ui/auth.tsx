@@ -5,7 +5,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { Logo } from './brand';
 import { useAppLayout } from './layout';
-import { C } from '@/theme';
+import { C, SHADOW } from '@/theme';
 
 export const STUDY_ART = require('../../assets/study-hero.png');
 export function StudyArtwork({ compact = false }: { compact?: boolean }) {
@@ -44,7 +44,7 @@ export function AuthScreen({ title, subtitle, eyebrow, children, onBack, artwork
             {layout.wide && <View style={s.artCopy}><Text style={s.artTitle}>Your next chapter starts here.</Text><Text style={s.artSub}>Build confidence, one practice at a time.</Text><SkillTags /></View>}
           </View>}
           <View style={[s.form, layout.wide && { flex: 1 }, layout.compact && { padding: 18 }]}>
-            <View style={s.eyebrow}><Ionicons name="sparkles" size={13} color={C.blue} /><Text style={s.eyebrowText}>{eyebrow}</Text></View>
+            <View style={s.eyebrow}><Ionicons name="sparkles" size={13} color={C.yellowText} /><Text style={s.eyebrowText}>{eyebrow}</Text></View>
             <Text style={[s.title, layout.compact && { fontSize: 28 }]}>{title}</Text>
             <Text style={s.subtitle}>{subtitle}</Text>
             {children}
@@ -58,28 +58,28 @@ export function AuthScreen({ title, subtitle, eyebrow, children, onBack, artwork
 export function AuthNotice({ children, success = false }: { children: React.ReactNode; success?: boolean }) {
   return <View accessibilityLiveRegion="polite" style={[s.notice, { backgroundColor: success ? C.successBg : C.dangerBg }]}>
     <Ionicons name={success ? 'checkmark-circle' : 'alert-circle'} size={18} color={success ? C.success : C.danger} />
-    <Text style={{ flex: 1, fontSize: 14, lineHeight: 21, color: success ? '#146344' : '#A62437' }}>{children}</Text>
+    <Text style={{ flex: 1, fontSize: 14, lineHeight: 21, color: success ? C.greenText : C.redText }}>{children}</Text>
   </View>;
 }
 const s = StyleSheet.create({
   safe: { flex: 1, backgroundColor: C.bg },
   scroll: { flexGrow: 1, paddingTop: 12, paddingBottom: 24 },
   top: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 24 },
-  back: { width: 44, height: 44, borderRadius: 16, backgroundColor: C.white, borderWidth: 1, borderColor: C.border, alignItems: 'center', justifyContent: 'center' },
+  back: { width: 44, height: 44, borderRadius: 999, backgroundColor: C.white, alignItems: 'center', justifyContent: 'center', ...SHADOW },
   layout: { gap: 22, width: '100%', maxWidth: 520, alignSelf: 'center' },
   wide: { flexDirection: 'row', alignItems: 'center', gap: 36, maxWidth: 1100, flex: 1 },
   artPanel: { minWidth: 0 },
   artCopy: { padding: 22, gap: 14 },
   artTitle: { fontSize: 36, fontWeight: '800', letterSpacing: -1.3, color: C.navy },
   artSub: { color: C.slate, fontSize: 16, lineHeight: 25 },
-  form: { minWidth: 0, backgroundColor: C.white, padding: 22, borderRadius: 28, borderWidth: 1, borderColor: C.border },
-  eyebrow: { flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 12 },
-  eyebrowText: { fontSize: 11, fontWeight: '800', color: C.blue, letterSpacing: 1.4, flexShrink: 1 },
-  title: { color: C.navy, fontSize: 32, fontWeight: '800', letterSpacing: -1 },
+  form: { minWidth: 0, backgroundColor: C.white, padding: 22, borderRadius: 28, ...SHADOW },
+  eyebrow: { flexDirection: 'row', alignSelf: 'flex-start', alignItems: 'center', gap: 6, marginBottom: 12, backgroundColor: C.yellowTint, paddingHorizontal: 10, paddingVertical: 6, borderRadius: 999 },
+  eyebrowText: { fontSize: 11, fontWeight: '800', color: C.yellowText, letterSpacing: 1.2, flexShrink: 1 },
+  title: { color: C.navy, fontSize: 30, fontWeight: '800', letterSpacing: -0.8 },
   subtitle: { color: C.slate, fontSize: 15, lineHeight: 23, marginTop: 8, marginBottom: 24 },
   bottom: { color: C.slate, textAlign: 'center', fontSize: 10, letterSpacing: 1, marginTop: 28 },
   tags: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  tag: { flexDirection: 'row', alignItems: 'center', gap: 5, paddingHorizontal: 10, paddingVertical: 8, borderRadius: 12 },
+  tag: { flexDirection: 'row', alignItems: 'center', gap: 5, paddingHorizontal: 12, paddingVertical: 8, borderRadius: 999 },
   tagText: { fontSize: 12, fontWeight: '700' },
-  notice: { flexDirection: 'row', gap: 9, padding: 13, borderRadius: 14 },
+  notice: { flexDirection: 'row', gap: 9, padding: 13, borderRadius: 16 },
 });
