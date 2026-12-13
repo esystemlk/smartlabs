@@ -1,28 +1,31 @@
 import * as Notifications from 'expo-notifications';
-import * as Device from 'expo-device';
 import { Platform } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import Constants from 'expo-constants';
-import { doc, setDoc, serverTimestamp } from 'firebase/firestore';
+import { deleteField, doc, setDoc } from 'firebase/firestore';
 import { db } from '@/firebase';
 
 /**
- * Local + push notifications for study reminders and score alerts.
+ * - Study reminders, scheduled on the phone (no server needed): if the student stays away they get
+ *   one on each of the days below. Opening the app moves the whole series forward again.
+ * - News sent from smartlabs.lk (Admin > Mobile App), delivered by Firebase to everyone on TOPIC.
+ * - An alert when an AI score finishes.
  *
- * - Daily reminder (19:00) to keep the streak alive.
- * - "Comeback" reminder re-armed on every app open — fires only if the user
- *   doesn't return within 2 days (an inactivity nudge).
- * - Immediate alert when an AI score finishes.
- * - Registers the device's Expo push token to users/{uid} so the backend can
- *   later broadcast pushes (e.g. new predictions / essays). Remote delivery on
- *   Android needs FCM credentials configured in EAS; token registration is
- *   best-effort and silently no-ops until then.
- *
- * All reminders respect the Settings "study reminders" toggle.
+ * The Settings switch turns off reminders and news.
  */
 const NOTIF_KEY = (uid: string) => `sl.notif.${uid}`;
-const COMEBACK_ID = 'sl-comeback';
-const DAILY_ID = 'sl-daily';
+const TOPIC = 'app-updates'; // same name in the website's api/admin/mobile-app route
+
+const REMINDERS: { day: number; title: string; body: string }[] = [
+  { day: 1, title: 'Time for PTE practice 🎯', body: 'A few minutes today keeps your streak alive.' },
+  { day: 2, title: 'Ready for a quick Read Aloud? 🎤', body: 'One speaking task takes about a minute.' },
+  { day: 3, title: 'Your PTE score is waiting 📈', body: 'Three days without practice. Try one task today.' },
+  { day: 5, title: 'Keep your writing sharp ✍️', body: 'Write one essay or summary and see your AI score.' },
+  { day: 7, title: 'One week away', body: 'Come back with one short task. Your progress is saved.' },
+  { day: 10, title: 'Train your ear 🎧', body: 'Write From Dictation is a quick way back into practice.' },
+  { day: 14, title: 'Still aiming for your target score?', body: 'Two weeks is a long break. Start again with five minutes.' },
+  { day: 21, title: 'See where you stand', body: 'Try a mock test and check your level today.' },
+  { day: 30, title: 'We are here when you are ready 💙', body: 'Your Smart Labs practice is waiting for you.' },
+];
 
 // Show a banner even when the app is foregrounded.
 Notifications.setNotificationHandler({
@@ -45,7 +48,6 @@ async function remindersEnabled(uid?: string): Promise<boolean> {
 }
 
 export async function ensurePermission(): Promise<boolean> {
-  if (!Device.isDevice) return false;
   const { status } = await Notifications.getPermissionsAsync();
   if (status === 'granted') return true;
   const { status: asked } = await Notifications.requestPermissionsAsync();
@@ -61,51 +63,45 @@ async function androidChannel() {
   }
 }
 
-/** Call after sign-in: channel, permission, reminders, push-token registration. */
-export async function initNotifications(uid?: string): Promise<void> {
+/** Call after sign-in, and with ask=false each time the app comes to the front (closing the permission box counts as that too). */
+export async function initNotifications(uid: string, ask = true): Promise<void> {
   try {
     await androidChannel();
-    if (await remindersEnabled(uid)) {
-      if (await ensurePermission()) {
-        await scheduleReminders(uid);
-        await registerPushToken(uid);
-      }
-    } else {
-      await cancelReminders();
-    }
+    if (!(await remindersEnabled(uid))) return;
+    if (!(ask ? await ensurePermission() : (await Notifications.getPermissionsAsync()).granted)) return;
+    await turnOnNotifications(uid);
   } catch {
     /* best effort */
   }
 }
 
-export async function scheduleReminders(uid?: string): Promise<void> {
-  if (!(await remindersEnabled(uid))) return;
-  try {
-    await Notifications.cancelScheduledNotificationAsync(DAILY_ID).catch(() => {});
-    await Notifications.scheduleNotificationAsync({
-      identifier: DAILY_ID,
-      content: { title: 'Time for PTE practice 🎯', body: 'A few minutes today keeps your streak alive.' },
-      trigger: { type: Notifications.SchedulableTriggerInputTypes.DAILY, hour: 19, minute: 0 },
-    });
-    await scheduleComeback(uid);
-  } catch {
-    /* ignore */
-  }
+export async function turnOnNotifications(uid: string): Promise<void> {
+  await Promise.all([scheduleReminders(), joinNews(uid).catch(() => {})]);
 }
 
-/** Re-arm on every app open: fires only if the user doesn't return in 2 days. */
-export async function scheduleComeback(uid?: string): Promise<void> {
-  if (!(await remindersEnabled(uid))) return;
-  try {
-    await Notifications.cancelScheduledNotificationAsync(COMEBACK_ID).catch(() => {});
-    await Notifications.scheduleNotificationAsync({
-      identifier: COMEBACK_ID,
-      content: { title: 'We miss you! 🔥', body: "Don't lose your progress — jump back in for a quick practice." },
-      trigger: { type: Notifications.SchedulableTriggerInputTypes.TIME_INTERVAL, seconds: 2 * 24 * 60 * 60, repeats: false },
+export async function turnOffNotifications(uid: string): Promise<void> {
+  await cancelReminders();
+  if (Platform.OS !== 'android') return;
+  await Promise.all([
+    Notifications.unsubscribeFromTopicAsync(TOPIC),
+    setDoc(doc(db, 'users', uid), { fcmToken: deleteField() }, { merge: true }),
+  ]).catch(() => {});
+}
+
+/** 7 pm on each reminder day, counted from now. Reusing the same ids replaces the earlier ones. */
+async function scheduleReminders(): Promise<void> {
+  // Reminders set by app versions before 1.2.0.
+  await Promise.all(['sl-daily', 'sl-comeback'].map((id) => Notifications.cancelScheduledNotificationAsync(id).catch(() => {})));
+  await Promise.all(REMINDERS.map(({ day, title, body }) => {
+    const date = new Date();
+    date.setDate(date.getDate() + day);
+    date.setHours(19, 0, 0, 0);
+    return Notifications.scheduleNotificationAsync({
+      identifier: `sl-remind-${day}`,
+      content: { title, body, data: { path: '/(tabs)/practice' } },
+      trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date, channelId: 'default' },
     });
-  } catch {
-    /* ignore */
-  }
+  }));
 }
 
 export async function cancelReminders(): Promise<void> {
@@ -128,17 +124,11 @@ export async function notifyScoreDone(overall: number, label: string): Promise<v
   }
 }
 
-async function registerPushToken(uid?: string): Promise<void> {
-  if (!uid || !Device.isDevice) return;
-  try {
-    const projectId = (Constants.expoConfig?.extra as { eas?: { projectId?: string } } | undefined)?.eas?.projectId;
-    const token = (await Notifications.getExpoPushTokenAsync(projectId ? { projectId } : undefined)).data;
-    await setDoc(
-      doc(db, 'users', uid),
-      { pushToken: token, pushPlatform: Platform.OS, pushTokenUpdatedAt: serverTimestamp() },
-      { merge: true },
-    );
-  } catch {
-    /* FCM not configured yet — ignore */
-  }
+// shortcut: Android only, when the iPhone app ships send it through Firebase's APNs support too.
+async function joinNews(uid: string): Promise<void> {
+  if (Platform.OS !== 'android') return;
+  await Notifications.subscribeToTopicAsync(TOPIC);
+  const token = (await Notifications.getDevicePushTokenAsync()).data;
+  // Used for "Test on my phone" and to count who can be reached.
+  await setDoc(doc(db, 'users', uid), { fcmToken: token }, { merge: true });
 }

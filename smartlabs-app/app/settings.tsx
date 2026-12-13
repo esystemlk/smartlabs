@@ -7,7 +7,7 @@ import { doc, setDoc } from 'firebase/firestore';
 import { db } from '@/firebase';
 import { useAuth } from '@/auth/AuthContext';
 import { useProfileMeta } from '@/lib/meta';
-import { scheduleReminders, cancelReminders, ensurePermission } from '@/lib/notifications';
+import { turnOnNotifications, turnOffNotifications, ensurePermission } from '@/lib/notifications';
 import { ScreenHeader } from '@/ui/brand';
 import { useAppLayout } from '@/ui/layout';
 import { C } from '@/theme';
@@ -102,10 +102,10 @@ export default function Settings() {
     await AsyncStorage.setItem(NOTIF_KEY(user.uid), v ? '1' : '0');
     if (v) {
       const ok = await ensurePermission();
-      if (ok) await scheduleReminders(user.uid);
+      if (ok) await turnOnNotifications(user.uid);
       else { setNotif(false); await AsyncStorage.setItem(NOTIF_KEY(user.uid), '0'); }
     } else {
-      await cancelReminders();
+      await turnOffNotifications(user.uid);
     }
   };
 
@@ -165,8 +165,8 @@ export default function Settings() {
           <View style={s.switchRow}>
             <View style={s.linkIcon}><Ionicons name="notifications-outline" size={18} color={C.slate} /></View>
             <View style={{ flex: 1 }}>
-              <Text style={s.linkLabel}>Study reminders</Text>
-              <Text style={s.hint}>Daily nudges to keep your streak going.</Text>
+              <Text style={s.linkLabel}>Notifications</Text>
+              <Text style={s.hint}>Reminders when you take a break, and news from Smart Labs.</Text>
             </View>
             <Switch value={notif} onValueChange={toggleNotif} trackColor={{ true: C.blue }} />
           </View>

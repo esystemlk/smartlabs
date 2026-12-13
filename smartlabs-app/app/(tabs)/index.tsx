@@ -6,6 +6,7 @@ import { Ionicons } from '@expo/vector-icons';
 import * as WebBrowser from 'expo-web-browser';
 import { useAuth } from '@/auth/AuthContext';
 import { useProfileMeta } from '@/lib/meta';
+import { useUnreadNews } from '@/lib/appConfig';
 import { useAnalytics, taskLabel } from '@/lib/attempts';
 import { WEEKLY_GOAL } from '@/lib/progress';
 import { useAppLayout } from '@/ui/layout';
@@ -24,6 +25,7 @@ export default function Home() {
   const router = useRouter();
   const layout = useAppLayout();
   const [q, setQ] = useState('');
+  const unread = useUnreadNews();
   const first = (user?.displayName?.trim() || 'there').split(' ')[0];
 
   // Last 7 days, oldest first: attempts per day.
@@ -52,9 +54,9 @@ export default function Home() {
             <Text style={s.hello} numberOfLines={1}>Hello, {first}</Text>
             <View style={s.goalRow}><View style={s.dot} /><Text style={s.goalText}>PTE Academic · target {meta.targetScore}</Text></View>
           </View>
-          <Pressable accessibilityRole="button" accessibilityLabel="Reminders and settings" onPress={() => router.push('/settings')} style={s.round}>
+          <Pressable accessibilityRole="button" accessibilityLabel={unread ? 'Notifications, new message' : 'Notifications'} onPress={() => router.push('/notifications')} style={s.round}>
             <Ionicons name="notifications-outline" size={21} color={C.ink} />
-            <View style={s.badge} />
+            {unread ? <View style={s.badge} /> : null}
           </Pressable>
           <Pressable accessibilityRole="button" accessibilityLabel="Your profile" onPress={() => router.push('/(tabs)/account')} style={s.avatar}>
             <Text style={s.avatarText}>{first.charAt(0).toUpperCase()}</Text>

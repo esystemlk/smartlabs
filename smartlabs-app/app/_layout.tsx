@@ -1,6 +1,7 @@
 import React, { useEffect } from 'react';
-import { Pressable, Text } from 'react-native';
+import { AppState, Platform, Pressable, Text } from 'react-native';
 import { Stack, useRouter, useSegments } from 'expo-router';
+import * as Notifications from 'expo-notifications';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
@@ -8,6 +9,8 @@ import { Ionicons } from '@expo/vector-icons';
 import { AuthProvider, useAuth } from '@/auth/AuthContext';
 import { CreditsProvider } from '@/credits/CreditsContext';
 import { initNotifications } from '@/lib/notifications';
+import { newsTarget, openStore } from '@/lib/appConfig';
+import { UpdatePopup } from '@/ui/UpdatePopup';
 import { theme, SHADOW } from '@/theme';
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
@@ -32,10 +35,14 @@ function AuthGate({ children }: { children: React.ReactNode }) {
   const { user, initializing } = useAuth();
   const segments = useSegments();
   const router = useRouter();
-  // Set up study reminders + push token once the user is signed in. Re-arms the
-  // "comeback" inactivity nudge on each cold start.
+  // Every visit moves the "you have been away" reminders forward, so they only reach students who stop.
   useEffect(() => {
-    if (user) initNotifications(user.uid);
+    if (!user) return;
+    initNotifications(user.uid);
+    const sub = AppState.addEventListener('change', (state) => {
+      if (state === 'active') initNotifications(user.uid, false);
+    });
+    return () => sub.remove();
   }, [user]);
 
   const inAuthGroup = segments[0] === '(auth)';
@@ -58,6 +65,20 @@ function AuthGate({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     if (ready) SplashScreen.hideAsync().catch(() => {});
   }, [ready]);
+
+  // Open the right screen when a notification is tapped, also when that tap started the app.
+  // On a cold start, wait for the index redirect to land first: it would replace the screen opened here.
+  const tapped = Platform.OS === 'web' ? null : Notifications.useLastNotificationResponse();
+  const onScreen = ready && !!segments[0];
+  useEffect(() => {
+    if (!tapped || !onScreen || !user) return;
+    Notifications.clearLastNotificationResponse();
+    const path = tapped.notification.request.content.data?.path;
+    if (!path) return;
+    const target = newsTarget(path);
+    if (target === 'store') openStore();
+    else router.navigate(target);
+  }, [tapped, onScreen, user]);
 
   return <>{children}</>;
 }
@@ -83,6 +104,7 @@ export default function RootLayout() {
               <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
               <Stack.Screen name="mock/[id]" options={{ headerShown: false, gestureEnabled: false }} />
               <Stack.Screen name="settings" options={{ headerShown: false }} />
+              <Stack.Screen name="notifications" options={{ headerShown: false }} />
               <Stack.Screen name="delete-account" options={{ headerShown: false }} />
               <Stack.Screen
                 name="practice/[taskType]"
@@ -90,6 +112,7 @@ export default function RootLayout() {
               />
               <Stack.Screen name="credits" options={{ headerShown: false, presentation: 'modal' }} />
             </Stack>
+            <UpdatePopup />
           </AuthGate>
         </CreditsProvider>
       </AuthProvider>

@@ -1,0 +1,86 @@
+{
+  "project_info": {
+    "project_number": "43848204138",
+    "project_id": "smart-labs-ekk8j",
+    "storage_bucket": "smart-labs-ekk8j.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:43848204138:android:a35a52b5642a634f60ef13",
+        "android_client_info": {
+          "package_name": "lk.smartlabs.app"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "43848204138-bpe49djksfsl6cmrao5ja3fiqja4qt3l.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "lk.smartlabs.app",
+            "certificate_hash": "481b87be4bd8335e7b36cf6439ffb3e301bef177"
+          }
+        },
+        {
+          "client_id": "43848204138-f6bqptucctfaqj32amnrabo55l7aq3kl.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "lk.smartlabs.app",
+            "certificate_hash": "b6d13ff03fe2f66a5a4e08b647253b58493d6300"
+          }
+        },
+        {
+          "client_id": "43848204138-m92onnp0qa6rlo8cdpavohv0u80ndtjd.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "lk.smartlabs.app",
+            "certificate_hash": "2a098657c8c50c50bf7cb7494b181cde719f07bb"
+          }
+        },
+        {
+          "client_id": "43848204138-mq4gr6plbvf1oop55bq1pbokvnh6fj6d.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "lk.smartlabs.app",
+            "certificate_hash": "5e8f16062ea3cd2c4a0d547876baa6f38cabf625"
+          }
+        },
+        {
+          "client_id": "43848204138-st69q2u8id1er1pq2q4fmsed1idhg5jp.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "lk.smartlabs.app",
+            "certificate_hash": "46299c0740c979d19ea4237dd88945566f3d82d0"
+          }
+        },
+        {
+          "client_id": "43848204138-84j5v663lq8hcednhkavddhkljl626s0.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDjGlpUbQMano-F9hPIm2L2aYbfiyt5A54"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "43848204138-84j5v663lq8hcednhkavddhkljl626s0.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "43848204138-b8ei2sq1vetulelhq7pfvkgta8l2uqd8.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.smartlabs.app"
+              }
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
