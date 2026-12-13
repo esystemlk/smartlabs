@@ -83,7 +83,7 @@ export function OutlineButton({
   );
 }
 
-/** Labeled input with a leading icon and optional password reveal. */
+/** Labeled input with its label inside the box, a leading icon and optional password reveal. */
 export function AuthField({
   label,
   icon,
@@ -94,10 +94,10 @@ export function AuthField({
   const [show, setShow] = useState(false);
   const [focused, setFocused] = useState(false);
   return (
-    <View style={{ gap: 7 }}>
-      {label ? <Text style={s.fieldLabel}>{label}</Text> : null}
       <View style={[s.fieldBox, focused && { borderColor: C.blueFill, backgroundColor: C.tintBlueSoft }]}>
         {icon ? <Ionicons name={icon} size={18} color={C.slateLight} /> : null}
+        <View style={{ flex: 1, minWidth: 0 }}>
+        {label ? <Text style={s.fieldLabel}>{label}</Text> : null}
         <TextInput
           accessibilityLabel={label}
           placeholderTextColor={C.faint}
@@ -107,13 +107,13 @@ export function AuthField({
           onFocus={(event) => { setFocused(true); rest.onFocus?.(event); }}
           onBlur={(event) => { setFocused(false); rest.onBlur?.(event); }}
         />
+        </View>
         {password ? (
           <Pressable accessibilityRole="button" accessibilityLabel={show ? 'Hide password' : 'Show password'} onPress={() => setShow((v) => !v)} style={{ minWidth: 44, minHeight: 44, alignItems: 'center', justifyContent: 'center' }}>
             <Ionicons name={show ? 'eye-off-outline' : 'eye-outline'} size={19} color={C.slateLight} />
           </Pressable>
         ) : null}
       </View>
-    </View>
   );
 }
 
@@ -200,7 +200,7 @@ export function ScreenHeader({
 }
 
 const s = StyleSheet.create({
-  gBtn: { minHeight: 58, paddingVertical: 16, borderRadius: 999, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 22, backgroundColor: C.ink },
+  gBtn: { minHeight: 52, paddingVertical: 12, borderRadius: 999, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 22, backgroundColor: C.ink },
   gBtnRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   gBtnText: { color: '#fff', fontSize: 16, fontWeight: '800', flexShrink: 1, textAlign: 'center' },
   outline: {
@@ -209,12 +209,12 @@ const s = StyleSheet.create({
   },
   outlineText: { fontSize: 15, fontWeight: '800', flexShrink: 1, textAlign: 'center' },
   card: { backgroundColor: C.card, borderRadius: 24, padding: 18, ...SHADOW },
-  fieldLabel: { color: C.slate, fontSize: 13, fontWeight: '700' },
+  fieldLabel: { color: C.slate, fontSize: 11, lineHeight: 14, fontWeight: '700' },
   fieldBox: {
-    flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 56, borderRadius: 18,
+    flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 54, borderRadius: 18,
     borderWidth: 1.5, borderColor: C.borderStrong, backgroundColor: '#fff', paddingHorizontal: 16,
   },
-  fieldInput: { flex: 1, minWidth: 0, fontSize: 16, color: C.navy, paddingVertical: 16 },
+  fieldInput: { width: '100%', fontSize: 16, color: C.navy, padding: 0, minHeight: 24, outlineWidth: 0 },
   header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', height: 52, marginBottom: 6 },
   backBtn: { width: 44, height: 44, borderRadius: 999, backgroundColor: '#fff', alignItems: 'center', justifyContent: 'center', ...SHADOW },
   headerTitle: { flex: 1, textAlign: 'center', fontSize: 17, fontWeight: '800', color: C.navy },
