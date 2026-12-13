@@ -179,6 +179,11 @@ export const adminNavigation: {title:string;items:AdminTool[]}[] = [
     "title": "Website & system",
     "items": [
       {
+        "title": "Mobile App",
+        "description": "Send phone notifications and set update popups",
+        "href": "/admin/dashboard/mobile-app"
+      },
+      {
         "title": "Seasonal Themes",
         "description": "Halloween visuals, yearly schedule, sound and preview",
         "href": "/admin/dashboard/seasonal-themes"
