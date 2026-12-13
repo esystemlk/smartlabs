@@ -129,7 +129,6 @@ export const SHADOW = {
 /** Gradient stop sets (kept for older screens; the new look is mostly flat). */
 export const GRADIENTS = {
   brand: ['#0F1115', '#1B2433', '#0F1115'] as const,
-  splash: ['#0F1115', '#16202E', '#0F1115'] as const,
   button: ['#0F1115', '#0F1115'] as const,
   sky: ['#F5F8FC', '#FFFFFF'] as const,
 };

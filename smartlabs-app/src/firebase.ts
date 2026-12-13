@@ -19,6 +19,23 @@ const getReactNativePersistence = (firebaseAuth as unknown as {
  */
 const app = getApps().length ? getApp() : initializeApp(firebaseConfig);
 
+/**
+ * On launch Firebase re-checks a saved login online before it reports any user, and waits up to
+ * 60 s per call, which leaves the app on its logo when the connection is poor. Failing those calls
+ * after 2 s makes Firebase carry on with the saved login; it refreshes the session later by itself.
+ */
+const STARTUP_LIMIT_MS = 2000;
+const realFetch = globalThis.fetch;
+let giveUp: ReturnType<typeof setTimeout>;
+const deadline = new Promise<never>((_, reject) => {
+  giveUp = setTimeout(() => reject(new TypeError('Network request failed')), STARTUP_LIMIT_MS);
+});
+deadline.catch(() => {});
+globalThis.fetch = ((input: RequestInfo | URL, init?: RequestInit) => {
+  const call = realFetch(input, init);
+  return /^https:\/\/(identitytoolkit|securetoken)\.googleapis\.com\//.test(String(input)) ? Promise.race([call, deadline]) : call;
+}) as typeof fetch;
+
 let auth: Auth;
 try {
   auth = initializeAuth(app, {
@@ -29,6 +46,11 @@ try {
   const { getAuth } = require('firebase/auth');
   auth = getAuth(app);
 }
+
+auth.authStateReady().finally(() => {
+  clearTimeout(giveUp);
+  globalThis.fetch = realFetch;
+});
 
 export { app, auth };
 export const db = getFirestore(app);

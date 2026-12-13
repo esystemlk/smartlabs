@@ -50,7 +50,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       setUser(u);
       setInitializing(false);
     });
-    return unsub;
+    // Never hold the logo forever, even if the saved login can't be read. A late answer still signs the user in.
+    const t = setTimeout(() => setInitializing(false), 6_000);
+    return () => {
+      clearTimeout(t);
+      unsub();
+    };
   }, []);
 
   const signIn = async (email: string, password: string) => {

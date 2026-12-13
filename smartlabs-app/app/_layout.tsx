@@ -1,14 +1,16 @@
 import React, { useEffect } from 'react';
 import { Pressable, Text } from 'react-native';
 import { Stack, useRouter, useSegments } from 'expo-router';
+import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { AuthProvider, useAuth } from '@/auth/AuthContext';
 import { CreditsProvider } from '@/credits/CreditsContext';
-import { SplashHost } from '@/ui/splash';
 import { initNotifications } from '@/lib/notifications';
 import { theme, SHADOW } from '@/theme';
+
+SplashScreen.preventAutoHideAsync().catch(() => {});
 
 /** A consistent header back / close control for pushed screens. */
 function HeaderBack({ label = 'Back', close = false }: { label?: string; close?: boolean }) {
@@ -30,28 +32,19 @@ function AuthGate({ children }: { children: React.ReactNode }) {
   const { user, initializing } = useAuth();
   const segments = useSegments();
   const router = useRouter();
-  // Hold the splash for a minimum beat so its entrance animation is seen,
-  // even when Firebase resolves auth almost instantly.
-  const [minElapsed, setMinElapsed] = React.useState(false);
-  useEffect(() => {
-    const t = setTimeout(() => setMinElapsed(true), 1600);
-    return () => clearTimeout(t);
-  }, []);
-
   // Set up study reminders + push token once the user is signed in. Re-arms the
   // "comeback" inactivity nudge on each cold start.
   useEffect(() => {
     if (user) initNotifications(user.uid);
   }, [user]);
 
+  const inAuthGroup = segments[0] === '(auth)';
+  // Newly-signed-up users stay on the verification screen even though they're
+  // already authenticated; every other auth-group route bounces to the tabs.
+  const onVerify = segments[segments.length - 1] === 'verify-email';
+
   useEffect(() => {
-    // Wait until auth resolves. The navigator (Stack) is always mounted below,
-    // so the redirect is safe; the splash is only a visual overlay.
     if (initializing) return;
-    const inAuthGroup = segments[0] === '(auth)';
-    // Newly-signed-up users stay on the verification screen even though they're
-    // already authenticated; every other auth-group route bounces to the tabs.
-    const onVerify = segments[segments.length - 1] === 'verify-email';
     if (!user && !inAuthGroup) {
       router.replace('/(auth)/welcome');
     } else if (user && inAuthGroup && !onVerify) {
@@ -59,10 +52,14 @@ function AuthGate({ children }: { children: React.ReactNode }) {
     }
   }, [user, initializing, segments]);
 
-  // Keep the navigator mounted the whole time; overlay the splash on top so the
-  // brand animation shows without unmounting the Stack (which would make the
-  // redirect effect fire before the navigator exists).
-  return <SplashHost show={initializing || !minElapsed}>{children}</SplashHost>;
+  // The one loading screen is the phone's own (white, with the logo; see app.json). It stays up
+  // until we know whether to show the app or the sign-in screens, so neither flashes by.
+  const ready = !initializing && (user ? !inAuthGroup || onVerify : inAuthGroup);
+  useEffect(() => {
+    if (ready) SplashScreen.hideAsync().catch(() => {});
+  }, [ready]);
+
+  return <>{children}</>;
 }
 
 export default function RootLayout() {
