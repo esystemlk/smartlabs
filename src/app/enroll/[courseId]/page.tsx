@@ -170,12 +170,8 @@ export default function EnrollCoursePage() {
             <h4 className="font-bold flex items-center gap-2"><Phone className="w-5 h-5 text-primary" /> Admin Contact Details</h4>
             <div className="grid grid-cols-1 gap-3">
               <p className="flex items-center justify-between p-3 bg-white rounded-xl border">
-                <span className="font-medium">Primary Contact</span>
-                <span className="font-bold text-primary">076 691 4650</span>
-              </p>
-              <p className="flex items-center justify-between p-3 bg-white rounded-xl border">
-                <span className="font-medium">Secondary Contact</span>
-                <span className="font-bold text-primary">077 453 3233</span>
+                <span className="font-medium">Call or WhatsApp</span>
+                <span className="font-bold text-primary">070 691 4652</span>
               </p>
             </div>
             <p className="text-sm text-muted-foreground italic mt-4">
@@ -188,7 +184,7 @@ export default function EnrollCoursePage() {
               <Link href="/dashboard">Go to Dashboard</Link>
             </Button>
             <Button variant="outline" size="lg" className="rounded-xl" asChild>
-              <a href="https://wa.me/94766914650" target="_blank" rel="noopener noreferrer">WhatsApp Support</a>
+              <a href="https://wa.me/94706914652" target="_blank" rel="noopener noreferrer">WhatsApp Support</a>
             </Button>
           </div>
         </Card>

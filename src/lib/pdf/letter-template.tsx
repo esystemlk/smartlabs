@@ -239,7 +239,7 @@ export function LetterDocument({ studentName, certificateNumber, issueDate }: Le
           </View>
           <View style={styles.headerRight}>
             <Text style={styles.contactLine}>www.smartlabs.lk</Text>
-            <Text style={styles.contactLine}>077 453 3233</Text>
+            <Text style={styles.contactLine}>070 691 4652</Text>
             <Text style={styles.contactLine}>info@smartlabs.lk</Text>
           </View>
         </View>
@@ -321,7 +321,7 @@ export function LetterDocument({ studentName, certificateNumber, issueDate }: Le
         {/* Footer */}
         <View style={styles.footer}>
           <Text style={styles.footerText}>
-            Smart Labs LK · www.smartlabs.lk · 077 453 3233
+            Smart Labs LK · www.smartlabs.lk · 070 691 4652
           </Text>
           <Text style={styles.footerGold}>Ref: {certificateNumber}</Text>
           <Text style={styles.footerText}>

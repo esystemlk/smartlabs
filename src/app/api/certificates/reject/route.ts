@@ -69,11 +69,11 @@ export async function POST(request: NextRequest) {
                 View My Requests →
               </a>
             </div>
-            <p style="color:#374151;">For further assistance, please call us on <strong>077 453 3233</strong>.</p>
+            <p style="color:#374151;">For further assistance, please call us on <strong>070 691 4652</strong>.</p>
             <p style="color:#374151;">Regards,<br/><strong>Smart Labs LK Team</strong></p>
           </div>
           <div style="background:#0D1B35;padding:16px;text-align:center;">
-            <p style="color:rgba(255,255,255,0.5);font-size:12px;margin:0;">www.smartlabs.lk · 077 453 3233</p>
+            <p style="color:rgba(255,255,255,0.5);font-size:12px;margin:0;">www.smartlabs.lk · 070 691 4652</p>
           </div>
         </div>
       `,

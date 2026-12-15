@@ -356,11 +356,11 @@ export function RequestForm({ user, existingRequests, onNameChange }: RequestFor
                       Printed certificates are posted to Sri Lanka addresses only. For international delivery, please contact our administration team to discuss shipping options and pricing.
                     </p>
                     <a
-                      href="tel:0774533233"
+                      href="tel:0706914652"
                       className="flex items-center gap-2 w-full justify-center py-3 rounded-xl bg-orange-500 text-white font-bold text-sm hover:bg-orange-600 transition-colors"
                     >
                       <Phone weight="fill" className="h-4 w-4" />
-                      Call Administration — 077 453 3233
+                      Call Administration — 070 691 4652
                     </a>
                     <p className="text-[11px] text-center text-muted-foreground">
                       Or choose <strong>Digital PDF</strong> above to receive your documents via email.

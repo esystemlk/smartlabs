@@ -13,7 +13,7 @@ export const metadata: Metadata = {
 // To use a one-tap review link, replace this with your "Get more reviews"
 // link from Google Business Profile (e.g. https://g.page/r/…/review).
 const REVIEW_URL = 'https://maps.app.goo.gl/sK4iE7wum7nFo66M7';
-const PHONE = '+94774533233';
+const PHONE = '+94706914652';
 
 export default function WelcomePage() {
   return (

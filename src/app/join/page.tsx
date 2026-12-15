@@ -74,7 +74,7 @@ export default function JoinPage() {
           </ul>
         </div>
         <Image aria-hidden src="/home/card-courses.webp" alt="" width={560} height={560} className="hidden xl:block absolute -bottom-10 -right-6 w-64 rounded-full opacity-90 [mask-image:radial-gradient(circle,#000_45%,transparent_70%)]" />
-        <p className="relative hidden lg:block mt-auto text-sm text-blue-100">Nugegoda · <a className="underline" href="tel:+94774533233">077 453 3233</a> · <a className="underline" href="tel:+94706914652">070 691 4652</a></p>
+        <p className="relative hidden lg:block mt-auto text-sm text-blue-100">Nugegoda · <a className="underline" href="tel:+94706914652">070 691 4652</a></p>
       </aside>
 
       <div className="relative -mt-16 lg:mt-0 px-4 sm:px-6 lg:px-12 pb-12 lg:py-12">
@@ -90,8 +90,8 @@ export default function JoinPage() {
               </div>
               <details className="mt-3">
                 <summary className="h-14 rounded-2xl bg-blue-600 text-white font-bold flex items-center justify-center gap-2 cursor-pointer list-none [&::-webkit-details-marker]:hidden"><Phone size={18} /> Call us</summary>
-                <div className="mt-3 grid sm:grid-cols-2 gap-3">
-                  {['077 453 3233', '070 691 4652'].map(n => <a key={n} href={`tel:+94${n.replace(/\s/g, '').slice(1)}`} className="h-14 rounded-2xl border-2 border-blue-200 bg-blue-50 text-blue-700 font-bold inline-flex items-center justify-center gap-2"><Phone size={18} /> {n}</a>)}
+                <div className="mt-3 grid gap-3">
+                  {['070 691 4652'].map(n => <a key={n} href={`tel:+94${n.replace(/\s/g, '').slice(1)}`} className="h-14 rounded-2xl border-2 border-blue-200 bg-blue-50 text-blue-700 font-bold inline-flex items-center justify-center gap-2"><Phone size={18} /> {n}</a>)}
                 </div>
               </details>
               <button onClick={again} className="mt-5 min-h-11 text-sm font-semibold text-blue-700">Add another student</button>

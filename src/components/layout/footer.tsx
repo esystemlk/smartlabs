@@ -67,8 +67,6 @@ const columns: { title: string; links: { name: string; href: string }[] }[] = [
 ];
 
 const phones = [
-  { label: "076 691 4650", tel: "+94766914650" },
-  { label: "077 453 3233", tel: "+94774533233" },
   { label: "070 691 4652", tel: "+94706914652" },
 ];
 

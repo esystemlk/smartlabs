@@ -67,8 +67,6 @@ const LEVELS = [
 ];
 
 const PHONES = [
-  { label: '076 691 4650', tel: 'tel:+94766914650' },
-  { label: '077 453 3233', tel: 'tel:+94774533233' },
   { label: '070 691 4652', tel: 'tel:+94706914652' },
 ];
 const openSearch = () => window.dispatchEvent(new Event('open-command-palette'));

@@ -56,7 +56,7 @@ export function renderWinBackEmail(o: WinBackEmailData = {}): string {
     </div>
 
     <div style="background:${NAVY};padding:16px 24px;border-radius:0 0 16px 16px;text-align:center;">
-      <p style="color:rgba(255,255,255,0.85);margin:0 0 4px;font-size:12px;">Support &amp; office: <b style="color:${GOLD};">${SUPPORT}</b> · 077 453 3233</p>
+      <p style="color:rgba(255,255,255,0.85);margin:0 0 4px;font-size:12px;">Support &amp; office: <b style="color:${GOLD};">${SUPPORT}</b></p>
       <p style="color:rgba(255,255,255,0.55);margin:0;font-size:11px;">smartlabs.lk · 19/3 Poorwarama Rd, Nugegoda${o.unsubscribeUrl ? ` · <a href="${o.unsubscribeUrl}" style="color:rgba(255,255,255,0.6);">unsubscribe</a>` : ''}</p>
     </div>
   </div>`;

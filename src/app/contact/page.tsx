@@ -24,7 +24,7 @@ const contactInfo = [
   {
     icon: Phone,
     title: "Call Us",
-    details: ["076 691 4650", "077 453 3233", "070 691 4652 (Support)"],
+    details: ["070 691 4652"],
   },
   {
     icon: Mail,
@@ -256,7 +256,7 @@ export default function Contact() {
                   className="w-full"
                   asChild
                 >
-                  <a href="https://wa.me/94766914650" target="_blank" rel="noopener noreferrer">
+                  <a href="https://wa.me/94706914652" target="_blank" rel="noopener noreferrer">
                     Open WhatsApp
                   </a>
                 </Button>

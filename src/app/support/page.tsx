@@ -37,7 +37,7 @@ const supportOptions = [
         title: "WhatsApp Support",
         description: "Connect with us on WhatsApp for quick inquiries and updates.",
         icon: WhatsappLogo,
-        link: "https://wa.me/94766914650",
+        link: "https://wa.me/94706914652",
         buttonText: "WhatsApp Us",
         color: "green",
         isExternal: true
@@ -46,7 +46,7 @@ const supportOptions = [
         title: "Phone Support",
         description: "Call our educational consultants for direct guidance.",
         icon: Phone,
-        link: "tel:+94766914650",
+        link: "tel:+94706914652",
         buttonText: "Call Now",
         color: "sky"
     }

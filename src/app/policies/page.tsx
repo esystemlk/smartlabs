@@ -84,7 +84,7 @@ export default function PoliciesPage() {
                     <li>Learners under 18 should use our website and pay for courses only with a parent or guardian's permission.</li>
                 </ul>
                 <h2>Contact us about privacy</h2>
-                <p>Email <a href="mailto:info@smartlabs.lk">info@smartlabs.lk</a> or call 076 691 4650. We reply to privacy requests within 30 days.</p>
+                <p>Email <a href="mailto:info@smartlabs.lk">info@smartlabs.lk</a> or call 070 691 4652. We reply to privacy requests within 30 days.</p>
               </CardContent>
             </Card>
 

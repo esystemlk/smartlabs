@@ -86,7 +86,7 @@ export default function CoursesPage() {
         </div>
       </section>
 
-      <p className="mt-10 text-center text-xs text-slate-400">Questions? Call 070 691 4652 / 077 453 3233 · www.smartlabs.lk</p>
+      <p className="mt-10 text-center text-xs text-slate-400">Questions? Call 070 691 4652 · www.smartlabs.lk</p>
     </div>
   );
 }

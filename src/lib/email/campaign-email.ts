@@ -16,7 +16,7 @@ export interface CampaignEmailData {
 const NAVY = '#0D1B35';
 const GOLD = '#F5D978';
 const SUPPORT = '070 691 4652';
-const PHONES = '077 453 3233 · 070 691 4652';
+const PHONES = '070 691 4652';
 
 export function renderCampaignEmail(o: CampaignEmailData = {}): string {
   const name = (o.fullName || 'there').trim();

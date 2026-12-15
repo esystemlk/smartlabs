@@ -158,7 +158,7 @@ function LetterPreview({ studentName, userEmail }: { studentName: string; userEm
         </div>
         <div style={{ textAlign: 'right', fontSize: '7px', color: 'rgba(255,255,255,0.65)', lineHeight: 1.8 }}>
           <div>www.smartlabs.lk</div>
-          <div>077 453 3233</div>
+          <div>070 691 4652</div>
         </div>
       </div>
       <div style={{ height: '3px', background: '#C9A84C' }} />

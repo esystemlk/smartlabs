@@ -107,7 +107,7 @@ export async function POST(request: NextRequest) {
             <p style="color:#374151;">Warm regards,<br/><strong>Lahiruka Weeraratne</strong><br/><span style="color:#6b7280;">Lecturer, Smart Labs LK</span></p>
           </div>
           <div style="background:#0D1B35;padding:16px;text-align:center;">
-            <p style="color:rgba(255,255,255,0.5);font-size:12px;margin:0;">www.smartlabs.lk · 077 453 3233 · info@smartlabs.lk</p>
+            <p style="color:rgba(255,255,255,0.5);font-size:12px;margin:0;">www.smartlabs.lk · 070 691 4652 · info@smartlabs.lk</p>
           </div>
         </div>
       `,

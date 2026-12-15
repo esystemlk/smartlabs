@@ -57,8 +57,8 @@ export default function FeedbackClubPage() {
             <Link href="/contact" className="inline-flex items-center gap-2 rounded-xl bg-primary px-6 py-3 text-sm font-bold text-primary-foreground hover:bg-primary/90">
               Reserve Your Seat <ArrowRight className="h-4 w-4" />
             </Link>
-            <a href="tel:0774533233" className="inline-flex items-center gap-2 rounded-xl border border-border px-6 py-3 text-sm font-semibold text-foreground hover:bg-muted">
-              <Phone className="h-4 w-4" /> 077 453 3233
+            <a href="tel:0706914652" className="inline-flex items-center gap-2 rounded-xl border border-border px-6 py-3 text-sm font-semibold text-foreground hover:bg-muted">
+              <Phone className="h-4 w-4" /> 070 691 4652
             </a>
           </div>
         </div>
@@ -152,7 +152,7 @@ export default function FeedbackClubPage() {
               <Link href="/contact" className="inline-flex items-center gap-2 rounded-xl bg-white px-6 py-3 text-sm font-bold text-primary hover:bg-white/90">
                 Reserve Your Seat <ArrowRight className="h-4 w-4" />
               </Link>
-              <a href="tel:0774533233" className="inline-flex items-center gap-2 rounded-xl border border-white/30 px-6 py-3 text-sm font-semibold text-white hover:bg-white/10">
+              <a href="tel:0706914652" className="inline-flex items-center gap-2 rounded-xl border border-white/30 px-6 py-3 text-sm font-semibold text-white hover:bg-white/10">
                 <Phone className="h-4 w-4" /> Call to book
               </a>
             </div>
