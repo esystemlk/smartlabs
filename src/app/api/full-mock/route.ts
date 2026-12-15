@@ -208,7 +208,23 @@ export async function POST(req: Request) {
       return NextResponse.json(await state(id,false));
     }
     const id = String(body.attemptId || '');
-    const a = await owned(id,uid,role,body.action === 'note');
+    // Staff may re-mark a student's finished mock, so they also drive its scoring loop.
+    const a = await owned(id,uid,role,['note','rescore','score','finish'].includes(body.action));
+    if (body.action === 'rescore') {
+      const part = body.part === 'essay' ? 'essay' : 'all';
+      const staff = ['admin','developer','teacher'].includes(role);
+      const indices = a.questions.map((_,i) => i).filter(i => part === 'all' || a.questions[i].type === 'write-essay');
+      if (!indices.length) throw new ExamError('This mock has no essay to re-mark.');
+      await adminDb!.runTransaction(async tx => {
+        const ref = attempts().doc(id); const latest = (await tx.get(ref)).data() as any;
+        if (latest.status !== 'scored') throw new ExamError('Only finished mocks can be re-marked.',409);
+        // shortcut: students get one re-mark per part to cap AI cost; staff are unlimited.
+        if (!staff && latest.rescored?.[part]) throw new ExamError('This part has already been re-marked once. Ask your lecturer if it still looks wrong.',409);
+        indices.forEach(i => tx.update(records(id).doc(String(i)),{score:admin.firestore.FieldValue.delete()}));
+        tx.update(ref,{status:'submitted',scoredIndices:(latest.scoredIndices || []).filter((i: number) => !indices.includes(i)),[`rescored.${part}`]:Date.now()});
+      });
+      return NextResponse.json(await state(id,false));
+    }
     if (body.action === 'note') {
       if (!['admin','developer','teacher'].includes(role) || a.status !== 'scored') throw new ExamError('Lecturer access is required.',403);
       if (!Number.isInteger(body.index) || body.index<0 || body.index>=a.questions.length || typeof body.note !== 'string' || body.note.length>5000) throw new ExamError('Invalid review note.');

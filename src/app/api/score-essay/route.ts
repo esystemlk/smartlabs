@@ -112,7 +112,7 @@ Students depend on accurate scores and correct model essays. Do not guess, infla
 PART A — STRICT SCORING CHECKLISTS
 ═══════════════════════════════════════════════
 
-━━━ 1. CONTENT (0–6)  ← GATE CRITERION ━━━
+━━━ 1. CONTENT (0–6) ━━━
 Before scoring, answer ALL of these checks:
   [C1] What question TYPE is this? (Discuss both views / Agree-disagree / Advantages-disadvantages / Causes-solutions). Does the essay match this type exactly?
   [C2] Is there a thesis statement in sentence 2 of the introduction that states a CLEAR position?
@@ -129,8 +129,8 @@ SCORE:
   3: Thesis vague OR one body paragraph drifts significantly from the thesis [C3 or C4 fails]
   2: Thesis missing or unclear; major aspects of question type ignored [C1 or C2 fails]
   1: Barely on-topic; arguments are irrelevant or completely generic
-  0: Off-topic, blank, or memorised / pre-prepared material
-  ⚠️ GATE RULE 1: If Content = 0, ALL other criteria MUST be scored 0.
+  0: Completely off-topic or blank. An essay that addresses the topic, even weakly, scores at least 1. A learned essay structure or common linking phrases is NOT "memorised material" — do not give 0 for it.
+  ⚠️ Content does NOT control the other criteria: score every other criterion on its own merits even when Content is low.
 
 ━━━ 2. FORM (0–2) ━━━
 Form is decided by WORD COUNT ONLY (official PTE). The server counts the words and gives you the number — use it, do not recount. Paragraph count does NOT change Form.
@@ -138,7 +138,7 @@ SCORE:
   2: 200–300 words
   1: 120–199 or 301–380 words
   0: below 120 or above 380 words
-  ⚠️ GATE RULE 2: If Form = 0, ALL of DSC, GLR, Vocabulary, Grammar, Spelling MUST be scored 0. (The server enforces this.)
+  ⚠️ WORD-COUNT RULE (the server enforces it): below 120 or above 380 words → EVERY criterion is 0. From 120 to 380 words, NEVER set criteria to 0 because of length — mark each criterion normally.
 
 ━━━ 3. DEVELOPMENT, STRUCTURE & COHERENCE — DSC (0–6) ← Human-reviewed ━━━
 Before scoring, check EACH of these items and note your finding:
@@ -686,7 +686,7 @@ export async function POST(request: Request) {
     }
 
     // Same essay → same score: reuse the saved result for this exact text and options.
-    const cacheKey = scoreCacheKey('pte-essay', 'v2', [topic, essay, !!requestModelEssay, typeof targetScore === 'number' ? targetScore : null]);
+    const cacheKey = scoreCacheKey('pte-essay', 'v3', [topic, essay, !!requestModelEssay, typeof targetScore === 'number' ? targetScore : null]);
     const cached = await getCachedScore<Record<string, unknown>>(cacheKey);
     if (cached) return NextResponse.json({ ...normalizeEssayResult(cached), _cached: true });
 
@@ -775,18 +775,9 @@ Note: Only list criteria in criteriaGaps that are actually below the required th
         if (c.name === 'Form') { const score = pteEssayForm(wordCount); return { ...c, max, score, comment: `${wordCount} words → Form ${score}/2 (200–300 words = 2, 120–199 or 301–380 = 1).` }; }
         return { ...c, max, score: Math.max(0, Math.min(max, Math.round(Number(c.score) || 0))) };
       });
-      const contentC = parsed.criteria.find((c: { name: string }) => c.name === 'Content');
-      const formC    = parsed.criteria.find((c: { name: string }) => c.name === 'Form');
-
-      if (contentC?.score === 0) {
-        // Gate 1: Content = 0 → all criteria = 0
+      // Only one gate: under 120 or over 380 words → every criterion 0. Otherwise each criterion stands on its own.
+      if (pteEssayForm(wordCount) === 0) {
         parsed.criteria = parsed.criteria.map((c: { score: number }) => ({ ...c, score: 0 }));
-      } else if (formC?.score === 0) {
-        // Gate 2: Form = 0 → DSC, GLR, Vocabulary, Grammar, Spelling = 0
-        const gated = new Set(['Development, Structure & Coherence', 'General Linguistic Range', 'Vocabulary', 'Grammar', 'Spelling']);
-        parsed.criteria = parsed.criteria.map((c: { name: string; score: number }) =>
-          gated.has(c.name) ? { ...c, score: 0 } : c
-        );
       }
 
       const calculatedBand = calculateBandFromCriteria(parsed.criteria);
