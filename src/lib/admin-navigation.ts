@@ -164,6 +164,11 @@ export const adminNavigation: {title:string;items:AdminTool[]}[] = [
         "href": "/admin/dashboard/stall-leads"
       },
       {
+        "title": "PTE Exam Bookings",
+        "description": "Passport details students sent at /exambooking for Pearson account and PTE exam booking",
+        "href": "/admin/dashboard/exam-bookings"
+      },
+      {
         "title": "Certificate Requests",
         "description": "Review and issue PTE certificates",
         "href": "/admin/dashboard/certificates"
