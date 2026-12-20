@@ -28,6 +28,9 @@ service cloud.firestore {
     function protectedUserFields() {
       return [
         'role',
+        // One shared AI balance, and the speaking balance.
+        'universalPaidCredits', 'universalMonthlyExpiry',
+        'speakingPaidCredits', 'speakingFreeUsed', 'speakingMonthlyExpiry',
         'essayPaidCredits', 'essayGenCredits', 'essayFreeUsed', 'essayMonthlyExpiry',
         'swtPaidCredits', 'swtFreeUsed', 'swtMonthlyExpiry',
         'sstPaidCredits', 'sstFreeUsed', 'sstMonthlyExpiry',
@@ -56,9 +59,10 @@ service cloud.firestore {
       // Only the owner or staff can read a profile (emails/phones/addresses live here).
       allow read: if isOwner(userId) || isStaff();
 
-      // On signup the client may only create its own doc with a non-privileged role.
+      // On signup the client may only create its own doc, with a non-privileged role and no credit fields.
       allow create: if isOwner(userId)
-                    && (!('role' in request.resource.data) || request.resource.data.role in ['student', 'user']);
+                    && (!('role' in request.resource.data) || request.resource.data.role in ['student', 'user'])
+                    && !request.resource.data.keys().hasAny(protectedUserFields().removeAll(['role']));
 
       // Owner may edit their own profile but NOT role or credit fields. Staff may edit anything.
       allow update: if (isOwner(userId) && !touchesProtected()) || isStaff();
