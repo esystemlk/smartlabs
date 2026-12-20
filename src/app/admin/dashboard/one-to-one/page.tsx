@@ -64,15 +64,21 @@ export default function AdminOneToOnePage() {
 
   const uploadPhoto = async (file: File) => {
     if (!user || !editing) return;
-    if (file.size > 3_000_000) { toast({ variant: 'destructive', title: 'Photo must be under 3 MB' }); return; }
     setBusy('photo');
     try {
-      const b64 = await new Promise<string>((ok, no) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(',')[1]); r.onerror = no; r.readAsDataURL(file); });
-      const res = await fetch('/api/upload', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${await user.getIdToken()}` },
-        body: JSON.stringify({ fileBase64: b64, fileName: `lecturer-${Date.now()}-${file.name.replace(/[^\w.-]/g, '')}`, folder: 'images' }) });
+      // Phone photos are 5–12 MB and Vercel refuses requests over 4.5 MB: send a 1200 px JPEG.
+      const img = await createImageBitmap(file).catch(() => { throw new Error('Could not read this photo. Use a JPG, PNG or WebP.'); });
+      const scale = Math.min(1, 1200 / Math.max(img.width, img.height));
+      const c = document.createElement('canvas');
+      c.width = Math.round(img.width * scale); c.height = Math.round(img.height * scale);
+      const ctx = c.getContext('2d')!;
+      ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, c.width, c.height); // see-through PNGs would turn black
+      ctx.drawImage(img, 0, 0, c.width, c.height);
+      const res = await fetch('/api/recorded-packages/upload-cover', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${await user.getIdToken()}` },
+        body: JSON.stringify({ filename: 'lecturer.jpg', mimeType: 'image/jpeg', base64: c.toDataURL('image/jpeg', 0.85).split(',')[1] }) });
       const j = await res.json();
       if (!res.ok) throw new Error(j.error || 'Upload failed');
-      setEditing({ ...editing, photoUrl: j.url });
+      setEditing(cur => cur && { ...cur, photoUrl: j.url }); // keep anything typed meanwhile
     } catch (e) { toast({ variant: 'destructive', title: e instanceof Error ? e.message : 'Upload failed' }); } finally { setBusy(null); }
   };
 
@@ -261,7 +267,7 @@ export default function AdminOneToOnePage() {
                 {editing.photoUrl ? <img src={editing.photoUrl} alt="" className="h-20 w-20 rounded-xl object-cover" /> : <div className="h-20 w-20 rounded-xl bg-muted" />}
                 <label className="inline-flex cursor-pointer items-center gap-2 rounded-md border px-3 py-2 text-sm">
                   {busy === 'photo' ? <Loader2 className="h-4 w-4 animate-spin" /> : <Upload className="h-4 w-4" />}Upload photo
-                  <input type="file" accept="image/png,image/jpeg,image/webp" className="sr-only" onChange={e => e.target.files?.[0] && void uploadPhoto(e.target.files[0])} />
+                  <input type="file" accept="image/png,image/jpeg,image/webp" className="sr-only" onChange={e => { const f = e.target.files?.[0]; e.target.value = ''; if (f) void uploadPhoto(f); }} />
                 </label>
               </div>
               <label className="text-xs font-semibold">Name *<Input value={editing.name} onChange={e => setEditing({ ...editing, name: e.target.value })} /></label>

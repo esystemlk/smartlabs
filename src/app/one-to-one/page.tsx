@@ -24,7 +24,8 @@ export default function OneToOnePage() {
   const [start, setStart] = useState<number | null>(null);
   const [agreed, setAgreed] = useState(false);
   const [paying, setPaying] = useState(false);
-  const [error, setError] = useState('');
+  const [error, setError] = useState(''); // booking errors; kept while the times reload
+  const [slotError, setSlotError] = useState('');
   const [payment, setPayment] = useState<Record<string, string> | null>(null);
   const formRef = useRef<HTMLFormElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
@@ -39,13 +40,16 @@ export default function OneToOnePage() {
   // Reload open times whenever lecturer / length changes.
   useEffect(() => {
     if (!pick) return;
-    setDays(null); setStart(null); setError('');
+    let live = true; // ignore a slow reply for an earlier choice
+    setDays(null); setStart(null); setSlotError('');
     otoApi<{ days: Day[] }>(null, `slots?lecturer=${pick.lecturer.id}&hours=${pick.hours}`)
-      .then(d => { setDays(d.days); setDate(cur => d.days.some(x => x.date === cur) ? cur : d.days[0]?.date ?? ''); })
-      .catch(e => setError(e.message));
+      .then(d => { if (!live) return; setDays(d.days); setDate(cur => d.days.some(x => x.date === cur) ? cur : d.days[0]?.date ?? ''); })
+      .catch(e => { if (live) setSlotError(e.message); });
+    return () => { live = false; };
   }, [pick?.lecturer.id, pick?.hours, rev]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const choose = (l: OtoLecturer) => {
+    setError('');
     setPick({ lecturer: l, mode: l.modes[0], hours: 1 });
     setTimeout(() => panelRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 50);
   };
@@ -130,7 +134,7 @@ export default function OneToOnePage() {
                 <fieldset><legend className="mb-2 text-sm font-bold">{pick.lecturer.modes.length > 1 ? '2' : '1'}. How many hours?</legend>
                   <div className="flex gap-2">
                     {HOUR_OPTIONS.map(h => (
-                      <button key={h} aria-pressed={pick.hours === h} onClick={() => setPick({ ...pick, hours: h })}
+                      <button key={h} aria-pressed={pick.hours === h} onClick={() => { setError(''); setPick({ ...pick, hours: h }); }}
                         className={`rounded-xl border px-5 py-2 text-sm font-semibold ${pick.hours === h ? 'border-primary bg-primary text-primary-foreground' : 'bg-white'}`}>
                         {h} hour{h > 1 ? 's' : ''}
                       </button>
@@ -138,7 +142,8 @@ export default function OneToOnePage() {
                   </div>
                 </fieldset>
                 <fieldset><legend className="mb-2 text-sm font-bold">Choose a date</legend>
-                  {!days ? <Loader2 className="h-5 w-5 animate-spin" /> : days.length === 0
+                  {slotError ? <p role="alert" className="text-sm text-rose-700">{slotError} <button className="font-bold underline" onClick={() => setRev(r => r + 1)}>Try again</button></p>
+                    : !days ? <Loader2 className="h-5 w-5 animate-spin" /> : days.length === 0
                     ? <p className="rounded-xl bg-slate-100 p-4 text-sm text-slate-600">No open {pick.hours}-hour times right now. Try a shorter session or check back soon.</p>
                     : <div className="flex gap-2 overflow-x-auto pb-2">
                         {days.map(d => (
@@ -154,7 +159,7 @@ export default function OneToOnePage() {
                     <p className="mb-2 text-xs text-slate-500">A {cfg.cooldownMin}-minute break is kept between sessions, so times right after another booking are not shown.</p>
                     <div className="grid grid-cols-3 gap-2 sm:grid-cols-4">
                       {dayStarts.map(s => (
-                        <button key={s} aria-pressed={start === s} onClick={() => setStart(s)}
+                        <button key={s} aria-pressed={start === s} onClick={() => { setError(''); setStart(s); }}
                           className={`rounded-xl border px-2 py-2 text-sm font-semibold ${start === s ? 'border-primary bg-primary text-primary-foreground' : 'bg-white hover:border-primary'}`}>
                           {fmtTime(s)}
                         </button>
