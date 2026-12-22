@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import type { User } from 'firebase/auth';
-import { Trash2, Plus, Video, MapPin, Loader2 } from 'lucide-react';
+import { Trash2, Plus, Video, MapPin, Loader2, Link2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { useToast } from '@/hooks/use-toast';
@@ -22,10 +22,10 @@ export const fmtDate = (date: string, opts: Intl.DateTimeFormatOptions = { weekd
   new Date(`${date}T00:00:00Z`).toLocaleDateString('en-GB', { ...opts, timeZone: 'UTC' });
 
 export const STATUS_LABEL: Record<string, string> = {
-  held: 'Awaiting payment', confirmed: 'Confirmed', completed: 'Completed', cancelled: 'Cancelled', no_show: 'Missed', expired: 'Expired',
+  held: 'Awaiting payment', review: 'Payment being checked', confirmed: 'Confirmed', completed: 'Completed', cancelled: 'Cancelled', no_show: 'Missed', expired: 'Expired',
 };
 export const STATUS_TONE: Record<string, string> = {
-  held: 'bg-amber-100 text-amber-800', confirmed: 'bg-emerald-100 text-emerald-800', completed: 'bg-sky-100 text-sky-800',
+  held: 'bg-amber-100 text-amber-800', review: 'bg-amber-100 text-amber-800', confirmed: 'bg-emerald-100 text-emerald-800', completed: 'bg-sky-100 text-sky-800',
   cancelled: 'bg-slate-200 text-slate-700', no_show: 'bg-rose-100 text-rose-800', expired: 'bg-slate-100 text-slate-500',
 };
 
@@ -99,7 +99,7 @@ export function AvailabilityEditor({ windows, onAdd, onRemove }: {
           {busy === 'add' ? <Loader2 className="h-4 w-4 animate-spin" /> : <Plus className="h-4 w-4" />}Add
         </Button>
       </div>
-      <p id="oto-repeat-help" className="text-xs text-slate-500">“Repeat weekly” adds the same time for that many weeks (1 = this date only). Students see start times every 30 minutes inside each window.</p>
+      <p id="oto-repeat-help" className="text-xs text-slate-500">“Repeat weekly” adds the same time for that many weeks (1 = this date only). Students see start times every 15 minutes inside each window.</p>
       {windows.length === 0 ? <p className="text-sm text-slate-500">No upcoming availability yet.</p> : (
         <ul className="divide-y rounded-xl border">
           {windows.map(w => (
@@ -114,4 +114,38 @@ export function AvailabilityEditor({ windows, onAdd, onRemove }: {
       )}
     </div>
   );
+}
+
+/** Booking link to send students; with a lecturer id it opens that lecturer's booking directly. */
+export const otoShareLink = (lecturerId?: string) =>
+  `${typeof window === 'undefined' ? 'https://smartlabs.lk' : window.location.origin}/one-to-one${lecturerId ? `?lecturer=${encodeURIComponent(lecturerId)}` : ''}`;
+
+export function CopyLinkButton({ lecturerId, label = 'Copy booking link' }: { lecturerId?: string; label?: string }) {
+  const { toast } = useToast();
+  const copy = async () => {
+    const url = otoShareLink(lecturerId);
+    try { await navigator.clipboard.writeText(url); toast({ title: 'Link copied', description: url }); }
+    catch { window.prompt('Copy this link:', url); }
+  };
+  return <Button size="sm" variant="outline" type="button" onClick={() => void copy()}><Link2 className="h-3 w-3" />{label}</Button>;
+}
+
+/** Read a receipt as a data URL; photos are shrunk so they fit the 650 KB limit. */
+export async function receiptDataUrl(f: File): Promise<string> {
+  const raw = await new Promise<string>((ok, bad) => { const r = new FileReader(); r.onload = () => ok(String(r.result)); r.onerror = bad; r.readAsDataURL(f); });
+  if (!f.type.startsWith('image/')) {
+    if (f.size > 650_000) throw new Error('This PDF is too large. Please upload a photo or screenshot of the receipt instead.');
+    return raw;
+  }
+  const img = new Image();
+  await new Promise((ok, bad) => { img.onload = ok; img.onerror = () => bad(new Error('Could not read this image. Try a JPG or PNG.')); img.src = raw; });
+  for (const [max, q] of [[1600, 0.75], [1200, 0.65], [900, 0.6]] as const) {
+    const k = Math.min(1, max / Math.max(img.width, img.height));
+    const c = document.createElement('canvas');
+    c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+    c.getContext('2d')!.drawImage(img, 0, 0, c.width, c.height);
+    const out = c.toDataURL('image/jpeg', q);
+    if (out.length < 880_000) return out;
+  }
+  throw new Error('This image is too large. Please upload a screenshot of the receipt instead.');
 }

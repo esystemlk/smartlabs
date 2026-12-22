@@ -1,6 +1,6 @@
 import { adminDb } from '@/lib/firebase-admin';
 import { sendMail } from '@/lib/mail';
-import { addDays, colomboDate, DEFAULT_SETTINGS, fmtTime, lkr, parseHHMM, type OtoLecturer, type OtoSettings, type Range } from '@/lib/one-to-one';
+import { addDays, colomboDate, DEFAULT_SETTINGS, fmtTime, lkr, parseHHMM, countStrikes, HOLD_GRACE_MS, STRIKES_PER_DAY, BAN_DAYS, type OtoLecturer, type OtoSettings, type Range } from '@/lib/one-to-one';
 
 // Every oto_* collection is server-only (Firestore default-deny); clients go through /api/one-to-one/*.
 export const col = {
@@ -11,6 +11,8 @@ export const col = {
   payouts: () => adminDb!.collection('oto_payouts'),
   medical: () => adminDb!.collection('oto_medical'),
   settings: () => adminDb!.collection('oto_settings').doc('main'),
+  receipts: () => adminDb!.collection('oto_receipts'), // bank-transfer receipt (data URL), id = bookingId
+  bans: () => adminDb!.collection('oto_bans'),         // id = student uid
 };
 
 export const ADMIN_ALERT = 'contact@smartlabs.lk';
@@ -31,13 +33,28 @@ export function lecturerFromDoc(d: FirebaseFirestore.DocumentSnapshot): OtoLectu
 
 /** A booking blocks time while confirmed/completed, or while its payment hold is still open. */
 export function blocks(b: FirebaseFirestore.DocumentData, now: number): boolean {
-  if (b.status === 'confirmed' || b.status === 'completed' || b.status === 'no_show') return true;
-  return b.status === 'held' && Number(b.holdUntil) > now;
+  if (b.status === 'confirmed' || b.status === 'completed' || b.status === 'no_show' || b.status === 'review') return true;
+  return b.status === 'held' && Number(b.holdUntil) + (b.payMethod === 'bank' ? HOLD_GRACE_MS : 0) > now;
 }
 
 export function busyFrom(docs: FirebaseFirestore.QueryDocumentSnapshot[], date: string, now: number): Range[] {
   return docs.map(d => d.data()).filter(b => b.date === date && blocks(b, now))
     .map(b => ({ startMin: b.startMin, endMin: b.endMin }));
+}
+
+/**
+ * Active booking ban for this student, or null. Bans them for BAN_DAYS once STRIKES_PER_DAY bank holds
+ * ran out today. `holds` = all of the student's bookings.
+ */
+export async function activeBan(uid: string, holds: FirebaseFirestore.DocumentData[], who: { name: string; email: string }, now: number) {
+  const ref = col.bans().doc(uid);
+  const ban = (await ref.get()).data();
+  if (ban && Number(ban.until) > now) return ban;
+  const since = Math.max(Number(ban?.liftedAt) || 0, Number(ban?.at) || 0);
+  if (countStrikes(holds as Parameters<typeof countStrikes>[0], now, since) < STRIKES_PER_DAY) return null;
+  const fresh = { uid, until: now + BAN_DAYS * 86_400_000, at: now, reason: `${STRIKES_PER_DAY} bank-transfer holds ran out in one day`, studentName: who.name, studentEmail: who.email };
+  await ref.set(fresh);
+  return fresh;
 }
 
 /** The lecturer profile linked to this signed-in account, if any. */
@@ -55,6 +72,7 @@ export function bookingOut(id: string, b: any) {
     startAt: b.startAt, endAt: b.endAt, price: b.price, status: b.status, orderId: b.orderId,
     cancel: b.cancel ?? null, refund: b.refund ?? null, medical: b.medical ?? null,
     completion: b.completion ?? null, payAmount: b.payAmount ?? null, createdAt: b.createdAt ?? null,
+    payMethod: b.payMethod ?? 'card', holdUntil: b.holdUntil ?? null, receipt: b.receipt ?? null,
   };
 }
 

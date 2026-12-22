@@ -25,11 +25,13 @@ export interface OtoSettings {
   minNoticeHours: number; // earliest bookable start from now
   daysAhead: number;      // how far ahead students can book
   address: string;        // physical class location
+  bankDetails?: string;   // shown to students who pay by bank transfer; empty = bank transfer off
 }
 
 export const DEFAULT_SETTINGS: OtoSettings = {
-  stepMin: 30, cooldownMin: 30, holdMin: 15, minNoticeHours: 2, daysAhead: 30,
+  stepMin: 15, cooldownMin: 15, holdMin: 15, minNoticeHours: 2, daysAhead: 30,
   address: 'SmartLabs, Sri Lanka',
+  bankDetails: 'Account number: 0085454154\nName: LAHIRUKA WEERARATHNA\nBank: BOC (Bank of Ceylon)\nBranch: Kotelawala Defence University Branch',
 };
 
 export const HOUR_OPTIONS = [1, 2, 3] as const;
@@ -164,4 +166,23 @@ export const lkr =(n: number) => 'LKR ' + Math.round(Number(n) || 0).toLocaleStr
 
 export function priceFor(l: Pick<OtoLecturer, 'priceOnline' | 'pricePhysical'>, mode: OtoMode): number {
   return Number(mode === 'online' ? l.priceOnline : l.pricePhysical) || 0;
+}
+
+// ── Bank transfer: 5-minute hold, receipt upload, strikes and booking bans ──
+export const BANK_HOLD_MIN = 5;
+export const HOLD_GRACE_MS = 30_000; // upload time after the timer ends; the slot stays blocked until then
+export const STRIKES_PER_DAY = 3;
+export const BAN_DAYS = 7;
+
+/**
+ * Bank holds that ran out (or were given up) without a receipt, today in Sri Lanka time and after `since`
+ * (a lifted ban). Successful bookings never count.
+ */
+export function countStrikes(
+  holds: { payMethod?: string; createdAt: number; holdUntil?: number; status: string }[],
+  now: number, since = 0,
+): number {
+  const today = colomboDate(now);
+  return holds.filter(h => h.payMethod === 'bank' && h.createdAt > since && colomboDate(h.createdAt) === today
+    && (h.status === 'expired' || (h.status === 'held' && Number(h.holdUntil) + HOLD_GRACE_MS <= now))).length;
 }

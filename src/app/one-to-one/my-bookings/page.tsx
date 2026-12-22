@@ -12,7 +12,7 @@ import { fmtTime, lkr } from '@/lib/one-to-one';
 
 type Booking = {
   id: string; lecturerName: string; lecturerPhoto: string; mode: string; hours: number; date: string; startMin: number; endMin: number;
-  startAt: number; endAt: number; price: number; status: string;
+  startAt: number; endAt: number; price: number; status: string; payMethod?: string;
   cancel: { by: string; reason?: string } | null; refund: { status: string; amount: number; band?: string } | null; medical: { status: string } | null;
 };
 
@@ -70,7 +70,7 @@ function MyBookings() {
   if (!user) return <Shell><p>Please <Link className="font-bold underline" href="/login?redirect=/one-to-one/my-bookings">sign in</Link> to see your bookings.</p></Shell>;
 
   const now = Date.now() + offset;
-  const upcoming = (list ?? []).filter(b => (b.status === 'confirmed' || b.status === 'held') && b.endAt >= now).sort((a, b) => a.startAt - b.startAt);
+  const upcoming = (list ?? []).filter(b => (b.status === 'confirmed' || b.status === 'held' || b.status === 'review') && b.endAt >= now).sort((a, b) => a.startAt - b.startAt);
   const past = (list ?? []).filter(b => !upcoming.includes(b));
   const canMedical = (b: Booking) => ['cancelled', 'no_show', 'confirmed'].includes(b.status) && !b.medical && b.cancel?.by !== 'admin' && b.cancel?.by !== 'system'
     && b.refund?.status !== 'pending' && b.refund?.status !== 'refunded' && now <= b.endAt + 48 * 3_600_000;
@@ -87,7 +87,8 @@ function MyBookings() {
         </div>
         <span className={`rounded-full px-2 py-0.5 text-xs font-semibold ${STATUS_TONE[b.status]}`}>{STATUS_LABEL[b.status]}</span>
       </div>
-      {b.status === 'held' && <p className="text-sm text-amber-800">We are waiting for PayHere to confirm your payment. This usually takes under a minute.</p>}
+      {b.status === 'review' && <p className="text-sm text-amber-800">SmartLabs is checking your bank transfer receipt. You will get an email once it is confirmed.</p>}
+      {b.status === 'held' && <p className="text-sm text-amber-800">{b.payMethod === 'bank' ? 'This slot is on hold for your bank transfer. Upload the receipt on the booking page before the timer ends, or the slot is released.' : 'We are waiting for PayHere to confirm your payment. This usually takes under a minute.'}</p>}
       {b.status === 'confirmed' && <JoinBox user={user} booking={b} clockOffset={offset} />}
       {b.cancel?.reason && <p className="text-xs text-slate-600">Reason: {b.cancel.reason}</p>}
       {b.refund && b.refund.status !== 'none' && <p className="text-sm font-semibold">{REFUND_LABEL[b.refund.status]}{b.refund.amount ? ` · ${lkr(b.refund.amount)}` : ''}</p>}
@@ -104,6 +105,7 @@ function MyBookings() {
       <Link href="/one-to-one" className="inline-flex items-center gap-1 text-sm font-semibold text-slate-600"><ArrowLeft size={14} />Book another session</Link>
       <h1 className="text-3xl font-black">My one-to-one bookings</h1>
       {paid && <p role="status" className="rounded-xl bg-emerald-50 p-3 text-sm text-emerald-900">Thank you! Your payment was received. A confirmation email is on its way.</p>}
+      {params.get('receipt') === 'sent' && <p role="status" className="rounded-xl bg-emerald-50 p-3 text-sm text-emerald-900">Thank you! Your receipt was sent. Your slot is reserved while SmartLabs checks the payment, and you will get an email once it is confirmed.</p>}
       {params.get('payment') === 'cancelled' && <p role="status" className="rounded-xl bg-amber-50 p-3 text-sm text-amber-900">Payment was cancelled, so the time was not booked. You can choose a slot again.</p>}
       {error && <p role="alert" className="text-sm text-rose-700">{error}</p>}
       {!list ? <Loader2 className="mx-auto h-6 w-6 animate-spin" /> : (

@@ -1,6 +1,6 @@
 // Self-check for one-to-one slot and refund rules. Run: npx tsx src/lib/one-to-one.test.ts
 import assert from 'node:assert/strict';
-import { freeStarts, refundBand, toEpoch, colomboDate, colomboMin, fmtTime, dueReminder } from './one-to-one';
+import { freeStarts, refundBand, toEpoch, colomboDate, colomboMin, fmtTime, dueReminder, countStrikes } from './one-to-one';
 
 const h = (x: number) => x * 60;
 const win = [{ startMin: h(9), endMin: h(12) }];
@@ -21,6 +21,9 @@ assert.deepEqual(freeStarts(win, [...a, { startMin: h(10.5), endMin: h(11.5) }],
 
 // 10–11 booked → 9:00 ends inside cooldown, 11:30 runs past 12.
 assert.deepEqual(freeStarts(win, [{ startMin: h(10), endMin: h(11) }], 1, opts), []);
+
+// 15-min step and break: 9–10 booked → first start 10:15.
+assert.deepEqual(freeStarts(win, a, 1, { stepMin: 15, cooldownMin: 15 }).map(fmtTime), ['10:15 AM', '10:30 AM', '10:45 AM', '11:00 AM']);
 
 // Earliest-start cutoff (today, now = 9:40).
 assert.deepEqual(freeStarts(win, [], 1, { ...opts, earliestMin: h(9) + 40 }).map(fmtTime), ['10:00 AM', '10:30 AM', '11:00 AM']);
@@ -60,3 +63,15 @@ assert.deepEqual(dueReminder(sameDay, {}, at('2026-11-30', h(8) + 1)), { send: n
 assert.equal(dueReminder(sameDay, { dayBefore: 1, classDay: 1 }, at('2026-11-30', h(9))).send, 'hourBefore');
 
 console.log('one-to-one: all checks passed');
+
+// Bank strikes: only today's bank holds that lapsed or were given up; receipts sent and card holds never count.
+{
+  const now = toEpoch('2026-12-22', h(15));
+  const t = (hr: number) => toEpoch('2026-12-22', h(hr));
+  const lapsed = { payMethod: 'bank', createdAt: t(10), holdUntil: t(10) + 300_000, status: 'held' };
+  assert.equal(countStrikes([lapsed, { ...lapsed, status: 'expired' }, { ...lapsed, status: 'review' }, { ...lapsed, payMethod: 'card' }], now), 2);
+  assert.equal(countStrikes([{ ...lapsed, holdUntil: now }], now), 0, 'still inside grace');
+  assert.equal(countStrikes([{ ...lapsed, createdAt: toEpoch('2026-12-21', h(10)) }], now), 0, 'yesterday');
+  assert.equal(countStrikes([lapsed, lapsed], now, t(11)), 0, 'before the ban was lifted');
+}
+console.log('one-to-one bank strikes: ok');

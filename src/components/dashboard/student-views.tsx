@@ -1,5 +1,6 @@
 import {IeltsText} from '@/components/ielts/ielts-text';
 import { RecordedLearningEntry } from '@/components/recorded-learning/entry';
+import { MyOneToOne } from '@/components/dashboard/my-one-to-one';
 import Link from 'next/link';
 import type { CSSProperties, ReactNode } from 'react';
 import { ArrowRight, ArrowUpRight, BookOpen, HelpCircle, ReceiptText, BarChart3 } from 'lucide-react';
@@ -68,7 +69,7 @@ export function StudentHomeView({ name, registrations, results, extra, credits }
       <span className="dash-btn dash-btn-primary">Open IELTS Studio <ArrowUpRight size={17} /></span>
     </a>
 
-    {credits}<RecordedLearningEntry/>
+    {credits}<RecordedLearningEntry/><MyOneToOne/>
     <div className="student-two-column"><section className="student-panel"><div className="student-section-heading"><h2><ReceiptText size={21} /> My registrations</h2><Link href="/dashboard/registrations">View all <ArrowRight size={15} /></Link></div><p className="student-muted">Track your course registrations and payment status.</p>{registrations ?? <Link className="student-text-link" href="/dashboard/registrations">View my registrations <ArrowRight size={16} /></Link>}</section><section className="student-panel"><div className="student-section-heading"><h2><BarChart3 size={21} /> Recent practice results</h2><Link href="/dashboard/results">View all <ArrowRight size={15} /></Link></div>{results ?? <p className="student-muted">Your completed practice results will appear here.</p>}</section></div>
     <section className="student-help-strip"><HelpCircle size={25} /><div><h2>Not sure where to start?</h2><p>Take the free level test to find your level, or register for a course.</p></div><Link className="student-button student-button-secondary" href="/level-test">Free level test <ArrowRight size={16} /></Link><Link className="student-button student-button-secondary" href="/courses">Courses <ArrowRight size={16} /></Link></section>{extra}
   </div>;

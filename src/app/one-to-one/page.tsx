@@ -3,19 +3,25 @@
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { Loader2, Video, MapPin, Clock, CalendarCheck, ShieldCheck } from 'lucide-react';
+import { Loader2, Video, MapPin, Clock, CalendarCheck, ShieldCheck, Landmark, CreditCard, AlertTriangle, Upload } from 'lucide-react';
 import { useUser } from '@/firebase';
 import { payhereUrls } from '@/lib/payhere';
-import { otoApi, fmtDate, CancellationPolicy } from '@/components/one-to-one/shared';
-import { fmtTime, lkr, priceFor, HOUR_OPTIONS, type OtoLecturer, type OtoMode } from '@/lib/one-to-one';
+import { otoApi, fmtDate, CancellationPolicy, receiptDataUrl } from '@/components/one-to-one/shared';
+import { fmtTime, lkr, priceFor, HOUR_OPTIONS, BANK_HOLD_MIN, BAN_DAYS, STRIKES_PER_DAY, type OtoLecturer, type OtoMode } from '@/lib/one-to-one';
 
 type Day = { date: string; starts: number[] };
+type Hold = { bookingId: string; endsAt: number; bankDetails: string; price: number; reference: string };
 
 export default function OneToOnePage() {
   const { user } = useUser();
   const router = useRouter();
   const [lecturers, setLecturers] = useState<OtoLecturer[] | null>(null);
-  const [cfg, setCfg] = useState({ cooldownMin: 30, holdMin: 15 });
+  const [cfg, setCfg] = useState({ cooldownMin: 15, holdMin: 15, bank: false });
+  const [method, setMethod] = useState<'bank' | 'card'>('bank');
+  const [hold, setHold] = useState<Hold | null>(null);
+  const [left, setLeft] = useState(0); // seconds left on the bank hold
+  const [receipt, setReceipt] = useState('');
+  const [sending, setSending] = useState(false);
   const [rev, setRev] = useState(0);
   const [loadError, setLoadError] = useState('');
   const [pick, setPick] = useState<{ lecturer: OtoLecturer; mode: OtoMode; hours: number } | null>(null);
@@ -31,11 +37,30 @@ export default function OneToOnePage() {
   const panelRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    otoApi<{ lecturers: OtoLecturer[]; settings: { cooldownMin: number; holdMin: number } }>(null, 'lecturers')
-      .then(d => { setLecturers(d.lecturers); setCfg(d.settings); })
+    otoApi<{ lecturers: OtoLecturer[]; settings: { cooldownMin: number; holdMin: number; bank: boolean } }>(null, 'lecturers')
+      .then(d => {
+        setLecturers(d.lecturers); setCfg(d.settings);
+        // Share link /one-to-one?lecturer=<id> opens that lecturer's booking straight away.
+        const want = new URLSearchParams(window.location.search).get('lecturer');
+        const l = want && d.lecturers.find(x => x.id === want);
+        if (l) choose(l);
+      })
       .catch(e => setLoadError(e.message));
   }, []);
   useEffect(() => { if (payment && formRef.current) formRef.current.submit(); }, [payment]);
+
+  // Bank hold countdown; when it reaches 0 the slot is released for others.
+  useEffect(() => {
+    if (!hold) return;
+    const tick = () => {
+      const s = Math.max(0, Math.round((hold.endsAt - Date.now()) / 1000));
+      setLeft(s);
+      if (s === 0) { setHold(null); setReceipt(''); setStart(null); setRev(r => r + 1); setError('Your 5 minutes ran out, so the slot was released. Please choose a slot again.'); }
+    };
+    tick();
+    const t = setInterval(tick, 1000);
+    return () => clearInterval(t);
+  }, [hold]);
 
   // Reload open times whenever lecturer / length changes.
   useEffect(() => {
@@ -49,18 +74,24 @@ export default function OneToOnePage() {
   }, [pick?.lecturer.id, pick?.hours, rev]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const choose = (l: OtoLecturer) => {
+    if (hold) return; // finish or cancel the bank hold first
     setError('');
     setPick({ lecturer: l, mode: l.modes[0], hours: 1 });
+    window.history.replaceState(null, '', `/one-to-one?lecturer=${encodeURIComponent(l.id)}`);
     setTimeout(() => panelRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 50);
   };
 
   const book = async () => {
     if (!pick || start === null) return;
-    if (!user) { router.push('/login?redirect=/one-to-one'); return; }
+    if (!user) { router.push(`/login?redirect=${encodeURIComponent(`/one-to-one?lecturer=${pick.lecturer.id}`)}`); return; }
     setPaying(true); setError('');
     try {
-      const r = await otoApi<{ params: Record<string, string> }>(user, 'book', { lecturerId: pick.lecturer.id, mode: pick.mode, hours: pick.hours, date, startMin: start, agreed });
-      setPayment(r.params);
+      const bank = cfg.bank && method === 'bank';
+      const r = await otoApi<{ params: Record<string, string> } & Hold & { holdUntil: number; now: number }>(user, 'book', { lecturerId: pick.lecturer.id, mode: pick.mode, hours: pick.hours, date, startMin: start, agreed, method: bank ? 'bank' : 'card' });
+      if (bank) {
+        setHold({ bookingId: r.bookingId, endsAt: Date.now() + (r.holdUntil - r.now), bankDetails: r.bankDetails, price: r.price, reference: r.reference });
+        setPaying(false);
+      } else setPayment(r.params);
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Please try again.');
       setPaying(false);
@@ -68,7 +99,22 @@ export default function OneToOnePage() {
     }
   };
 
+  const sendReceipt = async () => {
+    if (!hold || !receipt) return;
+    setSending(true); setError('');
+    try {
+      await otoApi(user, 'my', { action: 'receipt', bookingId: hold.bookingId, file: receipt });
+      router.push('/one-to-one/my-bookings?receipt=sent');
+    } catch (e) { setError(e instanceof Error ? e.message : 'Please try again.'); setSending(false); }
+  };
+  const giveUp = async () => {
+    if (!hold) return;
+    await otoApi(user, 'my', { action: 'release', bookingId: hold.bookingId }).catch(() => {});
+    setHold(null); setReceipt(''); setStart(null); setRev(r => r + 1);
+  };
+
   const rate = pick ? priceFor(pick.lecturer, pick.mode) : 0;
+  const bankOn = cfg.bank && method === 'bank';
   const dayStarts = days?.find(d => d.date === date)?.starts ?? [];
 
   return (
@@ -118,7 +164,7 @@ export default function OneToOnePage() {
           <section ref={panelRef} aria-labelledby="oto-book" className="scroll-mt-28 rounded-3xl border bg-white p-5 md:p-8">
             <h2 id="oto-book" className="text-2xl font-black">Book with {pick.lecturer.name}</h2>
             <div className="mt-6 grid gap-8 lg:grid-cols-[1fr_340px]">
-              <div className="space-y-6">
+              <div className={`space-y-6 ${hold ? 'pointer-events-none opacity-60' : ''}`} aria-disabled={!!hold}>
                 {pick.lecturer.modes.length > 1 && (
                   <fieldset><legend className="mb-2 text-sm font-bold">1. Session type</legend>
                     <div className="flex flex-wrap gap-2">
@@ -179,6 +225,49 @@ export default function OneToOnePage() {
                   <div className="flex justify-between border-t pt-2 text-base"><dt className="font-bold">Total</dt><dd className="font-black">{lkr(rate * pick.hours)}</dd></div>
                 </dl>
                 <p className="flex gap-2 text-xs text-slate-600"><Clock size={14} className="shrink-0" />{pick.mode === 'online' ? 'Your Zoom link appears in My bookings 30 minutes before the session.' : 'The class address appears in My bookings 30 minutes before the session.'}</p>
+                {cfg.bank && !hold && (
+                  <fieldset><legend className="mb-2 text-sm font-bold">Payment method</legend>
+                    <div className="grid grid-cols-2 gap-2">
+                      {([['bank', 'Bank transfer', Landmark], ['card', 'Card (PayHere)', CreditCard]] as const).map(([m, label, Icon]) => (
+                        <button key={m} type="button" aria-pressed={method === m} onClick={() => setMethod(m)}
+                          className={`flex items-center justify-center gap-1 rounded-xl border px-2 py-2 text-xs font-semibold ${method === m ? 'border-primary bg-primary text-primary-foreground' : 'bg-white'}`}>
+                          <Icon size={14} />{label}
+                        </button>
+                      ))}
+                    </div>
+                  </fieldset>
+                )}
+                {bankOn && start !== null && !hold && (
+                  <p role="alert" className="flex gap-2 rounded-xl border border-rose-300 bg-rose-50 p-3 text-sm font-semibold text-rose-700">
+                    <AlertTriangle size={18} className="shrink-0" />
+                    <span>After you reserve, you have only {BANK_HOLD_MIN} minutes to transfer the money and upload your receipt. If the time runs out, the slot is released. If this happens {STRIKES_PER_DAY} times in one day, you cannot book for {BAN_DAYS} days.</span>
+                  </p>
+                )}
+                {hold && (
+                  <div className="space-y-3 rounded-xl border-2 border-rose-300 bg-white p-4">
+                    <p className={`text-center text-3xl font-black tabular-nums ${left <= 60 ? 'text-rose-600' : 'text-slate-900'}`} aria-live="polite">
+                      {Math.floor(left / 60)}:{String(left % 60).padStart(2, '0')}
+                    </p>
+                    <p className="text-center text-xs font-semibold text-rose-700">Transfer {lkr(hold.price)} and upload the receipt before the timer ends.</p>
+                    <div className="rounded-lg bg-slate-50 p-3 text-sm">
+                      <p className="mb-1 font-bold">Bank details</p>
+                      <p className="whitespace-pre-wrap">{hold.bankDetails}</p>
+                      <p className="mt-2">Amount: <strong>{lkr(hold.price)}</strong></p>
+                      <p>Reference: <strong>write your name</strong> in the transfer note <span className="text-xs text-slate-500">(booking code {hold.reference})</span></p>
+                    </div>
+                    <label className="block text-sm font-semibold">Upload receipt (photo, screenshot or PDF)
+                      <input type="file" accept="image/*,application/pdf" className="mt-1 block w-full text-sm"
+                        onChange={async e => { const f = e.target.files?.[0]; if (!f) return; setError(''); try { setReceipt(await receiptDataUrl(f)); } catch (x) { setReceipt(''); setError(x instanceof Error ? x.message : 'Could not read the file.'); } }} />
+                    </label>
+                    {error && <p role="alert" className="text-sm text-rose-700">{error}</p>}
+                    <button className="flex w-full items-center justify-center gap-2 rounded-xl bg-primary px-4 py-3 text-sm font-bold text-primary-foreground disabled:opacity-50"
+                      disabled={!receipt || sending} onClick={() => void sendReceipt()}>
+                      {sending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Upload size={16} />}Send receipt for checking
+                    </button>
+                    <button className="w-full text-xs font-semibold text-slate-500 underline" disabled={sending} onClick={() => void giveUp()}>Cancel this hold (counts as a missed hold)</button>
+                  </div>
+                )}
+                {!hold && <>
                 <CancellationPolicy compact />
                 <label className="flex items-start gap-2 text-sm">
                   <input type="checkbox" className="mt-1" checked={agreed} onChange={e => setAgreed(e.target.checked)} />
@@ -187,9 +276,10 @@ export default function OneToOnePage() {
                 {error && <p role="alert" className="text-sm text-rose-700">{error}</p>}
                 <button className="w-full rounded-xl bg-primary px-4 py-3 text-sm font-bold text-primary-foreground disabled:opacity-50"
                   disabled={start === null || !agreed || paying || rate <= 0} onClick={() => void book()}>
-                  {paying ? 'Opening secure checkout…' : !user ? 'Sign in to book' : `Pay ${lkr(rate * pick.hours)}`}
+                  {paying ? (bankOn ? 'Reserving…' : 'Opening secure checkout…') : !user ? 'Sign in to book' : bankOn ? `Reserve and pay ${lkr(rate * pick.hours)} by bank` : `Pay ${lkr(rate * pick.hours)}`}
                 </button>
-                <p className="flex items-center justify-center gap-1 text-xs text-slate-500"><ShieldCheck size={14} />Secure payment through PayHere. Your slot is held for {cfg.holdMin} minutes while you pay.</p>
+                <p className="flex items-center justify-center gap-1 text-xs text-slate-500"><ShieldCheck size={14} />{bankOn ? `Your slot is held for ${BANK_HOLD_MIN} minutes while you transfer and upload the receipt. SmartLabs checks it and emails you.` : `Secure payment through PayHere. Your slot is held for ${cfg.holdMin} minutes while you pay.`}</p>
+                </>}
               </aside>
             </div>
           </section>

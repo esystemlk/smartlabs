@@ -3,14 +3,17 @@ import { createHash } from 'crypto';
 import { adminDb } from '@/lib/firebase-admin';
 import { verifyAuthed } from '@/lib/api-auth';
 import { payhereCreds } from '@/lib/payhere-creds';
-import { col, getSettings, busyFrom, lecturerFromDoc } from '@/lib/one-to-one-server';
-import { colomboDate, colomboMin, freeStarts, HOUR_OPTIONS, priceFor, toEpoch, fmtTime, type OtoMode } from '@/lib/one-to-one';
+import { col, getSettings, busyFrom, lecturerFromDoc, activeBan } from '@/lib/one-to-one-server';
+import { colomboDate, colomboMin, freeStarts, HOUR_OPTIONS, priceFor, toEpoch, fmtTime, BANK_HOLD_MIN, HOLD_GRACE_MS, STRIKES_PER_DAY, type OtoMode } from '@/lib/one-to-one';
 
 export const runtime = 'nodejs';
 
 const md5 = (data: string) => createHash('md5').update(data).digest('hex').toUpperCase();
 
-/** Reserve a slot (held for settings.holdMin) and return PayHere checkout params. */
+/**
+ * Reserve a slot. Card: held for settings.holdMin, returns PayHere checkout params.
+ * Bank: held for BANK_HOLD_MIN while the student transfers and uploads the receipt (see /my action 'receipt').
+ */
 export async function POST(request: NextRequest) {
   const auth = await verifyAuthed(request);
   if (!auth.ok) return NextResponse.json({ error: auth.error }, { status: auth.status });
@@ -20,6 +23,7 @@ export async function POST(request: NextRequest) {
   const { lecturerId, mode, hours, date, startMin, agreed, client } = body as {
     lecturerId?: string; mode?: OtoMode; hours?: number; date?: string; startMin?: number; agreed?: boolean; client?: string;
   };
+  const bank = body.method === 'bank';
   if (!agreed) return NextResponse.json({ error: 'Please accept the cancellation policy.' }, { status: 400 });
   if (!lecturerId || !date || !/^\d{4}-\d{2}-\d{2}$/.test(date) || typeof startMin !== 'number'
     || !(HOUR_OPTIONS as readonly number[]).includes(Number(hours)) || (mode !== 'online' && mode !== 'physical')) {
@@ -28,9 +32,10 @@ export async function POST(request: NextRequest) {
 
   const { merchantId, merchantSecret } = payhereCreds(client);
   const appUrl = process.env.NEXT_PUBLIC_APP_URL;
-  if (!merchantId || !merchantSecret || !appUrl) return NextResponse.json({ error: 'Payment not configured' }, { status: 500 });
+  if (!bank && (!merchantId || !merchantSecret || !appUrl)) return NextResponse.json({ error: 'Payment not configured' }, { status: 500 });
 
   const s = await getSettings();
+  if (bank && !s.bankDetails?.trim()) return NextResponse.json({ error: 'Bank transfer is not available right now. Please pay by card.' }, { status: 400 });
   const userSnap = await adminDb.collection('users').doc(auth.uid).get();
   const u = userSnap.data() ?? {};
   const studentName = String(u.displayName || u.name || 'Student');
@@ -38,6 +43,15 @@ export async function POST(request: NextRequest) {
   const studentPhone = String(u.phone || u.phoneNumber || '');
 
   const now = Date.now();
+  const mine = (await col.bookings().where('studentUid', '==', auth.uid).get()).docs.map(d => d.data());
+  const ban = await activeBan(auth.uid, mine, { name: studentName, email: studentEmail }, now);
+  if (ban) {
+    const until = new Date(Number(ban.until)).toLocaleString('en-GB', { timeZone: 'Asia/Colombo', day: 'numeric', month: 'long', hour: 'numeric', minute: '2-digit' });
+    return NextResponse.json({ error: `You are blocked from booking until ${until} because your payment time ran out ${STRIKES_PER_DAY} times in one day. Please contact SmartLabs on 070 691 4652 if this is a mistake.`, code: 'BANNED' }, { status: 403 });
+  }
+  if (bank && mine.some(b => b.status === 'held' && b.payMethod === 'bank' && Number(b.holdUntil) + HOLD_GRACE_MS > now)) {
+    return NextResponse.json({ error: 'You already have a slot on hold. Finish that payment or let it run out first.' }, { status: 409 });
+  }
   const bookingRef = col.bookings().doc();
   const orderId = `oto_${auth.uid.slice(0, 8)}_${now}`;
   const lecturerRef = col.lecturers().doc(lecturerId);
@@ -69,11 +83,11 @@ export async function POST(request: NextRequest) {
         studentUid: auth.uid, studentName, studentEmail, studentPhone,
         mode, hours: Number(hours), date, startMin, endMin,
         startAt: toEpoch(date, startMin), endAt: toEpoch(date, endMin),
-        rate, price: rate * Number(hours), status: 'held', holdUntil: now + s.holdMin * 60_000,
-        orderId, policyAcceptedAt: now, createdAt: now,
+        rate, price: rate * Number(hours), status: 'held', holdUntil: now + (bank ? BANK_HOLD_MIN : s.holdMin) * 60_000,
+        payMethod: bank ? 'bank' : 'card', orderId, policyAcceptedAt: now, createdAt: now,
       };
       tx.set(bookingRef, b);
-      tx.set(adminDb!.collection('payment_orders').doc(), {
+      if (!bank) tx.set(adminDb!.collection('payment_orders').doc(), {
         orderId, userId: auth.uid, type: 'one_to_one', bookingId: bookingRef.id,
         paymentAmount: b.price, paymentStatus: 'pending', createdAt: new Date(),
       });
@@ -81,6 +95,13 @@ export async function POST(request: NextRequest) {
     });
   } catch (e) {
     return NextResponse.json({ error: e instanceof Error ? e.message : 'Could not reserve that slot.' }, { status: 409 });
+  }
+
+  if (bank) {
+    return NextResponse.json({
+      success: true, bookingId: bookingRef.id, holdUntil: booking.holdUntil, now, price: booking.price, bankDetails: s.bankDetails,
+      reference: bookingRef.id.slice(0, 6).toUpperCase(),
+    });
   }
 
   const amount = Number(booking.price).toFixed(2);
@@ -97,7 +118,7 @@ export async function POST(request: NextRequest) {
     first_name: firstName || 'Student', last_name: rest.join(' ') || '-',
     email: studentEmail || 'noreply@smartlabs.lk', phone: studentPhone || '0000000000',
     address: 'N/A', city: 'Colombo', country: 'Sri Lanka',
-    hash: md5(`${merchantId}${orderId}${amount}${currency}${md5(merchantSecret)}`),
+    hash: md5(`${merchantId}${orderId}${amount}${currency}${md5(merchantSecret!)}`),
   };
   return NextResponse.json({ success: true, params, bookingId: bookingRef.id });
 }

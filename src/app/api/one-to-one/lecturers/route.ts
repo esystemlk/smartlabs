@@ -12,6 +12,6 @@ export async function GET() {
   const lecturers = snap.docs.map(lecturerFromDoc).filter(l => l.active).sort((a, b) => a.name.localeCompare(b.name));
   return NextResponse.json({
     lecturers,
-    settings: { stepMin: s.stepMin, cooldownMin: s.cooldownMin, holdMin: s.holdMin, minNoticeHours: s.minNoticeHours, daysAhead: s.daysAhead, address: s.address },
+    settings: { stepMin: s.stepMin, cooldownMin: s.cooldownMin, holdMin: s.holdMin, minNoticeHours: s.minNoticeHours, daysAhead: s.daysAhead, address: s.address, bank: Boolean(s.bankDetails?.trim()) },
   });
 }

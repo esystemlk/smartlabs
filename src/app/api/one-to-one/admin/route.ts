@@ -3,7 +3,7 @@ import { adminDb } from '@/lib/firebase-admin';
 import { verifyStaff } from '@/lib/api-auth';
 import {
   col, getSettings, lecturerFromDoc, bookingOut, addAvailability, removeAvailability, futureAvailability,
-  payoutSummary, bookingSummaryHtml, mailQuiet, mailAll,
+  payoutSummary, bookingSummaryHtml, mailQuiet, mailAll, lecturerEmail,
 } from '@/lib/one-to-one-server';
 import { parseHHMM, DEFAULT_SETTINGS, type OtoMode } from '@/lib/one-to-one';
 
@@ -23,10 +23,16 @@ export async function GET(request: NextRequest) {
     const m = (await col.medical().doc(medicalId).get()).data();
     return m ? NextResponse.json({ file: m.file, note: m.note }) : NextResponse.json({ error: 'Not found' }, { status: 404 });
   }
+  const receiptId = request.nextUrl.searchParams.get('receipt');
+  if (receiptId) {
+    const r = (await col.receipts().doc(receiptId).get()).data();
+    return r ? NextResponse.json({ file: r.file }) : NextResponse.json({ error: 'Not found' }, { status: 404 });
+  }
 
-  const [lecSnap, privSnap, bookSnap, settings, payouts] = await Promise.all([
-    col.lecturers().get(), col.private().get(), col.bookings().get(), getSettings(), payoutSummary(),
+  const [lecSnap, privSnap, bookSnap, settings, payouts, banSnap] = await Promise.all([
+    col.lecturers().get(), col.private().get(), col.bookings().get(), getSettings(), payoutSummary(), col.bans().where('until', '>', Date.now()).get(),
   ]);
+  const bans = banSnap.docs.map(d => ({ uid: d.id, until: d.data().until, at: d.data().at, reason: d.data().reason ?? '', studentName: d.data().studentName ?? '', studentEmail: d.data().studentEmail ?? '' }));
   const priv = new Map(privSnap.docs.map(d => [d.id, d.data()]));
   const lecturers = await Promise.all(lecSnap.docs.map(async d => {
     const p = priv.get(d.id) ?? {};
@@ -38,7 +44,7 @@ export async function GET(request: NextRequest) {
   const bookings = bookSnap.docs.map(d => bookingOut(d.id, d.data()))
     .filter(b => b.status !== 'expired' && !(b.status === 'held' && Number(bookSnap.docs.find(d => d.id === b.id)!.data().holdUntil) < now))
     .sort((a, b) => b.startAt - a.startAt);
-  return NextResponse.json({ lecturers: lecturers.sort((a, b) => a.name.localeCompare(b.name)), bookings, settings, payouts, now });
+  return NextResponse.json({ lecturers: lecturers.sort((a, b) => a.name.localeCompare(b.name)), bookings, settings, payouts, bans, now });
 }
 
 export async function POST(request: NextRequest) {
@@ -97,7 +103,7 @@ export async function POST(request: NextRequest) {
         holdMin: clamp(s.holdMin, 5, 60, DEFAULT_SETTINGS.holdMin),
         minNoticeHours: clamp(s.minNoticeHours, 0, 72, DEFAULT_SETTINGS.minNoticeHours),
         daysAhead: clamp(s.daysAhead, 7, 120, DEFAULT_SETTINGS.daysAhead),
-        address: str(s.address, 300) || DEFAULT_SETTINGS.address, fallbackZoom,
+        address: str(s.address, 300) || DEFAULT_SETTINGS.address, fallbackZoom, bankDetails: str(s.bankDetails, 1000),
       }, { merge: true });
       return NextResponse.json({ ok: true });
     }
@@ -109,6 +115,14 @@ export async function POST(request: NextRequest) {
       await col.payouts().doc(key).set({ lecturerId, month, paidAmount: num(body.paidAmount), ref: str(body.ref, 200), paidAt: now, by }, { merge: true });
       return NextResponse.json({ ok: true });
     }
+  }
+
+  if (body.action === 'liftBan') {
+    const ref = col.bans().doc(str(body.uid) || '-');
+    if (!(await ref.get()).exists) return fail('Ban not found.', 404);
+    // liftedAt also wipes today's missed holds, so they are not banned again on their next try.
+    await ref.update({ until: now, liftedAt: now, liftedBy: by });
+    return NextResponse.json({ ok: true });
   }
 
   // Booking actions.
@@ -157,6 +171,25 @@ export async function POST(request: NextRequest) {
         approve ? 'Medical certificate approved' : 'Medical certificate not approved',
         approve ? 'Your medical certificate was approved. A full refund will be returned to your original payment method within 7–14 working days.'
           : `We could not approve your medical certificate. ${str(body.note, 500)}`));
+      return NextResponse.json({ ok: true });
+    }
+    case 'reviewReceipt': { // bank transfer: approve → confirmed; reject → cancelled, slot freed
+      if (b.status !== 'review') return fail('This booking is not waiting for a receipt check.');
+      const approve = body.approve === true;
+      const note = str(body.note, 500);
+      await ref.update(approve
+        ? { status: 'confirmed', paidAt: now, receipt: { ...b.receipt, status: 'approved', by, reviewedAt: now } }
+        : { status: 'cancelled', receipt: { ...b.receipt, status: 'rejected', by, reviewedAt: now, note }, cancel: { at: now, by: 'admin', uid: by, reason: `Bank receipt not accepted${note ? `: ${note}` : ''}` } });
+      if (approve) {
+        await mailAll(b, 'One-to-one session booked', 'Session confirmed', {
+          student: `Hi ${b.studentName}, we checked your bank transfer and your one-to-one session is confirmed. We will remind you the day before, on the day, and 1 hour before it starts.`,
+          lecturer: `Hi ${b.lecturerName}, the payment for this session is confirmed. Please keep this time free.`,
+          admin: `Bank transfer approved (reference ${body.id.slice(0, 6).toUpperCase()}).`,
+        });
+      } else {
+        await mailQuiet(b.studentEmail, 'Your bank receipt was not accepted', bookingSummaryHtml(b, 'Booking not confirmed', `Hi ${b.studentName}, we could not confirm your bank transfer${note ? ` (${note})` : ''}, so this booking was cancelled. If you did pay, please contact SmartLabs on 070 691 4652 with your receipt.`));
+        await mailQuiet(await lecturerEmail(b.lecturerId), 'One-to-one booking cancelled', bookingSummaryHtml(b, 'Booking cancelled', `The payment for this booking was not confirmed, so it was cancelled. The time is free again.`, 'lecturer'));
+      }
       return NextResponse.json({ ok: true });
     }
     case 'markRefund': { // after refunding in the PayHere portal, or granting course credit

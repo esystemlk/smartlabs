@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { CalendarClock, Loader2, Pencil, Plus, Upload, Users, Wallet, ShieldAlert, Settings, ClipboardCheck, RefreshCw } from 'lucide-react';
+import { CalendarClock, Loader2, Pencil, Plus, Upload, Users, Wallet, ShieldAlert, Settings, ClipboardCheck, RefreshCw, Landmark, Ban } from 'lucide-react';
 import { useUser } from '@/firebase';
 import { useToast } from '@/hooks/use-toast';
 import { Button } from '@/components/ui/button';
@@ -9,7 +9,7 @@ import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
-import { otoApi, fmtDate, STATUS_LABEL, STATUS_TONE, AvailabilityEditor, type Window } from '@/components/one-to-one/shared';
+import { otoApi, fmtDate, STATUS_LABEL, STATUS_TONE, AvailabilityEditor, CopyLinkButton, type Window } from '@/components/one-to-one/shared';
 import { fmtTime, lkr, type OtoLecturer, type OtoMode } from '@/lib/one-to-one';
 
 type AdminLecturer = OtoLecturer & { uid: string; linkedEmail: string; payRate: number; zoomLink: string; phone: string; email: string; availability: Window[] };
@@ -20,9 +20,11 @@ type Booking = {
   refund: { status: string; amount: number; band?: string; note?: string } | null;
   medical: { status: string; note?: string } | null;
   completion: { actualStartMin: number; actualEndMin: number; note?: string } | null; payAmount: number | null;
+  payMethod?: string; receipt: { at: number; status: string } | null;
 };
+type BanRow = { uid: string; until: number; at: number; reason: string; studentName: string; studentEmail: string };
 type Payout = { key: string; lecturerName: string; month: string; sessions: number; hours: number; amount: number; paidAmount: number; paidAt?: number; ref?: string };
-type Data = { lecturers: AdminLecturer[]; bookings: Booking[]; payouts: Payout[]; settings: Record<string, string | number>; now: number };
+type Data = { lecturers: AdminLecturer[]; bookings: Booking[]; payouts: Payout[]; settings: Record<string, string | number>; bans: BanRow[]; now: number };
 
 const EMPTY_LECTURER = { name: '', title: '', bio: '', photoUrl: '', subjects: 'PTE, IELTS', modes: ['online'] as OtoMode[], priceOnline: 0, pricePhysical: 0, payRate: 0, zoomLink: '', phone: '', email: '', linkEmail: '', active: true };
 const hhmm = (m: number) => `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
@@ -59,6 +61,7 @@ export default function AdminOneToOnePage() {
     return filter.status === 'all' || b.status === filter.status;
   }).sort((a, b) => filter.status === 'upcoming' ? a.startAt - b.startAt : b.startAt - a.startAt), [data, filter, now]);
   const toConfirm = (data?.bookings ?? []).filter(b => b.status === 'confirmed' && b.endAt < now).sort((a, b) => a.startAt - b.startAt);
+  const receipts = (data?.bookings ?? []).filter(b => b.status === 'review').sort((a, b) => (a.receipt?.at ?? 0) - (b.receipt?.at ?? 0));
   const refunds = (data?.bookings ?? []).filter(b => b.refund?.status === 'pending' || b.medical?.status === 'submitted' || (b.refund?.band === 'late' && b.refund.status === 'none'));
   const unpaid = (data?.payouts ?? []).reduce((s, p) => s + Math.max(0, p.amount - p.paidAmount), 0);
 
@@ -101,6 +104,7 @@ export default function AdminOneToOnePage() {
         <div className="flex gap-2">
           <Button variant="outline" onClick={() => void load()}><RefreshCw className="h-4 w-4" />Refresh</Button>
           <a href="/one-to-one" target="_blank" className="inline-flex items-center rounded-md border px-3 text-sm font-medium">Student page ↗</a>
+          <CopyLinkButton label="Copy student link" />
         </div>
       </header>
 
@@ -111,9 +115,11 @@ export default function AdminOneToOnePage() {
         ))}
       </div>
 
-      <Tabs defaultValue="bookings">
+      <Tabs defaultValue={new URLSearchParams(window.location.search).has('receipt') ? 'receipts' : 'bookings'}>
         <TabsList className="flex h-auto flex-wrap justify-start">
           <TabsTrigger value="bookings"><CalendarClock className="mr-1 h-4 w-4" />Bookings</TabsTrigger>
+          <TabsTrigger value="receipts"><Landmark className="mr-1 h-4 w-4" />Bank receipts {receipts.length > 0 && `(${receipts.length})`}</TabsTrigger>
+          <TabsTrigger value="bans"><Ban className="mr-1 h-4 w-4" />Booking bans {data.bans.length > 0 && `(${data.bans.length})`}</TabsTrigger>
           <TabsTrigger value="confirm"><ClipboardCheck className="mr-1 h-4 w-4" />Confirm sessions {toConfirm.length > 0 && `(${toConfirm.length})`}</TabsTrigger>
           <TabsTrigger value="lecturers"><Users className="mr-1 h-4 w-4" />Lecturers</TabsTrigger>
           <TabsTrigger value="payouts"><Wallet className="mr-1 h-4 w-4" />Lecturer payments</TabsTrigger>
@@ -183,9 +189,10 @@ export default function AdminOneToOnePage() {
                   <p className="text-muted-foreground">{l.title}</p>
                   <p className="mt-1">{l.modes.includes('online') && `Online ${lkr(l.priceOnline ?? 0)}/h`}{l.modes.length > 1 && ' · '}{l.modes.includes('physical') && `Physical ${lkr(l.pricePhysical ?? 0)}/h`}</p>
                   <p className="text-xs text-muted-foreground">Pay {lkr(l.payRate)}/h · {l.zoomLink ? 'Zoom set' : 'No Zoom link'} · {l.linkedEmail ? `Login: ${l.linkedEmail}` : 'No lecturer login'} · {l.availability.length} upcoming windows</p>
-                  <div className="mt-2 flex gap-2">
+                  <div className="mt-2 flex flex-wrap gap-2">
                     <Button size="sm" variant="outline" onClick={() => setEditing({ ...EMPTY_LECTURER, ...l, subjects: l.subjects.join(', '), linkEmail: l.linkedEmail })}><Pencil className="h-3 w-3" />Edit</Button>
                     <Button size="sm" variant="outline" onClick={() => setAvailFor(l.id)}><CalendarClock className="h-3 w-3" />Availability</Button>
+                    <CopyLinkButton lecturerId={l.id} label="Copy link" />
                   </div>
                 </div>
               </div>
@@ -217,6 +224,40 @@ export default function AdminOneToOnePage() {
               </tbody>
             </table>
           </div>
+        </TabsContent>
+
+        <TabsContent value="receipts" className="space-y-3">
+          <p className="text-sm text-muted-foreground">Students who paid by bank transfer. Check the money reached the account, then approve (student and lecturer get the confirmation email) or reject (the slot is freed).</p>
+          {receipts.map(b => (
+            <div key={b.id} className="flex flex-wrap items-center gap-2 rounded-2xl border p-4 text-sm">
+              <div className="min-w-0 flex-1">
+                <p><strong>{b.studentName}</strong> ({b.studentEmail}{b.studentPhone && ` · ${b.studentPhone}`})</p>
+                <p className="text-muted-foreground">{b.lecturerName} · {when(b)} · {b.hours} h · <strong>{lkr(b.price)}</strong> · ref {b.id.slice(0, 6).toUpperCase()}{b.receipt && ` · sent ${new Date(b.receipt.at).toLocaleString('en-GB', { timeZone: 'Asia/Colombo', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' })}`}</p>
+              </div>
+              <Button size="sm" variant="outline" onClick={async () => {
+                const w = window.open('', '_blank'); // open before the await so pop-up blockers allow it
+                try { const r = await otoApi<{ file: string }>(user, `admin?receipt=${b.id}`); w?.document.write(`<iframe src="${r.file}" style="border:0;width:100%;height:100vh"></iframe>`); }
+                catch (e) { w?.close(); toast({ variant: 'destructive', title: e instanceof Error ? e.message : 'Could not open' }); }
+              }}>View receipt</Button>
+              <Button size="sm" disabled={busy === b.id} onClick={() => void act(b.id, { action: 'reviewReceipt', id: b.id, approve: true }, 'Approved — booking confirmed')}>Approve</Button>
+              <Button size="sm" variant="outline" disabled={busy === b.id} onClick={() => { const note = prompt('Reason for rejecting (sent to the student):', 'Payment not received'); if (note !== null) void act(b.id, { action: 'reviewReceipt', id: b.id, approve: false, note }, 'Rejected — slot freed'); }}>Reject</Button>
+            </div>
+          ))}
+          {!receipts.length && <p className="rounded-2xl border p-6 text-center text-muted-foreground">No bank receipts waiting.</p>}
+        </TabsContent>
+
+        <TabsContent value="bans" className="space-y-3">
+          <p className="text-sm text-muted-foreground">Students blocked from booking for 7 days because their 5-minute bank-transfer time ran out 3 times in one day. Lifting a ban also clears today&apos;s missed holds.</p>
+          {data.bans.map(x => (
+            <div key={x.uid} className="flex flex-wrap items-center gap-2 rounded-2xl border p-4 text-sm">
+              <div className="min-w-0 flex-1">
+                <p><strong>{x.studentName || 'Student'}</strong> ({x.studentEmail || x.uid})</p>
+                <p className="text-muted-foreground">{x.reason} · blocked until {new Date(x.until).toLocaleString('en-GB', { timeZone: 'Asia/Colombo', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' })}</p>
+              </div>
+              <Button size="sm" disabled={busy === x.uid} onClick={() => { if (confirm(`Let ${x.studentName || 'this student'} book again now?`)) void act(x.uid, { action: 'liftBan', uid: x.uid }, 'Ban lifted'); }}>Lift ban</Button>
+            </div>
+          ))}
+          {!data.bans.length && <p className="rounded-2xl border p-6 text-center text-muted-foreground">No students are banned.</p>}
         </TabsContent>
 
         <TabsContent value="refunds" className="space-y-3">
@@ -349,6 +390,9 @@ function SettingsForm({ initial, busy, onSave }: { initial: Record<string, strin
       {field('daysAhead', 'Students can book up to (days ahead)')}
       <div className="sm:col-span-2">{field('address', 'Physical class address', 'text')}</div>
       <div className="sm:col-span-2">{field('fallbackZoom', 'Fallback Zoom link (used when a lecturer has none)', 'text')}</div>
+      <label className="text-xs font-semibold sm:col-span-2">Bank details for bank transfer (shown to students; leave empty to turn bank transfer off)
+        <Textarea rows={5} placeholder={'Bank: …\nBranch: …\nAccount name: …\nAccount number: …'} value={String(s.bankDetails ?? '')} onChange={e => setS({ ...s, bankDetails: e.target.value })} />
+      </label>
       <Button className="sm:col-span-2" disabled={busy} onClick={() => onSave(s)}>{busy && <Loader2 className="h-4 w-4 animate-spin" />}Save settings</Button>
     </div>
   );

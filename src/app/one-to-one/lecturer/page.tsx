@@ -4,7 +4,7 @@ import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { Loader2, CalendarClock, Users, Wallet } from 'lucide-react';
 import { useUser } from '@/firebase';
-import { otoApi, fmtDate, STATUS_LABEL, STATUS_TONE, AvailabilityEditor, JoinBox, type Window } from '@/components/one-to-one/shared';
+import { otoApi, fmtDate, STATUS_LABEL, STATUS_TONE, AvailabilityEditor, JoinBox, CopyLinkButton, type Window } from '@/components/one-to-one/shared';
 import { fmtTime, lkr, type OtoLecturer } from '@/lib/one-to-one';
 
 type Session = { id: string; studentName: string; studentPhone: string; mode: string; hours: number; date: string; startMin: number; endMin: number; startAt: number; endAt: number; status: string };
@@ -34,14 +34,15 @@ export default function LecturerPortal() {
 
   return (
     <Shell>
-      <header className="flex items-center gap-4">
+      <header className="flex flex-wrap items-center gap-4">
         {data.lecturer.photoUrl && <img src={data.lecturer.photoUrl} alt="" className="h-16 w-16 rounded-2xl object-cover" />}
-        <div><h1 className="text-2xl font-black">Lecturer portal</h1><p className="text-sm text-slate-600">{data.lecturer.name} · one-to-one sessions</p></div>
+        <div className="flex-1"><h1 className="text-2xl font-black">Lecturer portal</h1><p className="text-sm text-slate-600">{data.lecturer.name} · one-to-one sessions</p></div>
+        <CopyLinkButton lecturerId={data.lecturer.id} label="Copy my booking link" />
       </header>
 
       <section className="rounded-2xl border bg-white p-5">
         <h2 className="mb-1 flex items-center gap-2 font-bold"><CalendarClock size={18} />My availability</h2>
-        <p className="mb-4 text-sm text-slate-600">Add the times you can teach (Sri Lanka time). Students book 1–3 hour sessions inside these windows, with a 30-minute break kept between sessions.</p>
+        <p className="mb-4 text-sm text-slate-600">Add the times you can teach (Sri Lanka time). Students book 1–3 hour sessions inside these windows, with a 15-minute break kept between sessions.</p>
         <AvailabilityEditor windows={data.availability}
           onAdd={async v => { await otoApi(user, 'lecturer', { action: 'add', ...v }); await load(); }}
           onRemove={async id => { await otoApi(user, 'lecturer', { action: 'remove', id }); await load(); }} />
