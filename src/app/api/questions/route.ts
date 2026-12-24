@@ -81,15 +81,6 @@ function toMillis(v: any): number {
   return v?.toMillis?.() ?? 0;
 }
 
-/** The prompt string of a question (DB-normalized or seed), for de-duping. */
-function promptTextOf(q: Record<string, unknown>): string {
-  for (const k of ['passage', 'topic', 'transcript', 'text', 'question', 'situation', 'describe']) {
-    const v = q[k];
-    if (typeof v === 'string' && v.trim()) return v.trim().toLowerCase();
-  }
-  return '';
-}
-
 async function fetchFromDb(taskType: string): Promise<Record<string, unknown>[] | null> {
   if (!adminDb) return null;
   const section = SECTION_BY_TASK[taskType];
@@ -139,10 +130,8 @@ export async function GET(request: Request) {
     return Response.json({ types: QUESTION_BANK_TYPES });
   }
 
-  // Merge the live admin bank (Firestore) with the built-in seed samples — the
-  // same idea as the website essay page ([...adminTopics, ...TOPICS]). DB items
-  // come first; seed items fill in so the app is never empty even if the DB is
-  // sparse or a read hiccups. Deduped on the prompt text.
+  // The database is the bank. The built-in seed is only a safety net for a failed or
+  // empty read: mixing both showed duplicates and brought back questions staff had hidden.
   let dbQuestions: Record<string, unknown>[] = [];
   try {
     dbQuestions = (await fetchFromDb(type)) ?? [];
@@ -158,15 +147,6 @@ export async function GET(request: Request) {
     );
   }
 
-  const seen = new Set<string>();
-  const merged: unknown[] = [];
-  for (const q of [...dbQuestions, ...seed]) {
-    const key = promptTextOf(q);
-    if (key && seen.has(key)) continue;
-    if (key) seen.add(key);
-    merged.push(q);
-  }
-
-  const source = dbQuestions.length ? (seed.length ? 'db+seed' : 'db') : 'seed';
-  return Response.json({ type, source, count: merged.length, questions: merged });
+  const questions = dbQuestions.length ? dbQuestions : seed;
+  return Response.json({ type, source: dbQuestions.length ? 'db' : 'seed', count: questions.length, questions });
 }
