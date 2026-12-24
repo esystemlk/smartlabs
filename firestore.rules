@@ -122,7 +122,8 @@ service cloud.firestore {
     match /webinarSettings/{id}{ allow read: if true; allow write: if isStaff(); }
 
     // PTE question bank — practice questions load for students; staff manage them.
-    match /pte_questions/{id} { allow read: if true; allow write: if isStaff(); }
+    // Holds answers and the paid mock questions: students get theirs from the server.
+    match /pte_questions/{id} { allow read, write: if isStaff(); }
 
     // Mock exam definitions — signed-in students list them; staff author them.
     match /mock_tests/{id} {

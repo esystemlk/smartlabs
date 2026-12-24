@@ -55,7 +55,7 @@ function SSTInner() {
       .then(qs => setQuestions(qs))
       .catch(() => setQuestions([]))
       .finally(() => setLoadingQ(false));
-  }, []);
+  }, [user?.uid]);
 
   const [summary, setSummary] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);

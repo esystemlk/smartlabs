@@ -1,4 +1,4 @@
-import { db } from '../firebase';
+import { auth, db } from '../firebase';
 import {
   collection,
   doc,
@@ -34,12 +34,22 @@ export async function deleteQuestion(id: string): Promise<void> {
   await deleteDoc(doc(db, COL, id));
 }
 
+/** Live questions for the trainers. They come from our server: only staff can read the bank directly. */
+async function liveQuestions(taskType: string): Promise<PteQuestion[]> {
+  await auth.authStateReady();
+  const token = await auth.currentUser?.getIdToken();
+  const res = await fetch(`/api/practice-questions?type=${encodeURIComponent(taskType)}`, { headers: token ? { Authorization: `Bearer ${token}` } : {} });
+  if (!res.ok) throw new Error('Could not load the questions.');
+  return (await res.json()).questions;
+}
+
 /** List questions for a section/task (admin: all; trainer: pass onlyActive=true). */
 export async function listQuestions(
   section: PteSection,
   taskType: string,
   onlyActive = false
 ): Promise<PteQuestion[]> {
+  if (onlyActive) return liveQuestions(taskType);
   // Avoid composite-index requirements: filter by section+taskType, sort client-side.
   const q = query(
     collection(db, COL),
@@ -47,8 +57,7 @@ export async function listQuestions(
     where('taskType', '==', taskType)
   );
   const snap = await getDocs(q);
-  let items = snap.docs.map(d => ({ id: d.id, ...(d.data() as Omit<PteQuestion, 'id'>) }));
-  if (onlyActive) items = items.filter(i => i.active !== false);
+  const items = snap.docs.map(d => ({ id: d.id, ...(d.data() as Omit<PteQuestion, 'id'>) }));
   // Newest first
   items.sort((a, b) => {
     const ta = (a.createdAt as { toMillis?: () => number } | undefined)?.toMillis?.() ?? 0;
