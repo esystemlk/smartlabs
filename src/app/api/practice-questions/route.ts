@@ -37,7 +37,7 @@ export async function GET(request: Request) {
         return {
           id: d.id, section: q.section, taskType: type, active: true, title: q.title || q.data?.title || '',
           content: signedIn || TASKS[type] ? q.data?.describe ?? q.content ?? '' : '',
-          category: q.category ?? undefined, audioUrl: q.audioUrl ?? undefined, imageUrl: q.data?.imageUrl ?? q.imageUrl ?? undefined,
+          category: q.category ?? undefined, group: q.group ?? undefined, no: q.no ?? undefined, audioUrl: q.audioUrl ?? undefined, imageUrl: q.data?.imageUrl ?? q.imageUrl ?? undefined,
         };
       });
     return NextResponse.json({ questions });

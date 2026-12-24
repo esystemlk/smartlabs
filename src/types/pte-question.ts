@@ -13,6 +13,9 @@ export interface PteQuestion {
   content: string;
   /** Optional grouping (e.g. essay category) */
   category?: string;
+  /** Write Essay: 'prediction' or 'topic', and the prediction's number. */
+  group?: string;
+  no?: number;
   /** Public URL of the lecture audio (MP3) — used by Summarize Spoken Text (SST). */
   audioUrl?: string;
   active: boolean;

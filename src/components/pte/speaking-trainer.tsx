@@ -51,7 +51,7 @@ function MicLevelMeter({ level }: { level: number }) {
   );
 }
 
-export interface SpeakingQuestion { id: string }
+export interface SpeakingQuestion { id: string; audioUrl?: string }
 
 interface Props<Q extends SpeakingQuestion> {
   taskType: string;
@@ -168,7 +168,7 @@ export function SpeakingTrainer<Q extends SpeakingQuestion>(p: Props<Q>) {
   const reset = useCallback(() => {
     attemptRef.current++;
     operationRef.current = false;
-    clearTimer(); stopStream(); stopMeter();
+    clearTimer(); stopStream(); stopMeter(); promptAudioRef.current?.pause();
     if (mediaRef.current) { mediaRef.current.onstop = null; if (mediaRef.current.state !== 'inactive') { try { mediaRef.current.stop(); } catch { /* ignore */ } } }
     mediaRef.current = null; chunksRef.current = [];
     answerIdRef.current = null; setAnswerBlob(null); setSaved(false); setSaveStage('');
@@ -178,9 +178,17 @@ export function SpeakingTrainer<Q extends SpeakingQuestion>(p: Props<Q>) {
 
   // Reset whenever the question changes.
   useEffect(() => { reset(); }, [question?.id, user?.uid, reset]);
-  useEffect(() => () => { attemptRef.current++; clearTimer(); if (mediaRef.current) mediaRef.current.onstop = null; stopStream(); stopMeter(); window.speechSynthesis?.cancel(); }, []);
+  useEffect(() => () => { attemptRef.current++; clearTimer(); if (mediaRef.current) mediaRef.current.onstop = null; stopStream(); stopMeter(); promptAudioRef.current?.pause(); window.speechSynthesis?.cancel(); }, []);
 
-  const speak = (text: string) => new Promise<void>((resolve) => {
+  const promptAudioRef = useRef<HTMLAudioElement | null>(null);
+  const speak = (text: string, url?: string) => new Promise<void>((resolve) => {
+    if (url) {
+      const audio = promptAudioRef.current = new Audio(url);
+      audio.onended = audio.onpause = () => resolve();
+      // Stopped by the student: done. Recording will not load: use the computer voice.
+      audio.play().catch(e => (e?.name === 'AbortError' ? resolve() : void speak(text).then(resolve)));
+      return;
+    }
     try {
       window.speechSynthesis.cancel();
       const u = new SpeechSynthesisUtterance(text);
@@ -232,7 +240,7 @@ export function SpeakingTrainer<Q extends SpeakingQuestion>(p: Props<Q>) {
     setResult(null); setErrMsg('');
     // Optionally play the prompt aloud first.
     const toSpeak = p.speakPrompt?.(question);
-    if (toSpeak) { setPhase('listening'); await speak(toSpeak); }
+    if (toSpeak) { setPhase('listening'); await speak(toSpeak, question.audioUrl); }
     if (attempt !== attemptRef.current) return;
     setPhase('prep');
     setCount(p.prepSeconds);

@@ -42,9 +42,17 @@ function useSpeech() {
   const [supported, setSupported] = useState(true);
   useEffect(() => {
     setSupported(typeof window !== 'undefined' && 'speechSynthesis' in window);
-    return () => { try { window.speechSynthesis?.cancel(); } catch { /* ignore */ } };
+    return () => { audioRef.current?.pause(); try { window.speechSynthesis?.cancel(); } catch { /* ignore */ } };
   }, []);
-  const speak = useCallback((text: string) => {
+  const audioRef = useRef<HTMLAudioElement | null>(null);
+  const speak = useCallback((text: string, url?: string) => {
+    if (url) {
+      const audio = audioRef.current = new Audio(url);
+      audio.onplay = () => setSpeaking(true);
+      audio.onended = audio.onpause = () => setSpeaking(false);
+      audio.play().catch(e => { if (e?.name !== 'AbortError') speak(text); });
+      return;
+    }
     try {
       if (!('speechSynthesis' in window)) return;
       window.speechSynthesis.cancel();
@@ -56,7 +64,7 @@ function useSpeech() {
       window.speechSynthesis.speak(u);
     } catch { setSpeaking(false); }
   }, []);
-  const stop = useCallback(() => { try { window.speechSynthesis?.cancel(); } catch { /* ignore */ } setSpeaking(false); }, []);
+  const stop = useCallback(() => { audioRef.current?.pause(); try { window.speechSynthesis?.cancel(); } catch { /* ignore */ } setSpeaking(false); }, []);
   return { speak, stop, speaking, supported };
 }
 
@@ -109,7 +117,7 @@ export function ListeningTrainer(p: Props) {
         </div>
         <p className="mt-2 text-sm text-muted-foreground">{p.instructions}</p>
         <button
-          onClick={() => (speaking ? stop() : speak(audioText))}
+          onClick={() => (speaking ? stop() : speak(audioText, question.audioUrl))}
           className={cn('mt-4 inline-flex items-center gap-2 rounded-xl px-5 py-3 text-sm font-extrabold text-white transition-all active:scale-95', t.bg)}
         >
           {speaking ? <Loader2 size={16} className="animate-spin" /> : <Play size={16} />}

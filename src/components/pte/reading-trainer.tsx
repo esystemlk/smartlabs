@@ -305,7 +305,8 @@ function DropdownFIB({ q, graded, onReport }: { q: AnyQ; graded: boolean; onRepo
                       <SelectValue placeholder="Select…" />
                     </SelectTrigger>
                     <SelectContent>
-                      {blank.options.map((o: string) => <SelectItem key={o} value={o}>{o}</SelectItem>)}
+                      {/* A to Z: the bank often stores the right word first */}
+                      {[...blank.options].sort((a: string, b: string) => a.localeCompare(b)).map((o: string) => <SelectItem key={o} value={o}>{o}</SelectItem>)}
                     </SelectContent>
                   </Select>
                   {graded && !correct && <span className="mx-1 text-sm font-semibold text-green-600">({blank.correctAnswer})</span>}

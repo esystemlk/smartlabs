@@ -35,6 +35,29 @@ export default function WfdPracticePage() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
 
+  // Dictations without an uploaded recording are read by the computer voice.
+  const [voice, setVoice] = useState<{ id: string; url: string } | null>(null);
+  const audioUrl = selected ? selected.audioUrl || (voice?.id === selected.id ? voice.url : '') : '';
+  useEffect(() => {
+    if (!user || !selected || selected.audioUrl) return;
+    const { id } = selected;
+    let alive = true;
+    setVoice(null);
+    (async () => {
+      const token = await user.getIdToken();
+      const res = await fetch('/api/tts', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+        body: JSON.stringify({ dictationId: id }),
+      });
+      if (!res.ok) throw new Error();
+      const { audio } = await res.json();
+      if (alive) setVoice({ id, url: `data:audio/mp3;base64,${audio}` });
+    })().catch(() => { if (alive) toast({ variant: 'destructive', title: 'Could not load the audio. Please open this question again.' }); });
+    return () => { alive = false; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [selected, user?.uid]);
+
   const [plays, setPlays] = useState(0);
   const [isPlaying, setIsPlaying] = useState(false);
   const audioRef = useRef<HTMLAudioElement | null>(null);
@@ -88,7 +111,7 @@ export default function WfdPracticePage() {
 
   const togglePlay = async () => {
     const el = audioRef.current;
-    if (!el || !selected?.audioUrl) return;
+    if (!el || !audioUrl) return;
     if (isPlaying) { el.pause(); return; }
     if (plays >= MAX_PLAYS) {
       toast({ variant: 'destructive', title: `You've used all ${MAX_PLAYS} plays for this question.` });
@@ -137,7 +160,7 @@ export default function WfdPracticePage() {
     <div className="pte-practice-studio font-sora" data-practice="wfd">
       <audio
         ref={audioRef}
-        src={selected?.audioUrl || undefined}
+        src={audioUrl || undefined}
         onPlay={() => setIsPlaying(true)}
         onPause={() => setIsPlaying(false)}
         onEnded={() => setIsPlaying(false)}
@@ -170,7 +193,7 @@ export default function WfdPracticePage() {
                 <button
                   onClick={togglePlay}
                   aria-label={isPlaying?'Pause dictation audio':'Play dictation audio'}
-                  disabled={!selected.audioUrl || (plays >= MAX_PLAYS && !isPlaying)}
+                  disabled={!audioUrl || (plays >= MAX_PLAYS && !isPlaying)}
                   className="w-14 h-14 rounded-full bg-blue-600 hover:bg-blue-500 text-white flex items-center justify-center shrink-0 disabled:opacity-40 shadow-lg shadow-blue-500/20"
                 >
                   {isPlaying ? <Pause size={22} /> : <Play size={22} className="ml-0.5" />}
@@ -178,9 +201,9 @@ export default function WfdPracticePage() {
                 <div className="flex-1">
                   <p className="text-sm font-black text-slate-800">Listen to the sentence</p>
                   <p className="text-xs text-slate-500 mt-0.5">
-                    {selected.audioUrl
+                    {audioUrl
                       ? `You have up to ${MAX_PLAYS} plays in this practice mode. Type what you hear.`
-                      : 'Audio has not been uploaded for this question yet.'}
+                      : 'Loading the audio…'}
                   </p>
                 </div>
                 <Headphones size={22} className="text-slate-300 shrink-0" />

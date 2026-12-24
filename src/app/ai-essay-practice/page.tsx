@@ -136,7 +136,8 @@ function AIEssayPracticeInner() {
   const [selectedFilter, setSelectedFilter] = useState("All");
   const [topicView, setTopicView] = useState<"predictions" | "all">("predictions");
   const [selectedTopic, setSelectedTopic] = useState<Topic | null>(null);
-  const [adminTopics, setAdminTopics] = useState<Topic[]>([]);
+  // The built-in lists show until the question bank has loaded.
+  const [topics, setTopics] = useState<{ predictions: Topic[]; all: Topic[] }>({ predictions: PREDICTIONS, all: TOPICS });
 
   const [showWritingArea, setShowWritingArea] = useState(false);
   const [essayText, setEssayText] = useState("");
@@ -688,17 +689,23 @@ function AIEssayPracticeInner() {
     return `${m}:${s}`;
   };
 
-  // Load admin-managed essay topics from the question bank (merged ahead of built-ins).
+  // The question bank holds every built-in topic too, so it replaces them.
   useEffect(() => {
     listQuestions('writing', 'write-essay', true)
-      .then(qs => setAdminTopics(qs.map((q, i) => ({ id: 100000 + i, text: q.content, category: q.category || 'Custom' }))))
+      .then(qs => {
+        if (!qs.length) return;
+        const topic = (q: (typeof qs)[number], id: number): Topic => ({ id, text: q.content, category: q.category || 'Custom', no: q.no });
+        setTopics({
+          predictions: qs.filter(q => q.group === 'prediction').sort((a, b) => (a.no ?? 1e6) - (b.no ?? 1e6)).map((q, i) => ({ ...topic(q, 5001 + i), no: i + 1 })),
+          all: qs.filter(q => q.group !== 'prediction').map((q, i) => ({ ...topic(q, i + 1), no: undefined })),
+        });
+      })
       .catch(() => { });
   }, []);
 
-  const allTopics = [...adminTopics, ...TOPICS];
   // "Predictions" = the reworded high-probability collection (front tab);
   // "All Topics" = the full library (admin-added + original topics).
-  const activeCollection = topicView === "predictions" ? PREDICTIONS : allTopics;
+  const activeCollection = topicView === "predictions" ? topics.predictions : topics.all;
   const filteredTopics = selectedFilter === "All"
     ? activeCollection
     : activeCollection.filter(t => t.category === selectedFilter);
@@ -1300,7 +1307,7 @@ function AIEssayPracticeInner() {
                   }`}
               >
                 Predictions
-                <span className={`rounded-full px-1.5 py-0.5 text-[10px] font-bold ${topicView === "predictions" ? "bg-white/25 text-white" : "bg-slate-200 text-slate-600"}`}>{PREDICTIONS.length}</span>
+                <span className={`rounded-full px-1.5 py-0.5 text-[10px] font-bold ${topicView === "predictions" ? "bg-white/25 text-white" : "bg-slate-200 text-slate-600"}`}>{topics.predictions.length}</span>
               </button>
               <button
                 onClick={() => { setTopicView("all"); setSelectedFilter("All"); }}
@@ -1310,7 +1317,7 @@ function AIEssayPracticeInner() {
                   }`}
               >
                 All Topics
-                <span className={`rounded-full px-1.5 py-0.5 text-[10px] font-bold ${topicView === "all" ? "bg-white/25 text-white" : "bg-slate-200 text-slate-600"}`}>{allTopics.length}</span>
+                <span className={`rounded-full px-1.5 py-0.5 text-[10px] font-bold ${topicView === "all" ? "bg-white/25 text-white" : "bg-slate-200 text-slate-600"}`}>{topics.all.length}</span>
               </button>
             </div>
           </div>

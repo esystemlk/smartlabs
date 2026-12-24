@@ -1,4 +1,4 @@
-import { adminAuth } from '@/lib/firebase-admin';
+import { adminAuth, adminDb } from '@/lib/firebase-admin';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -31,7 +31,14 @@ export async function POST(request: Request) {
       return Response.json({ error: 'TTS not configured.' }, { status: 500 });
     }
 
-    const { text, voice } = (await request.json()) as { text?: string; voice?: string };
+    const body = (await request.json()) as { text?: string; voice?: string; dictationId?: string };
+    const { voice } = body;
+    let text = body.text;
+    if (typeof body.dictationId === 'string' && /^[\w-]+$/.test(body.dictationId)) {
+      // The sentence is the answer, so the page sends only the id.
+      const q = (await adminDb?.collection('pte_questions').doc(body.dictationId).get())?.data();
+      text = q?.taskType === 'write-from-dictation' && q.active !== false ? q.content : undefined;
+    }
     if (!text || !text.trim()) {
       return Response.json({ error: 'text is required.' }, { status: 400 });
     }
