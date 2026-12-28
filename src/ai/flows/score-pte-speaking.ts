@@ -2,7 +2,7 @@
 
 import { z } from 'genkit';
 import { callWithFallback } from '@/ai/genkit';
-import { speakingOverall } from '@/lib/pte-scoring-rules';
+import { finalSpeaking } from '@/lib/pte-scoring-rules';
 
 /**
  * AI scoring for PTE Academic SPEAKING tasks. The student's recorded audio is
@@ -107,6 +107,7 @@ CONTENT — do NOT simply count how many numbers/labels/objects the student name
 3. MENTAL-PICTURE TEST: "if a listener could NOT see the image and heard only this, could they form a reasonably accurate picture of what it shows and how the important features relate?" Use this as the main guide.
 Do not reward incorrect interpretation (e.g. saying "decrease" when it rose) or invented information, even if the delivery sounds fluent. Do not penalise a correct response merely because its structure differs from a taught template, and do not deduct for minor grammar slips that don't change the meaning.
 - Map to 0–90: ~79–90 = topic + main features + relationships described accurately and coherently, full mental picture; ~65–78 = main features + some relationships, minor gaps/inaccuracies; ~50–64 = basic accurate description, relationships weak, basic mental picture; ~35–49 = superficial, important features/relationships missing; ~15–34 = mainly a list of disconnected labels/numbers; <15 = little meaningful description.
+- TITLE-ONLY RULE: the title, axis names and labels are printed on the image, so reading them out is not a description. If the student only says the title/topic (even in a full sentence such as "This image shows…"), Content is at most 20. Without at least one correct specific feature (a highest/lowest value, trend, comparison, stage or key object), Content is at most 30. Memorised template sentences that would fit any image, and repeating the title, earn nothing.
 
 ORAL FLUENCY — judge actual delivery only (continuity, rhythm, phrasing, pace, hesitations, pauses, repetitions, restarts, fragmentation). Do not tie it to content quality. Do not recommend unnatural speaking speed; fast speech that sacrifices clarity on numbers should be noted, not rewarded.
 
@@ -235,6 +236,6 @@ ${scoringSteps}`,
     });
     if (!output) throw new Error('AI failed to score the recording.');
     // The AI's own overall ran higher than its sub-scores; compute it in code instead.
-    return { ...output, overall: speakingOverall(input.taskType, output) };
+    return finalSpeaking(input.taskType, output);
   }, { task: 'server-action' });
 }

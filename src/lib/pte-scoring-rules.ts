@@ -21,5 +21,20 @@ export function speakingOverall(taskType: string, s: { content?: number; fluency
     : taskType === 'answer-short-question' && typeof s.content === 'number' ? [s.content]
     : [s.content, s.fluency, s.pronunciation].filter((n): n is number => typeof n === 'number');
   const mean = parts.reduce((a, b) => a + b, 0) / parts.length;
-  return Math.max(10, Math.min(90, Math.round(mean)));
+  // Clear speech must not hide a missing description.
+  const cap = CONTENT_LED.has(taskType) && typeof s.content === 'number' ? s.content + 15 : 90;
+  return Math.max(10, Math.min(90, cap, Math.round(mean)));
+}
+
+/** Tasks where an answer with little content cannot earn a good overall. */
+const CONTENT_LED = new Set(['describe-image']);
+
+/** Limits Content by how much was said, then works out the overall. A full 40-second answer is about 60-90 words. */
+export function finalSpeaking<T extends { transcript: string; content?: number; fluency: number; pronunciation: number; contentFeedback?: string }>(taskType: string, s: T): T & { overall: number } {
+  const words = countWords(s.transcript);
+  const max = words < 15 ? 20 : words < 25 ? 35 : words < 40 ? 60 : 90;
+  if (!CONTENT_LED.has(taskType) || max === 90) return { ...s, overall: speakingOverall(taskType, s) };
+  const out = { ...s, content: Math.min(s.content ?? 0, max),
+    contentFeedback: `Your answer was too short (about ${words} words), so the score is limited. Aim for 60 to 80 words. ${s.contentFeedback ?? ''}`.trim() };
+  return { ...out, overall: speakingOverall(taskType, out) };
 }
