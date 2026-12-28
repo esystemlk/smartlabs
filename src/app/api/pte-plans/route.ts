@@ -48,7 +48,7 @@ export async function POST(request: NextRequest) {
     const plan = PTE_PLANS.find(p => p.id === planId);
     if (!plan) return NextResponse.json({ error: 'Invalid package' }, { status: 400 });
 
-    const { merchantId, merchantSecret } = payhereCreds();
+    const { merchantId, merchantSecret, direct } = payhereCreds(site);
     const appUrl = process.env.NEXT_PUBLIC_APP_URL;
     if (!merchantId || !merchantSecret || !appUrl) return NextResponse.json({ error: 'Payment not configured' }, { status: 500 });
 
@@ -63,7 +63,7 @@ export async function POST(request: NextRequest) {
       paymentAmount: usd, listPrice: plan.usd, firstOffer, currency, paymentStatus: 'pending', createdAt: new Date(),
     });
     return NextResponse.json({
-      orderId,
+      orderId, direct: !!direct,
       params: {
         merchant_id: merchantId,
         return_url: `${payReturn(site, appUrl)}?payment=success`,

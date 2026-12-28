@@ -1,13 +1,11 @@
 import { NextRequest } from 'next/server';
-import { createHash } from 'crypto';
 import { adminDb } from '@/lib/firebase-admin';
 import { FieldValue } from 'firebase-admin/firestore';
 import { applyChargeback } from '@/lib/payhere-chargeback';
+import { verifyPayhereSig } from '@/lib/payhere-creds';
 
 // Needs node crypto (MD5 signature) + firebase-admin — not available on edge.
 export const runtime = 'nodejs';
-
-const md5 = (data: string) => createHash('md5').update(data).digest('hex').toUpperCase();
 
 /**
  * PayHere webhook for UNIVERSAL AI credits. Grants `universalPaidCredits` (usable
@@ -20,12 +18,7 @@ export async function POST(request: NextRequest) {
     const data = Object.fromEntries(formData.entries());
     const { merchant_id, order_id, payhere_amount, payhere_currency, status_code, md5sig, payment_id } = data;
 
-    // Verify against BOTH the website and app secrets (separate per domain/app).
-    const secrets = [process.env.PAYHERE_MERCHANT_SECRET, process.env.PAYHERE_APP_MERCHANT_SECRET].filter(Boolean) as string[];
-    if (secrets.length === 0) { console.error('[universal-notify] secret missing'); return new Response('OK', { status: 200 }); }
-    const want = String(md5sig).toUpperCase();
-    const base = String(merchant_id) + String(order_id) + String(payhere_amount) + String(payhere_currency) + String(status_code);
-    if (!secrets.some((sec) => md5(base + md5(sec)) === want)) {
+    if (!verifyPayhereSig({ merchant_id, order_id, payhere_amount, payhere_currency, status_code, md5sig })) {
       console.warn(`[universal-notify] MD5 mismatch for order ${order_id}`);
       return new Response('OK', { status: 200 });
     }

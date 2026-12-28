@@ -19,11 +19,11 @@ export default function PayPage() {
   }, []);
   useEffect(() => { if (fields) form.current?.submit(); }, [fields]);
   return (
-    <main className="flex min-h-[60vh] flex-col items-center justify-center gap-3 p-6 text-center">
+    <main className="fixed inset-0 z-[10000] flex flex-col items-center justify-center gap-3 bg-white p-6 text-center text-[#19254d]">
       <form ref={form} method="post" action={payhereUrls.checkout} className="hidden">{fields && Object.entries(fields).map(([k, v]) => <input key={k} type="hidden" name={k} value={v} />)}</form>
       <h1 className="text-2xl font-bold">{bad ? 'This payment link does not work' : 'Opening the payment page…'}</h1>
       <p className="text-slate-600">{bad ? 'You were not charged. Please go back and choose your package again.' : 'You are going to PayHere. This takes a moment.'}</p>
-      {bad && <a className="mt-2 font-bold text-orange-800 underline" href="/credits">See the packages</a>}
+      {bad && <a className="mt-2 font-bold underline" href="https://pte.smartlabs.lk/credits">Back to PTE Studio</a>}
     </main>
   );
 }

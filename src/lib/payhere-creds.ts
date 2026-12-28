@@ -12,7 +12,10 @@ const md5 = (data: string) => createHash('md5').update(data).digest('hex').toUpp
  * env vars aren't set, everything falls back to the website credentials, so the
  * web checkout is unaffected.
  */
-export function payhereCreds(client?: string): { merchantId?: string; merchantSecret?: string } {
+export function payhereCreds(client?: string): { merchantId?: string; merchantSecret?: string; direct?: boolean } {
+  // PTE Studio opens PayHere straight from pte.smartlabs.lk (PayHere confirmed the address is accepted).
+  // Set PAYHERE_PTE_MERCHANT_SECRET only if PayHere lists that address with a secret of its own.
+  if (client === 'pte-studio') return { merchantId: process.env.NEXT_PUBLIC_PAYHERE_MERCHANT_ID, merchantSecret: process.env.PAYHERE_PTE_MERCHANT_SECRET || process.env.PAYHERE_MERCHANT_SECRET, direct: true };
   const useApp = client === 'app';
   const merchantId =
     (useApp && process.env.PAYHERE_APP_MERCHANT_ID) || process.env.NEXT_PUBLIC_PAYHERE_MERCHANT_ID;
@@ -22,8 +25,8 @@ export function payhereCreds(client?: string): { merchantId?: string; merchantSe
 }
 
 /**
- * Verify a PayHere `notify` md5sig against BOTH the website and app secrets, so
- * payments started from either source validate. Returns false if neither matches.
+ * Verify a PayHere `notify` md5sig against every secret (website, app, PTE Studio), so
+ * payments started from any of them validate. Returns false if none matches.
  */
 export function verifyPayhereSig(p: {
   merchant_id: unknown;
@@ -33,7 +36,7 @@ export function verifyPayhereSig(p: {
   status_code: unknown;
   md5sig: unknown;
 }): boolean {
-  const secrets = [process.env.PAYHERE_MERCHANT_SECRET, process.env.PAYHERE_APP_MERCHANT_SECRET].filter(
+  const secrets = [process.env.PAYHERE_MERCHANT_SECRET, process.env.PAYHERE_APP_MERCHANT_SECRET, process.env.PAYHERE_PTE_MERCHANT_SECRET].filter(
     (s): s is string => !!s,
   );
   const want = String(p.md5sig).toUpperCase();

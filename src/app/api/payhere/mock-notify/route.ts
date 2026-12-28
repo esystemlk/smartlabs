@@ -1,14 +1,12 @@
 import { NextRequest } from 'next/server';
-import { createHash } from 'crypto';
 import { adminDb } from '@/lib/firebase-admin';
 import { FieldValue } from 'firebase-admin/firestore';
 import { applyChargeback } from '@/lib/payhere-chargeback';
+import { verifyPayhereSig } from '@/lib/payhere-creds';
 
 // Pinned explicitly: this route needs node crypto (MD5 signature check) and
 // firebase-admin, neither of which exist on the edge runtime.
 export const runtime = 'nodejs';
-
-const md5 = (data: string) => createHash('md5').update(data).digest('hex').toUpperCase();
 
 export async function POST(request: NextRequest) {
   try {
@@ -16,14 +14,7 @@ export async function POST(request: NextRequest) {
     const data = Object.fromEntries(formData.entries());
     const { merchant_id, order_id, payhere_amount, payhere_currency, status_code, md5sig, payment_id } = data;
 
-    const merchantSecret = process.env.PAYHERE_MERCHANT_SECRET;
-    if (!merchantSecret) { console.error('[mock-notify] secret missing'); return new Response('OK', { status: 200 }); }
-
-    const localSig = md5(
-      String(merchant_id) + String(order_id) + String(payhere_amount) +
-      String(payhere_currency) + String(status_code) + md5(merchantSecret)
-    );
-    if (localSig !== String(md5sig).toUpperCase()) {
+    if (!verifyPayhereSig({ merchant_id, order_id, payhere_amount, payhere_currency, status_code, md5sig })) {
       console.warn(`[mock-notify] MD5 mismatch for order ${order_id}`);
       return new Response('OK', { status: 200 });
     }

@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { createHash } from 'crypto';
 import { adminAuth, adminDb } from '@/lib/firebase-admin';
 import { MOCK_PACKAGES } from '@/lib/mock-credits';
+import { payhereCreds } from '@/lib/payhere-creds';
 import { payReturn } from '@/lib/pte-plans';
 
 const md5 = (data: string) => createHash('md5').update(data).digest('hex').toUpperCase();
@@ -22,8 +23,7 @@ export async function POST(request: NextRequest) {
     const pkg = MOCK_PACKAGES.find(p => p.id === packageId);
     if (!pkg) return NextResponse.json({ error: 'Invalid package' }, { status: 400 });
 
-    const merchantId     = process.env.NEXT_PUBLIC_PAYHERE_MERCHANT_ID;
-    const merchantSecret = process.env.PAYHERE_MERCHANT_SECRET;
+    const { merchantId, merchantSecret, direct } = payhereCreds(site === 'pte-studio' ? site : undefined);
     const appUrl         = process.env.NEXT_PUBLIC_APP_URL;
     if (!merchantId || !merchantSecret || !appUrl) {
       return NextResponse.json({ error: 'Payment not configured' }, { status: 500 });
@@ -71,7 +71,7 @@ export async function POST(request: NextRequest) {
       hash,
     };
 
-    return NextResponse.json({ success: true, params, orderId });
+    return NextResponse.json({ success: true, params, orderId, direct: !!direct });
   } catch (error) {
     console.error('[mock-credits/create-payment]', error);
     return NextResponse.json({ error: 'Internal server error' }, { status: 500 });

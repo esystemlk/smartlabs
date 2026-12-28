@@ -34,7 +34,7 @@ export async function POST(request: NextRequest) {
     const currency = client === 'app' && reqCurrency !== 'USD' ? 'LKR' : 'USD';
     const priceValue = currency === 'USD' ? pkg.priceUSD : pkg.price;
 
-    const { merchantId, merchantSecret } = payhereCreds(client);
+    const { merchantId, merchantSecret, direct } = payhereCreds(site === 'pte-studio' ? site : client);
     const appUrl = process.env.NEXT_PUBLIC_APP_URL;
     if (!merchantId || !merchantSecret || !appUrl) {
       return NextResponse.json({ error: 'Payment not configured' }, { status: 500 });
@@ -83,7 +83,7 @@ export async function POST(request: NextRequest) {
       hash,
     };
 
-    return NextResponse.json({ success: true, params, orderId });
+    return NextResponse.json({ success: true, params, orderId, direct: !!direct });
   } catch (error) {
     console.error('[universal-credits/create-payment]', error);
     return NextResponse.json({ error: 'Internal server error' }, { status: 500 });
