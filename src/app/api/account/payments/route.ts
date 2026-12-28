@@ -33,6 +33,7 @@ export async function GET(request: Request) {
         course: String(o.packageName ?? o.packageTitle ?? o.type ?? 'Course'),
         type: String(o.type ?? ''),
         amount: Number(o.paymentAmount ?? o.amountPaid ?? 0),
+        currency: o.currency === 'USD' ? 'USD' : 'LKR',
         status: String(o.paymentStatus ?? 'pending'),
         batchName: String(o.batchName ?? ''),
         addOns: Array.isArray(o.addOnLabels) ? o.addOnLabels : [],

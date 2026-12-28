@@ -6,239 +6,145 @@ import Link from 'next/link';
 import { useUser, useFirestore } from '@/firebase';
 import { doc, getDoc } from 'firebase/firestore';
 import { payhereUrls } from '@/lib/payhere';
-import {
-  Coins, Check, Crown, Loader2, ShieldCheck, ChevronLeft, BadgeCheck, AlertCircle,
-} from 'lucide-react';
+import { studentCreditBalances, type CreditBalance } from '@/lib/student-credits';
+import { AI_CREDIT_PACKAGES, PTE_PLANS, type PtePlan } from '@/lib/pte-plans';
+import { MOCK_PACKAGES } from '@/lib/mock-packages';
+import { AlertCircle, Check, ChevronLeft, Loader2, Minus, ShieldCheck } from 'lucide-react';
 
-interface Pkg { id: string; label: string; price: number; priceUSD: number; scoring: number; best?: boolean }
-const UNIVERSAL_PACKAGES: Pkg[] = [
-  { id: 'universal_10', label: '10 AI Credits', price: 1500, priceUSD: 5, scoring: 10 },
-  { id: 'universal_40', label: '40 AI Credits', price: 3500, priceUSD: 12, scoring: 40, best: true },
-  { id: 'universal_100', label: '100 AI Credits', price: 6000, priceUSD: 20, scoring: 100 },
-  { id: 'universal_unlimited', label: 'Unlimited · 40 days', price: 15000, priceUSD: 50, scoring: -1 },
-];
-type Currency = 'LKR' | 'USD';
-const fmtPrice = (pkg: Pkg, c: Currency) => c === 'USD' ? `$${pkg.priceUSD}` : `Rs ${pkg.price.toLocaleString()}`;
+const GROUPS = [
+  { id: 'practice', title: 'Practice Unlimited', text: 'Practise every PTE part as much as you like, with AI scoring.' },
+  { id: 'all', title: 'All Unlimited', text: 'Everything in Practice Unlimited, plus as many mock tests as you want.' },
+] as const;
+const mockLine = (p: PtePlan) => p.mocks === 'unlimited' ? 'Unlimited mock tests' : p.mocks ? `${p.mocks} full mock test${p.mocks === 1 ? '' : 's'} of your choice` : 'Mock tests not included';
+const dateOf = (ms: number) => new Date(ms).toLocaleDateString(undefined, { day: 'numeric', month: 'long', year: 'numeric' });
 
-// Legacy per-part pools (shown when the user still holds some — used before universal).
-const LEGACY_POOLS: { label: string; paid: string; monthly: string }[] = [
-  { label: 'Write Essay', paid: 'essayPaidCredits', monthly: 'essayMonthlyExpiry' },
-  { label: 'Summarize Written Text', paid: 'swtPaidCredits', monthly: 'swtMonthlyExpiry' },
-  { label: 'Summarize Spoken Text', paid: 'sstPaidCredits', monthly: 'sstMonthlyExpiry' },
-  { label: 'Speaking', paid: 'speakingPaidCredits', monthly: 'speakingMonthlyExpiry' },
-  { label: 'IELTS Essay', paid: 'ieltsEssayPaidCredits', monthly: 'ieltsEssayMonthlyExpiry' },
-];
-// Expiry may be a Firestore Timestamp/Date or an epoch-ms number (IELTS).
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-function planActiveOf(v: any): boolean {
-  if (v == null) return false;
-  let ms = 0;
-  if (typeof v === 'number') ms = v;
-  else if (typeof v?.toDate === 'function') ms = v.toDate().getTime();
-  else if (v instanceof Date) ms = v.getTime();
-  return ms > Date.now();
+function PlanCard({ plan, offer, busy, onBuy }: { plan: PtePlan; offer: boolean; busy: string | null; onBuy: () => void }) {
+  const dark = plan.group === 'all', first = offer && !!plan.firstUsd;
+  return (
+    <article id={plan.id} className={`flex scroll-mt-24 flex-col rounded-3xl p-6 ${dark ? 'bg-[#14213d] text-white' : first ? 'bg-orange-50 ring-2 ring-orange-500' : 'bg-white ring-1 ring-slate-200'}`}>
+      <h3 className="text-xl font-bold">{plan.length}</h3>
+      <p className="mt-3 flex items-baseline gap-2">
+        <span className="text-5xl font-extrabold tracking-tight">${first ? plan.firstUsd : plan.usd}</span>
+        {first && <span className={`text-xl font-semibold line-through ${dark ? 'text-slate-300' : 'text-slate-500'}`}><span className="sr-only">Normal price </span>${plan.usd}</span>}
+      </p>
+      {first && <p className="mt-2 text-sm font-semibold text-orange-800">First purchase price, one time for new accounts.</p>}
+      <ul className={`mb-6 mt-5 space-y-3 text-[15px] ${dark ? 'text-slate-100' : 'text-slate-700'}`}>
+        {['Unlimited practice in all PTE parts', 'Unlimited AI scores and feedback', mockLine(plan)].map((line, i) => {
+          const off = i === 2 && plan.mocks === 0;
+          return <li key={line} className={`flex gap-2.5 ${off ? 'text-slate-500' : ''}`}>{off ? <Minus size={20} className="shrink-0" aria-hidden /> : <Check size={20} className={`shrink-0 ${dark ? 'text-orange-300' : 'text-orange-600'}`} aria-hidden />}{line}</li>;
+        })}
+      </ul>
+      <button onClick={onBuy} disabled={!!busy} aria-label={`Buy ${plan.name}`}
+        className={`mt-auto flex min-h-12 w-full items-center justify-center rounded-xl px-4 text-base font-bold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-500 disabled:opacity-60 ${dark ? 'bg-white text-[#14213d] hover:bg-orange-100' : first ? 'bg-orange-700 text-white hover:bg-orange-800' : 'bg-[#14213d] text-white hover:bg-[#22345c]'}`}>
+        {busy === plan.id ? <Loader2 size={20} className="animate-spin" aria-label="Opening payment" /> : `Get ${plan.length}`}
+      </button>
+    </article>
+  );
 }
-interface LegacyBalance { label: string; paid: number; plan: boolean }
-const AI_PARTS = ['Write Essay', 'Summarize Written Text', 'Summarize Spoken Text', 'All Speaking tasks', 'IELTS Essay'];
 
 function CreditsInner() {
   const { user, isUserLoading } = useUser();
   const firestore = useFirestore();
   const router = useRouter();
-  const params = useSearchParams();
-  const paymentState = params.get('payment'); // 'success' | 'cancelled' | null
+  const payment = useSearchParams().get('payment'); // 'success' | 'cancelled' | null
 
-  const [balance, setBalance] = useState<{ paid: number; planActive: boolean; planExpiry: string | null } | null>(null);
-  const [legacy, setLegacy] = useState<LegacyBalance[]>([]);
+  const [balances, setBalances] = useState<CreditBalance[]>([]);
+  const [offer, setOffer] = useState(true);
   const [busy, setBusy] = useState<string | null>(null);
   const [err, setErr] = useState('');
-  const [currency, setCurrency] = useState<Currency>('LKR');
-
   const [payhereParams, setPayhereParams] = useState<Record<string, string> | null>(null);
   const formRef = useRef<HTMLFormElement>(null);
-  useEffect(() => { if (payhereParams && formRef.current) formRef.current.submit(); }, [payhereParams]);
+  useEffect(() => { if (payhereParams) formRef.current?.submit(); }, [payhereParams]);
 
-  const loadBalance = useCallback(async () => {
+  const load = useCallback(async () => {
     if (!user || !firestore) return;
     try {
-      const snap = await getDoc(doc(firestore, 'users', user.uid));
-      const d = snap.data() ?? {};
-      // universalMonthlyExpiry is stored as a Firestore Timestamp for web grants.
-      const exp = (d.universalMonthlyExpiry as { toDate?: () => Date } | undefined)?.toDate?.() ?? null;
-      setBalance({
-        paid: (d.universalPaidCredits as number) ?? 0,
-        planActive: !!(exp && exp > new Date()),
-        planExpiry: exp ? exp.toISOString() : null,
-      });
-      // Legacy per-part credits the user still holds (paid balance or active plan).
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      const dd = d as any;
-      setLegacy(
-        LEGACY_POOLS
-          .map((p) => ({ label: p.label, paid: Number(dd[p.paid]) || 0, plan: planActiveOf(dd[p.monthly]) }))
-          .filter((p) => p.paid > 0 || p.plan),
-      );
-    } catch { /* non-fatal */ }
+      const { main, additional } = studentCreditBalances((await getDoc(doc(firestore, 'users', user.uid))).data() ?? {});
+      setBalances([...main.filter(b => b.id !== 'ielts-mock' || b.paid > 0 || b.unlimited), ...additional]);
+      const res = await fetch('/api/pte-plans', { headers: { Authorization: `Bearer ${await user.getIdToken()}` } });
+      if (res.ok) setOffer((await res.json()).firstOffer);
+    } catch { /* the page still works; the server decides the real price */ }
   }, [user, firestore]);
+  useEffect(() => { void load(); }, [load]);
+  // PayHere confirms a few seconds after sending the student back.
+  useEffect(() => { if (payment !== 'success') return; const t = setTimeout(load, 6000); return () => clearTimeout(t); }, [payment, load]);
 
-  useEffect(() => { loadBalance(); }, [loadBalance]);
-
-  const buy = async (pkg: Pkg) => {
+  const buy = async (id: string, path: string, body: object) => {
     if (!user) { router.push('/login?redirect=/credits'); return; }
-    setBusy(pkg.id);
-    setErr('');
+    setBusy(id); setErr('');
     try {
-      const token = await user.getIdToken();
-      const res = await fetch('/api/universal-credits/create-payment', {
+      const res = await fetch(path, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
-        body: JSON.stringify({ packageId: pkg.id, currency }), // web → default (website) PayHere secret
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${await user.getIdToken()}` },
+        body: JSON.stringify(body),
       });
       const data = await res.json();
-      if (!res.ok || !data.params) { setErr(data.error || 'Could not start checkout. Please try again.'); return; }
+      if (!res.ok || !data.params) { setErr(data.error || 'Could not open the payment page. Please try again.'); return; }
       setPayhereParams(data.params);
-    } catch {
-      setErr('Network error — please try again.');
-    } finally {
-      setBusy(null);
-    }
+    } catch { setErr('No connection. Check your internet and try again.'); }
+    finally { setBusy(null); }
   };
 
+  const small = [
+    { title: 'AI credits', text: 'One credit scores one answer.', rows: AI_CREDIT_PACKAGES.map(p => ({ id: p.id, label: p.label, usd: p.priceUSD, buy: () => buy(p.id, '/api/universal-credits/create-payment', { packageId: p.id, currency: 'USD' }) })) },
+    { title: 'Mock test credits', text: 'One credit starts one mock test.', rows: MOCK_PACKAGES.map(p => ({ id: p.id, label: p.label, usd: p.price, buy: () => buy(p.id, '/api/mock-credits/create-payment', { packageId: p.id }) })) },
+  ];
+
   return (
-    <div className="min-h-screen bg-white text-slate-900">
-      {/* Hidden PayHere form (auto-submits) */}
+    <div className="min-h-screen bg-white text-[#14213d]">
       <form ref={formRef} method="post" action={payhereUrls.checkout} className="hidden">
         {payhereParams && Object.entries(payhereParams).map(([k, v]) => <input key={k} type="hidden" name={k} value={v} />)}
       </form>
 
-      <div className="max-w-3xl mx-auto px-4 sm:px-6 py-10">
-        <Link href="/dashboard" className="inline-flex items-center gap-1.5 text-sm font-semibold text-slate-500 hover:text-slate-900 transition-colors mb-6">
-          <ChevronLeft size={16} /> Back to dashboard
-        </Link>
+      <div className="mx-auto max-w-5xl px-4 py-8 sm:px-6 sm:py-12">
+        <Link href="/dashboard" className="inline-flex min-h-11 items-center gap-1 text-sm font-semibold text-slate-600 hover:text-slate-900"><ChevronLeft size={18} /> Dashboard</Link>
+        <h1 className="mt-3 text-3xl font-extrabold tracking-tight sm:text-4xl">PTE packages</h1>
+        <p className="mt-2 max-w-xl text-slate-600">Use your package on smartlabs.lk, PTE Studio and the mobile app. All prices are in US dollars.</p>
 
-        <div className="flex items-center gap-3 mb-2">
-          <div className="w-12 h-12 rounded-2xl bg-orange-100 flex items-center justify-center">
-            <Coins size={24} className="text-orange-500" />
-          </div>
-          <div>
-            <h1 className="text-2xl font-black tracking-tight">AI Credits</h1>
-            <p className="text-sm text-slate-500">One credit = one AI scoring · works on every AI part</p>
-          </div>
+        <div aria-live="polite">
+          {payment === 'success' && <p className="mt-5 flex items-start gap-2.5 rounded-2xl bg-emerald-50 p-4 font-semibold text-emerald-900"><Check size={20} className="shrink-0" /> Thank you. Your package appears below as soon as PayHere confirms the payment, usually within a minute.</p>}
+          {payment === 'cancelled' && <p className="mt-5 flex items-start gap-2.5 rounded-2xl bg-amber-50 p-4 font-semibold text-amber-900"><AlertCircle size={20} className="shrink-0" /> The payment was cancelled. You were not charged.</p>}
+          {err && <p role="alert" className="mt-5 flex items-start gap-2.5 rounded-2xl bg-red-50 p-4 font-semibold text-red-800"><AlertCircle size={20} className="shrink-0" /> {err}</p>}
         </div>
 
-        {/* Currency toggle */}
-        <div className="mt-5 flex items-center gap-2">
-          <span className="text-xs font-bold uppercase tracking-widest text-slate-400">Pay in</span>
-          <div className="inline-flex rounded-xl border border-slate-200 bg-slate-50 p-1">
-            {(['LKR', 'USD'] as Currency[]).map((c) => (
-              <button key={c} onClick={() => setCurrency(c)}
-                className={`rounded-lg px-4 py-1.5 text-sm font-black transition-colors ${currency === c ? 'bg-orange-500 text-white' : 'text-slate-500 hover:text-slate-800'}`}>
-                {c}
-              </button>
-            ))}
-          </div>
-        </div>
-
-        {/* Payment result banner */}
-        {paymentState === 'success' && (
-          <div className="mt-5 flex items-center gap-3 rounded-2xl border border-emerald-200 bg-emerald-50 px-5 py-4 text-emerald-800">
-            <Check size={20} /> <span className="text-sm font-semibold">Payment received — your credits will appear here once PayHere confirms it (usually seconds).</span>
-          </div>
-        )}
-        {paymentState === 'cancelled' && (
-          <div className="mt-5 flex items-center gap-3 rounded-2xl border border-amber-200 bg-amber-50 px-5 py-4 text-amber-800">
-            <AlertCircle size={20} /> <span className="text-sm font-semibold">Payment cancelled. You can try again any time.</span>
-          </div>
+        {user && balances.length > 0 && (
+          <section className="mt-6 rounded-2xl bg-slate-100 p-5" aria-label="Your balance">
+            <h2 className="font-bold">Your balance</h2>
+            <dl className="mt-2 grid gap-x-8 gap-y-1 sm:grid-cols-2">
+              {balances.map(b => <div key={b.id} className="flex flex-wrap justify-between gap-x-4 py-1"><dt className="text-slate-600">{b.label}</dt><dd className="font-bold tabular-nums">{b.unlimited ? `Unlimited${b.expires ? ` until ${dateOf(b.expires)}` : ''}` : b.paid + b.free}</dd></div>)}
+            </dl>
+          </section>
         )}
 
-        {/* Current balance */}
-        {!isUserLoading && user && (
-          <div className="mt-6 flex items-center justify-between rounded-2xl border border-slate-200 bg-slate-50 px-5 py-4">
-            <div className="flex items-center gap-3">
-              <BadgeCheck size={18} className="text-orange-500" />
-              <div>
-                <p className="text-sm font-bold text-slate-900">Your balance</p>
-                <p className="text-xs text-slate-500">shared with the SmartLabs mobile app</p>
-              </div>
+        {GROUPS.map(g => (
+          <section key={g.id} className="mt-12" aria-labelledby={`group-${g.id}`}>
+            <h2 id={`group-${g.id}`} className="text-2xl font-bold tracking-tight">{g.title}</h2>
+            <p className="mt-1 text-slate-600">{g.text}</p>
+            <div className={`mt-5 grid gap-5 ${g.id === 'all' ? 'md:grid-cols-2' : 'md:grid-cols-3'}`}>
+              {PTE_PLANS.filter(p => p.group === g.id).map(p => <PlanCard key={p.id} plan={p} offer={offer} busy={busy} onBuy={() => buy(p.id, '/api/pte-plans', { planId: p.id })} />)}
             </div>
-            <div className="text-right">
-              {balance?.planActive ? (
-                <span className="inline-flex items-center gap-1 text-sm font-black text-amber-600"><Crown size={14} /> Unlimited plan</span>
-              ) : (
-                <p className="text-xl font-black tabular-nums text-slate-900">{balance ? balance.paid : '—'} <span className="text-sm font-semibold text-slate-500">credits</span></p>
-              )}
-            </div>
-          </div>
-        )}
+          </section>
+        ))}
+        <p className="mt-5 text-sm text-slate-600">Bought early? The new time is added after your current package ends. Packages do not renew by themselves.</p>
 
-        {/* Legacy per-part credits the user still holds (used before universal) */}
-        {user && legacy.length > 0 && (
-          <div className="mt-3 rounded-2xl border border-slate-200 bg-slate-50/60 p-5">
-            <p className="text-xs font-black uppercase tracking-widest text-slate-500 mb-3">You also have (used first)</p>
-            <div className="space-y-2">
-              {legacy.map((p) => (
-                <div key={p.label} className="flex items-center justify-between text-sm">
-                  <span className="font-semibold text-slate-700">{p.label}</span>
-                  {p.plan
-                    ? <span className="inline-flex items-center gap-1 font-black text-amber-600"><Crown size={13} /> Unlimited</span>
-                    : <span className="font-black tabular-nums text-slate-900">{p.paid} <span className="text-xs font-semibold text-slate-500">left</span></span>}
-                </div>
-              ))}
-            </div>
-            <p className="mt-3 text-xs text-slate-500">These part-specific credits are spent before your universal credits.</p>
-          </div>
-        )}
-
-        {/* Works-on list */}
-        <div className="mt-6 rounded-2xl border border-slate-200 p-5">
-          <p className="text-xs font-black uppercase tracking-widest text-slate-500 mb-3">Works on every AI-scored part</p>
-          <div className="grid grid-cols-2 gap-2">
-            {AI_PARTS.map((p) => (
-              <div key={p} className="flex items-center gap-2 text-sm font-medium text-slate-700">
-                <Check size={15} className="text-emerald-500" /> {p}
+        <section className="mt-14 border-t border-slate-200 pt-8" aria-labelledby="try">
+          <h2 id="try" className="text-lg font-bold">Only want to test the platform?</h2>
+          <p className="mt-1 text-sm text-slate-600">Buy a few credits. They do not expire.</p>
+          <div className="mt-4 grid gap-x-10 gap-y-6 md:grid-cols-2">
+            {small.map(s => (
+              <div key={s.title}>
+                <h3 className="font-semibold">{s.title}</h3><p className="text-sm text-slate-600">{s.text}</p>
+                <ul className="mt-2 divide-y divide-slate-200">
+                  {s.rows.map(r => <li key={r.id} className="flex items-center justify-between gap-3 py-1.5 text-[15px]"><span>{r.label}</span>
+                    <button onClick={r.buy} disabled={!!busy} aria-label={`Buy ${r.label} for $${r.usd}`} className="flex min-h-11 min-w-24 items-center justify-center rounded-lg px-3 font-bold text-orange-800 hover:bg-orange-50 disabled:opacity-60">{busy === r.id ? <Loader2 size={18} className="animate-spin" /> : `Buy $${r.usd}`}</button></li>)}
+                </ul>
               </div>
             ))}
           </div>
-        </div>
+        </section>
 
-        {err && <p className="mt-4 flex items-center gap-2 text-sm font-semibold text-red-600"><AlertCircle size={15} /> {err}</p>}
-
-        {/* Packages */}
-        <div className="mt-6 grid sm:grid-cols-2 gap-4">
-          {UNIVERSAL_PACKAGES.map((pkg) => (
-            <button
-              key={pkg.id}
-              onClick={() => buy(pkg)}
-              disabled={!!busy}
-              className={`relative flex items-center justify-between rounded-2xl border-2 p-5 text-left transition-all hover:shadow-md disabled:opacity-60 ${
-                pkg.best ? 'border-orange-400 bg-orange-50/40' : 'border-slate-200 hover:border-slate-300'}`}
-            >
-              {pkg.best && (
-                <span className="absolute -top-2.5 left-5 rounded-full bg-orange-500 px-2.5 py-0.5 text-[10px] font-black uppercase tracking-wider text-white">Popular</span>
-              )}
-              <div>
-                <p className="text-base font-black text-slate-900">{pkg.label}</p>
-                <p className="text-sm text-slate-500">{pkg.scoring === -1 ? 'Unlimited AI scorings for 40 days' : `${pkg.scoring} AI scorings`}</p>
-              </div>
-              {busy === pkg.id
-                ? <Loader2 size={20} className="animate-spin text-orange-500" />
-                : <span className="text-lg font-black text-orange-600">{fmtPrice(pkg, currency)}</span>}
-            </button>
-          ))}
-        </div>
-
-        <p className="mt-5 text-center text-xs text-slate-500">
-          Any part-specific credits you already own are used first, then your universal credits.
-        </p>
-        <div className="mt-3 flex items-center justify-center gap-2 text-xs text-slate-400">
-          <ShieldCheck size={14} className="text-emerald-500" /> Secure checkout via PayHere.
-        </div>
-
-        {!isUserLoading && !user && (
-          <p className="mt-6 text-center text-sm text-slate-600">
-            Please <Link href="/login?redirect=/credits" className="font-bold text-orange-600 hover:underline">sign in</Link> to buy credits.
-          </p>
-        )}
+        <p className="mt-10 flex items-center gap-2 text-sm text-slate-600"><ShieldCheck size={18} className="text-emerald-700" /> You pay on PayHere&apos;s secure page.</p>
+        {!isUserLoading && !user && <p className="mt-2 text-sm text-slate-600"><Link href="/login?redirect=/credits" className="font-bold text-orange-800 underline">Sign in</Link> to buy a package.</p>}
       </div>
     </div>
   );
@@ -246,7 +152,7 @@ function CreditsInner() {
 
 export default function CreditsPage() {
   return (
-    <Suspense fallback={<div className="flex h-screen items-center justify-center"><Loader2 className="h-8 w-8 animate-spin text-orange-500" /></div>}>
+    <Suspense fallback={<div className="flex h-screen items-center justify-center"><Loader2 className="h-8 w-8 animate-spin text-orange-600" /></div>}>
       <CreditsInner />
     </Suspense>
   );

@@ -9,6 +9,8 @@ export type ChargebackGrants = {
   credits?: Record<string, number>;
   /** users/{uid} unlimited-plan expiry field and how many days this order granted. */
   monthly?: { field: string; days: number };
+  /** Plans that add time: users/{uid} expiry field -> days this order added. */
+  planDays?: Record<string, number>;
   /** Access rows to switch off, when still active and owned by this order. */
   accessRows?: DocRef[];
   /** Batch whose seat this order took. */
@@ -72,6 +74,12 @@ export async function applyChargeback(
           } else if (expiry > Date.now()) {
             lines.push(`${field}: left in place, it runs longer than this order granted. Check it by hand.`);
           }
+        }
+        for (const [field, days] of Object.entries(grants.planDays ?? {})) {
+          const expiry = toMs(user.data()?.[field]);
+          if (days <= 0 || expiry <= Date.now()) continue;
+          userUpdates[field] = new Date(expiry - days * DAY);
+          lines.push(`${field}: ${days} days taken back`);
         }
         if (user.exists && Object.keys(userUpdates).length) tx.update(userRef, userUpdates);
 

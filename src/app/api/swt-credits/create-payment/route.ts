@@ -6,10 +6,10 @@ import { payhereCreds } from '@/lib/payhere-creds';
 const md5 = (data: string) => createHash('md5').update(data).digest('hex').toUpperCase();
 
 const SWT_PACKAGES = [
-  { id: 'swt_10',        scoring: 10,  price: 1500,  label: '10 Scorings' },
-  { id: 'swt_40',        scoring: 40,  price: 3500,  label: '40 Scorings' },
-  { id: 'swt_100',       scoring: 100, price: 6000,  label: '100 Scorings' },
-  { id: 'swt_unlimited', scoring: -1,  price: 15000, label: 'Unlimited' },
+  { id: 'swt_10',        scoring: 10,  price: 5,  label: '10 Scorings' },
+  { id: 'swt_40',        scoring: 40,  price: 12,  label: '40 Scorings' },
+  { id: 'swt_100',       scoring: 100, price: 20,  label: '100 Scorings' },
+  { id: 'swt_unlimited', scoring: -1,  price: 50, label: 'Unlimited' },
 ] as const;
 
 export async function POST(request: NextRequest) {
@@ -44,7 +44,7 @@ export async function POST(request: NextRequest) {
 
     const orderId = `swt_${uid.slice(0, 8)}_${Date.now()}`;
     const amount  = pkg.price.toFixed(2);
-    const currency = 'LKR';
+    const currency = 'USD';
     const hash = md5(`${merchantId}${orderId}${amount}${currency}${md5(merchantSecret)}`);
 
     await adminDb.collection('payment_orders').add({
@@ -54,6 +54,7 @@ export async function POST(request: NextRequest) {
       packageId: pkg.id,
       scoringCredits: pkg.scoring,
       paymentAmount: pkg.price,
+      currency,
       paymentStatus: 'pending',
       createdAt: new Date(),
     });

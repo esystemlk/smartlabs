@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { createHash } from 'crypto';
 import { adminAuth, adminDb } from '@/lib/firebase-admin';
 import { MOCK_PACKAGES } from '@/lib/mock-credits';
+import { payReturn } from '@/lib/pte-plans';
 
 const md5 = (data: string) => createHash('md5').update(data).digest('hex').toUpperCase();
 
@@ -17,7 +18,7 @@ export async function POST(request: NextRequest) {
     const decoded = await adminAuth.verifyIdToken(authHeader.slice(7));
     const uid = decoded.uid;
 
-    const { packageId } = await request.json();
+    const { packageId, site } = await request.json();
     const pkg = MOCK_PACKAGES.find(p => p.id === packageId);
     if (!pkg) return NextResponse.json({ error: 'Invalid package' }, { status: 400 });
 
@@ -36,7 +37,7 @@ export async function POST(request: NextRequest) {
 
     const orderId = `mock_${uid.slice(0, 8)}_${Date.now()}`;
     const amount = pkg.price.toFixed(2);
-    const currency = 'LKR';
+    const currency = 'USD';
     const hash = md5(`${merchantId}${orderId}${amount}${currency}${md5(merchantSecret)}`);
 
     await adminDb.collection('payment_orders').add({
@@ -46,14 +47,15 @@ export async function POST(request: NextRequest) {
       packageId: pkg.id,
       mockCredits: pkg.credits,
       paymentAmount: pkg.price,
+      currency,
       paymentStatus: 'pending',
       createdAt: new Date(),
     });
 
     const params = {
       merchant_id: merchantId,
-      return_url:  `${appUrl}/mock-tests?payment=success&pkg=${pkg.id}`,
-      cancel_url:  `${appUrl}/mock-tests?payment=cancelled`,
+      return_url:  `${payReturn(site, appUrl, '/mock-tests')}?payment=success&pkg=${pkg.id}`,
+      cancel_url:  `${payReturn(site, appUrl, '/mock-tests')}?payment=cancelled`,
       notify_url:  `${appUrl}/api/payhere/mock-notify`,
       order_id:    orderId,
       items:       `SmartLabs PTE Mock Test — ${pkg.label}`,

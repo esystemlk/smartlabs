@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { createHash } from 'crypto';
 import { adminAuth, adminDb } from '@/lib/firebase-admin';
 import { payhereCreds } from '@/lib/payhere-creds';
+import { AI_CREDIT_PACKAGES, payReturn } from '@/lib/pte-plans';
 
 const md5 = (data: string) => createHash('md5').update(data).digest('hex').toUpperCase();
 
@@ -11,12 +12,8 @@ const md5 = (data: string) => createHash('md5').update(data).digest('hex').toUpp
  * per-part tiers. The matching `/api/payhere/universal-notify` webhook grants
  * `universalPaidCredits` (or a 40-day `universalMonthlyExpiry` for Unlimited).
  */
-const UNIVERSAL_PACKAGES = [
-  { id: 'universal_10',        scoring: 10,  price: 1500,  priceUSD: 5,  label: '10 AI Credits' },
-  { id: 'universal_40',        scoring: 40,  price: 3500,  priceUSD: 12, label: '40 AI Credits' },
-  { id: 'universal_100',       scoring: 100, price: 6000,  priceUSD: 20, label: '100 AI Credits' },
-  { id: 'universal_unlimited', scoring: -1,  price: 15000, priceUSD: 50, label: 'Unlimited (40 days)' },
-] as const;
+// The 40-day package is no longer sold on the website; older app versions may still ask for it.
+const UNIVERSAL_PACKAGES = [...AI_CREDIT_PACKAGES, { id: 'universal_unlimited', scoring: -1, price: 15000, priceUSD: 50, label: 'Unlimited (40 days)' }];
 
 export async function POST(request: NextRequest) {
   try {
@@ -30,11 +27,11 @@ export async function POST(request: NextRequest) {
     const decoded = await adminAuth.verifyIdToken(authHeader.slice(7));
     const uid = decoded.uid;
 
-    const { packageId, client, currency: reqCurrency } = await request.json();
+    const { packageId, client, currency: reqCurrency, site } = await request.json();
     const pkg = UNIVERSAL_PACKAGES.find(p => p.id === packageId);
     if (!pkg) return NextResponse.json({ error: 'Invalid package' }, { status: 400 });
-    // Customer-chosen currency (needs USD enabled on the PayHere Business App).
-    const currency = reqCurrency === 'USD' ? 'USD' : 'LKR';
+    // Dollars everywhere, except older versions of the mobile app, which show rupee prices.
+    const currency = client === 'app' && reqCurrency !== 'USD' ? 'LKR' : 'USD';
     const priceValue = currency === 'USD' ? pkg.priceUSD : pkg.price;
 
     const { merchantId, merchantSecret } = payhereCreds(client);
@@ -69,8 +66,8 @@ export async function POST(request: NextRequest) {
 
     const params = {
       merchant_id: merchantId,
-      return_url:  `${appUrl}/credits?payment=success&pkg=${pkg.id}`,
-      cancel_url:  `${appUrl}/credits?payment=cancelled`,
+      return_url:  `${payReturn(site, appUrl)}?payment=success&pkg=${pkg.id}`,
+      cancel_url:  `${payReturn(site, appUrl)}?payment=cancelled`,
       notify_url:  `${appUrl}/api/payhere/universal-notify`,
       order_id:    orderId,
       items:       `SmartLabs AI Credits — ${pkg.label}`,

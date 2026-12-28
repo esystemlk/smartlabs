@@ -61,10 +61,9 @@ import {
 
 /* ─── Essay Credit Packages ───────────────────────────────────────────────── */
 const ESSAY_PACKAGES = [
-  { id: 'essay_10', label: '10 Tests', scoring: 10, gens: 3, price: 1500, popular: false, color: 'blue' },
-  { id: 'essay_40', label: '40 Tests', scoring: 40, gens: 10, price: 3500, popular: true, color: 'emerald' },
-  { id: 'essay_100', label: '100 Tests', scoring: 100, gens: 25, price: 6000, popular: false, color: 'violet' },
-  { id: 'essay_unlimited', label: 'Unlimited', scoring: -1, gens: 300, price: 15000, popular: false, color: 'amber' },
+  { id: 'essay_10', label: '10 Tests', scoring: 10, gens: 3, price: 5, popular: false, color: 'blue' },
+  { id: 'essay_40', label: '40 Tests', scoring: 40, gens: 10, price: 12, popular: true, color: 'emerald' },
+  { id: 'essay_100', label: '100 Tests', scoring: 100, gens: 25, price: 20, popular: false, color: 'violet' },
 ] as const;
 
 // Packages shown up-front on the pricing grid
@@ -214,7 +213,7 @@ function AIEssayPracticeInner() {
 
   // ── Renders a single pricing card (shared by the main grid + "More options") ──
   const renderPackageCard = (pkg: typeof ESSAY_PACKAGES[number]) => {
-    const isUnlimited = pkg.scoring === -1;
+    const isUnlimited = Number(pkg.scoring) === -1;
     const isPurchasing = purchasingPkg === pkg.id;
     const colorMap: Record<string, { ring: string; badge: string; btn: string; icon: string }> = {
       blue: { ring: 'border-blue-700', badge: 'bg-blue-800 text-blue-200', btn: 'bg-blue-600 hover:bg-blue-500', icon: 'text-blue-400' },
@@ -242,9 +241,8 @@ function AIEssayPracticeInner() {
             <p className="text-xs font-black uppercase tracking-widest text-slate-400 mb-1">{pkg.label}</p>
             <div className="flex items-baseline gap-1">
               <span className="text-3xl font-black text-white">
-                {(pkg.price / 1000).toFixed(pkg.price % 1000 === 0 ? 0 : 1)}k
+                ${pkg.price}
               </span>
-              <span className="text-slate-400 text-sm font-bold">LKR</span>
             </div>
           </div>
           <div className={`w-12 h-12 rounded-2xl bg-slate-700 flex items-center justify-center ${c.icon}`}>
@@ -302,7 +300,7 @@ function AIEssayPracticeInner() {
           {isPurchasing ? (
             <><svg className="animate-spin h-4 w-4" fill="none" viewBox="0 0 24 24"><circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" /><path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" /></svg> Setting up...</>
           ) : (
-            <><CreditCard size={16} weight="bold" /> Buy — LKR {pkg.price.toLocaleString()}</>
+            <><CreditCard size={16} weight="bold" /> Buy for ${pkg.price}</>
           )}
         </button>
       </div>
@@ -1279,7 +1277,7 @@ function AIEssayPracticeInner() {
             <CreditCard size={18} weight="bold" /> Go to AI Credits
           </Link>
           <p className="mt-5 text-center text-xs text-slate-500 font-medium">
-            Secured by PayHere · pay in LKR or USD
+            Secured by PayHere · prices in US dollars
           </p>
         </div>
       </section>
@@ -2521,7 +2519,7 @@ function AIEssayPracticeInner() {
             {/* Packages grid */}
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 mb-5">
               {ESSAY_PACKAGES.map(pkg => {
-                const isUnlimited = pkg.scoring === -1;
+                const isUnlimited = Number(pkg.scoring) === -1;
                 const isPurchasing = purchasingPkg === pkg.id;
                 return (
                   <div
@@ -2547,8 +2545,7 @@ function AIEssayPracticeInner() {
                       </span>
                     </div>
                     <div className={`text-2xl font-black ${pkg.popular ? 'text-[#f97316]' : isUnlimited ? 'text-violet-700' : 'text-slate-900'}`}>
-                      {pkg.price.toLocaleString()}
-                      <span className="text-xs font-bold text-slate-400 ml-1">LKR</span>
+                      ${pkg.price}
                     </div>
                     {/* Features */}
                     <div className="space-y-1">

@@ -285,7 +285,7 @@ function MockTestsInner() {
                   )}
                   <p className="text-xs font-black uppercase tracking-widest text-slate-500">{pkg.label}</p>
                   <p className="text-2xl font-black text-slate-900 mt-1">
-                    {(pkg.price / 1000).toFixed(pkg.price % 1000 === 0 ? 0 : 1)}k <span className="text-xs text-slate-400">LKR</span>
+                    ${pkg.price}
                   </p>
                   <p className="text-xs text-slate-500 font-semibold mt-2 mb-4 inline-flex items-center gap-1.5">
                     <Zap size={13} className="text-violet-600" /> {pkg.credits} mock{pkg.credits > 1 ? 's' : ''}
@@ -300,7 +300,7 @@ function MockTestsInner() {
                 </div>
               ))}
             </div>
-            <p className="text-center text-xs text-slate-400 mt-4">Secured by PayHere · LKR</p>
+            <p className="text-center text-xs text-slate-400 mt-4">Secured by PayHere · Prices in US dollars · <Link href="/credits" className="font-bold text-violet-700 underline">See unlimited packages</Link></p>
           </div>
         </div>
       )}

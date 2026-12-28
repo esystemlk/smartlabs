@@ -5,10 +5,10 @@ import { useUser } from '@/firebase';
 import { Loader2, Receipt, CheckCircle2, Clock3 } from 'lucide-react';
 
 interface Payment {
-  orderId: string; course: string; type: string; amount: number; status: string; batchName: string; addOns: string[]; createdAtMs: number;
+  orderId: string; course: string; type: string; amount: number; currency?: string; status: string; batchName: string; addOns: string[]; createdAtMs: number;
 }
 
-const lkr = (n: number) => 'LKR ' + Math.round(n || 0).toLocaleString('en-LK');
+const money = (n: number, currency?: string) => currency === 'USD' ? `$${(n || 0).toLocaleString('en-US')}` : 'LKR ' + Math.round(n || 0).toLocaleString('en-LK');
 const fmtDate = (ms: number) => { try { return ms ? new Date(ms).toLocaleDateString() : '—'; } catch { return '—'; } };
 
 const STATUS: Record<string, { label: string; cls: string }> = {
@@ -78,7 +78,7 @@ export function MyPayments() {
                     {batchLine && <span>· {batchLine}</span>}
                   </div>
                 </div>
-                <div className="text-sm font-black text-foreground">{lkr(p.amount)}</div>
+                <div className="text-sm font-black text-foreground">{money(p.amount, p.currency)}</div>
               </div>
             );
           })}

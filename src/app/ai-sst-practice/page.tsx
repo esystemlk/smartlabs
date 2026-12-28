@@ -25,10 +25,9 @@ const FREE_SST_LIMIT = 2;
 const WRITE_SECONDS = 600; // 10 minutes
 
 const SST_PACKAGES = [
-  { id: 'sst_10',        label: '10 Tests',  scoring: 10,  price: 1500,  popular: false },
-  { id: 'sst_40',        label: '40 Tests',  scoring: 40,  price: 3500,  popular: true  },
-  { id: 'sst_100',       label: '100 Tests', scoring: 100, price: 6000,  popular: false },
-  { id: 'sst_unlimited', label: 'Unlimited', scoring: -1,  price: 15000, popular: false },
+  { id: 'sst_10',        label: '10 Tests',  scoring: 10,  price: 5,  popular: false },
+  { id: 'sst_40',        label: '40 Tests',  scoring: 40,  price: 12,  popular: true  },
+  { id: 'sst_100',       label: '100 Tests', scoring: 100, price: 20,  popular: false },
 ];
 
 interface CreditInfo { freeUsed: number; paidCredits: number; hasMonthly: boolean; role: string; }
@@ -394,19 +393,19 @@ function SSTInner() {
                     {pkg.popular && <span className="absolute -top-2.5 left-1/2 -translate-x-1/2 bg-emerald-600 text-white text-[9px] font-black uppercase tracking-widest px-3 py-0.5 rounded-full">Most Popular</span>}
                     <div className="flex items-center justify-between mb-3">
                       <span className="text-xs font-black uppercase tracking-widest text-slate-500">{pkg.label}</span>
-                      <span className="text-2xl font-black text-slate-900">{(pkg.price / 1000).toFixed(pkg.price % 1000 === 0 ? 0 : 1)}k <span className="text-xs text-slate-400">LKR</span></span>
+                      <span className="text-2xl font-black text-slate-900">${pkg.price}</span>
                     </div>
                     <p className="text-sm text-slate-600 font-semibold mb-4 flex items-center gap-1.5">
                       {isUnl ? <><InfinityIcon size={15} className="text-emerald-600" /> Unlimited scorings · 40 days</> : <><Zap size={14} className="text-emerald-600" /> {pkg.scoring} SST scorings</>}
                     </p>
                     <button onClick={() => handlePurchase(pkg.id)} disabled={!!purchasingPkg} className="w-full py-2.5 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-sm flex items-center justify-center gap-2 disabled:opacity-50">
-                      {buying ? <Loader2 className="animate-spin" size={16} /> : <CreditCard size={15} />} Buy — LKR {pkg.price.toLocaleString()}
+                      {buying ? <Loader2 className="animate-spin" size={16} /> : <CreditCard size={15} />} Buy for ${pkg.price}
                     </button>
                   </div>
                 );
               })}
             </div>
-            <p className="text-center text-xs text-slate-400 mt-4">Secured by PayHere · LKR · Credits never expire (except unlimited plan)</p>
+            <p className="text-center text-xs text-slate-400 mt-4">Secured by PayHere · Prices in US dollars · Credits never expire</p>
           </div>
         </div>
       )}

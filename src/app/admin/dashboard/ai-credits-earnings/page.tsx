@@ -43,6 +43,7 @@ import {
 // purchase (essay/speaking/SST/SWT scoring, universal pool, mock tests).
 // Keep in sync with each api/*-credits/create-payment route's `type:` literal.
 const AI_CREDIT_LABELS: Record<string, string> = {
+  pte_plan: 'PTE Packages',
   universal_credits: 'Universal AI Credits',
   essay_credits: 'PTE Essay Credits',
   ielts_essay_credits: 'IELTS Essay Credits',
@@ -63,6 +64,7 @@ interface CreditOrder {
   type: string;
   packageId?: string;
   paymentAmount: number;
+  currency: 'LKR' | 'USD';
   paymentStatus: string;
   createdAt: Date;
 }
@@ -100,7 +102,10 @@ function trendWindowStart(granularity: Granularity, now: Date): Date {
 }
 
 export default function AiCreditsEarningsPage() {
-  const [orders, setOrders] = useState<CreditOrder[]>([]);
+  const [allOrders, setOrders] = useState<CreditOrder[]>([]);
+  // Rupee and dollar payments are never added together.
+  const [currency, setCurrency] = useState<'USD' | 'LKR'>('USD');
+  const orders = useMemo(() => allOrders.filter(o => o.currency === currency), [allOrders, currency]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState(false);
   const [granularity, setGranularity] = useState<Granularity>('monthly');
@@ -123,6 +128,7 @@ export default function AiCreditsEarningsPage() {
               type: data.type ?? '',
               packageId: data.packageId,
               paymentAmount: Number(data.paymentAmount) || 0,
+              currency: data.currency === 'USD' ? 'USD' : 'LKR',
               paymentStatus: data.paymentStatus ?? 'pending',
               createdAt: toDate(data.createdAt),
             } as CreditOrder;
@@ -194,12 +200,12 @@ export default function AiCreditsEarningsPage() {
   }, [orders]);
 
   const formatPrice = (amount: number) =>
-    new Intl.NumberFormat('en-LK', { style: 'currency', currency: 'LKR', maximumFractionDigits: 0 }).format(amount);
+    new Intl.NumberFormat(currency === 'USD' ? 'en-US' : 'en-LK', { style: 'currency', currency, maximumFractionDigits: 0 }).format(amount);
 
   const periodLabel = granularity === 'weekly' ? 'This week' : granularity === 'monthly' ? 'This month' : 'This year';
 
   const exportCsv = () => {
-    const header = ['Order ID', 'User ID', 'Credit type', 'Amount (LKR)', 'Date'];
+    const header = ['Order ID', 'User ID', 'Credit type', `Amount (${currency})`, 'Date'];
     const rows = filteredOrders.map(o => [
       o.orderId,
       o.userId,
@@ -212,7 +218,7 @@ export default function AiCreditsEarningsPage() {
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `ai-credits-earnings-${granularity}-${format(now, 'yyyy-MM-dd')}.csv`;
+    a.download = `ai-credits-earnings-${currency.toLowerCase()}-${granularity}-${format(now, 'yyyy-MM-dd')}.csv`;
     a.click();
     URL.revokeObjectURL(url);
   };
@@ -239,6 +245,9 @@ export default function AiCreditsEarningsPage() {
               AI Credits Earnings
             </h1>
             <p className="text-muted-foreground mt-1 text-lg">Successful AI-credit payments only — pending and failed orders are excluded.</p>
+          </div>
+          <div className="flex gap-2" role="group" aria-label="Currency">
+            {(['USD', 'LKR'] as const).map(c => <Button key={c} variant={currency === c ? 'default' : 'outline'} aria-pressed={currency === c} onClick={() => setCurrency(c)}>{c === 'USD' ? 'Dollar payments' : 'Rupee payments'}</Button>)}
           </div>
         </div>
       </header>

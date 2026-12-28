@@ -32,6 +32,7 @@ export interface PaymentOrder {
     orderId: string;
     paymentStatus: 'pending' | 'success' | 'failed' | 'cancelled';
     paymentAmount: number;
+    currency?: string;
     createdAt: any;
 }
 

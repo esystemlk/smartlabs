@@ -166,10 +166,10 @@ export default function PaymentTransactionsPage() {
     setFilteredOrders(filtered);
   }, [searchTerm, orders, userMap]);
 
-  const formatPrice = (amount: number) => {
+  const formatPrice = (amount: number, currency = 'LKR') => {
     return new Intl.NumberFormat('en-LK', {
       style: 'currency',
-      currency: 'LKR',
+      currency,
     }).format(amount);
   };
 
@@ -273,7 +273,7 @@ export default function PaymentTransactionsPage() {
                       </td>
                       <td className="px-6 py-4 text-sm font-semibold">{order.courseId}</td>
                       <td className="px-6 py-4"><CreditCell credits={userMap[order.userId]?.credits ?? null} /></td>
-                      <td className="px-6 py-4 text-sm font-bold text-primary">{formatPrice(order.paymentAmount)}</td>
+                      <td className="px-6 py-4 text-sm font-bold text-primary">{formatPrice(order.paymentAmount, order.currency)}</td>
                       <td className="px-6 py-4">
                         <Badge variant={getStatusVariant(order.paymentStatus)} className="capitalize px-3 py-1 rounded-full text-[10px] tracking-wider">
                           {order.paymentStatus === 'success' && <CheckCircle2 className="h-3 w-3 mr-1" />}

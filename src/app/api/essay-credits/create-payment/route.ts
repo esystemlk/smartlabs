@@ -5,10 +5,10 @@ import { adminAuth, adminDb } from '@/lib/firebase-admin';
 const md5 = (data: string) => createHash('md5').update(data).digest('hex').toUpperCase();
 
 const ESSAY_PACKAGES = [
-  { id: 'essay_10', scoring: 10, gens: 3, price: 1500, label: '10 Tests' },
-  { id: 'essay_40', scoring: 40, gens: 10, price: 3500, label: '40 Tests' },
-  { id: 'essay_100', scoring: 100, gens: 25, price: 6000, label: '100 Tests' },
-  { id: 'essay_unlimited', scoring: -1, gens: 300, price: 15000, label: 'Unlimited' },
+  { id: 'essay_10', scoring: 10, gens: 3, price: 5, label: '10 Tests' },
+  { id: 'essay_40', scoring: 40, gens: 10, price: 12, label: '40 Tests' },
+  { id: 'essay_100', scoring: 100, gens: 25, price: 20, label: '100 Tests' },
+  { id: 'essay_unlimited', scoring: -1, gens: 300, price: 50, label: 'Unlimited' },
 ] as const;
 
 export async function POST(request: NextRequest) {
@@ -51,7 +51,7 @@ export async function POST(request: NextRequest) {
 
     const orderId = `essay_${uid.slice(0, 8)}_${Date.now()}`;
     const amount = pkg.price.toFixed(2);
-    const currency = 'LKR';
+    const currency = 'USD';
 
     const secretHash = md5(merchantSecret);
     const hash = md5(`${merchantId}${orderId}${amount}${currency}${secretHash}`);
@@ -65,6 +65,7 @@ export async function POST(request: NextRequest) {
       scoringCredits: pkg.scoring,
       genCredits: pkg.gens,
       paymentAmount: pkg.price,
+      currency,
       paymentStatus: 'pending',
       createdAt: new Date(),
     });
