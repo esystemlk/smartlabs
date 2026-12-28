@@ -31,18 +31,13 @@ export async function GET(request: Request) {
   return Response.json({ notes: d?.notes ?? [], left: LEO_DAILY - (d?.day === leoDay(Date.now()) ? d.used : 0) }, { headers: { 'Cache-Control': 'no-store' } });
 }
 
-/** Empties the student's own notebook. The daily count stays. */
-export async function DELETE(request: Request) {
-  const who = await member(request);
-  if (who instanceof Response) return who;
-  await notebook(who.uid).set({ notes: [] }, { merge: true });
-  return Response.json({ notes: [] });
-}
-
 export async function POST(request: Request) {
   const who = await member(request);
   if (who instanceof Response) return who;
-  const ask = cleanAsk(await request.json().catch(() => null));
+  const body = await request.json().catch(() => null);
+  // Empties the student's own notebook; the daily count stays. Not DELETE: the middleware lets PTE Studio send only GET and POST.
+  if (body?.clear === true) { await notebook(who.uid).set({ notes: [] }, { merge: true }); return Response.json({ notes: [] }); }
+  const ask = cleanAsk(body);
   if (!ask) return no('Leo needs an answer to review.', 400);
 
   const day = leoDay(Date.now()), ref = notebook(who.uid);
