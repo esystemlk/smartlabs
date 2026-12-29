@@ -44,5 +44,8 @@ const load = (Module as any)._load;
   assert.equal((await start(b.id)).id, b.id, 'a test being marked is not thrown away'); assert.equal(credits(), 1);
   store.get(attempt(b.id)).status = 'in_progress'; store.get('users/u').mockPaidCredits = 0;
   assert.equal((await start(b.id)).code, 402, 'no credit, no new test'); assert.equal(store.get('pte_full_mock_sessions/u').attemptId, b.id); assert.ok(!store.get(attempt(b.id)).replacedAt);
+  store.get(attempt(b.id)).status = 'scored'; store.get('users/u').mockPaidCredits = 2;
+  const c = await start(b.id); assert.notEqual(c.id, b.id); assert.equal(credits(), 1); assert.ok(!store.get(attempt(b.id)).replacedAt, 'a finished report stays in the list');
+  assert.equal((await start(b.id)).id, c.id); assert.equal(credits(), 1);
   console.log('restart ok');
 })().catch(e => { console.error(e); process.exit(1); });
