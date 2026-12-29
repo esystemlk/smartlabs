@@ -10,6 +10,7 @@ import { fullMockNo, fullMockId, fullMockSessionId, attemptMockNo, FULL_MOCKS_LI
 import { scoreFullQuestion } from '@/lib/full-mock-scoring';
 import { hasMockAiKey } from '@/lib/mock-ai-context';
 import { serverError } from '@/lib/site-errors';
+import { pushMockReport } from '@/lib/server/studio-push';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -277,6 +278,7 @@ export async function POST(req: Request) {
       const rows = await records(id).get();
       const results = aggregateFullScores(a.questions.map((q,i) => ({type:q.type,score:rows.docs.find(d=>d.id===String(i))!.data().score})));
       await attempts().doc(id).update({results,status:'scored',scoredAt:Date.now()});
+      if (a.status !== 'scored') after(() => pushMockReport(a.userId,attemptMockNo((a as any).mockId),id));
       return NextResponse.json({...await state(id,true),ready:true,canAnnotate:['admin','developer','teacher'].includes(role)});
     }
     if (!['save','play','respond','autofill'].includes(body.action)) throw new ExamError('Unknown exam action.');
