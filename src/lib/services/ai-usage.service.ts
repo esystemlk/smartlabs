@@ -8,7 +8,7 @@ export interface AiCallLog {
   userId:     string | null;
   email:      string | null;
   ip:         string | null;
-  task:       'essay' | 'swt' | 'sst' | 'ielts-essay' | 'ielts-task1' | 'server-action' | 'leo';
+  task:       'essay' | 'swt' | 'sst' | 'ielts-essay' | 'ielts-task1' | 'server-action' | 'leo' | 'leo-chat';
   keyLabel:   string;          // 'KEY_1' … 'KEY_5' practice, 'KEY_6' full mocks, or 'FIRESTORE_KEY'
   keyIndex:   number | null;   // 1-5 practice, 6 full mocks, null for Firestore key
   model?:     string | null;   // e.g. 'gemini-2.5-flash'

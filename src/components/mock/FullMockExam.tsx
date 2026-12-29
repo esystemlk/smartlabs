@@ -185,7 +185,7 @@ export function FullMockExam({ mock }: { mock: FullMockNo }) {
     if(playedHere.current || ex.question.played)return;
     playedHere.current=true;setStage('listening');stageRef.current='listening';
     try {await api({action:'play',attemptId:ex.id,index:ex.current});await audio.current?.play();}
-    catch{setError('Audio could not start. Click “Continue audio” below.');setStage('audio-blocked');stageRef.current='audio-blocked';}
+    catch(e){setError((e as Error)?.name==='NotAllowedError'?'Your browser stopped the sound from starting by itself. Click “Continue audio” below. Next time, use Chrome, Edge, Opera or Opera GX.':'Audio could not start. Click “Continue audio” below.');setStage('audio-blocked');stageRef.current='audio-blocked';}
   };
   useEffect(()=> {
     if(screen!=='exam' || !exam?.question)return;

@@ -235,6 +235,7 @@ export function SpeakingTrainer<Q extends SpeakingQuestion>(p: Props<Q>) {
     // eslint-disable-next-line
   }, [p, question, user]);
 
+  const [blocked, setBlocked] = useState(false);
   const heardRef = useRef(''), autoRef = useRef('');
   useEffect(() => {
     if (!p.autoPlay || !user || !question?.audioUrl || phase !== 'idle' || answerBlob || autoRef.current === question.id) return;
@@ -245,14 +246,14 @@ export function SpeakingTrainer<Q extends SpeakingQuestion>(p: Props<Q>) {
       const over = (heard: boolean) => { if (attempt !== attemptRef.current) return; heardRef.current = heard ? question.id : ''; setPhase('idle'); };
       audio.onended = () => over(true); audio.onerror = () => over(false);
       setPhase('listening');
-      audio.play().catch(() => over(false));
+      audio.play().catch(e => { if (attempt === attemptRef.current) setBlocked(e?.name === 'NotAllowedError'); over(false); });
     }, 3000);
     return () => clearTimeout(timer);
   }, [p.autoPlay, question, phase, answerBlob, user]);
 
   const beginPrep = useCallback(async () => {
     if (!user) { setErrMsg('Sign in to save and check your speaking answers.'); setPhase('error'); return; }
-    reset();
+    setBlocked(false); reset();
     const attempt = attemptRef.current;
     setResult(null); setErrMsg('');
     // Optionally play the prompt aloud first.
@@ -365,6 +366,7 @@ export function SpeakingTrainer<Q extends SpeakingQuestion>(p: Props<Q>) {
           <div className="rounded-2xl border bg-card p-5 text-center">
             <p className="mb-4 text-sm text-muted-foreground">Record here or upload your own answer. Signed-in answers are saved privately for you to replay.</p>
             {!user && <Link href={`/login?redirect=${encodeURIComponent(`/dashboard/practice/${p.taskType}`)}`} className="mb-4 inline-block font-semibold text-primary underline">Sign in to save & check answers</Link>}
+            {blocked && phase === 'idle' && <p role="alert" className="mb-4 rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-950">Your browser stopped the sound from starting by itself. Press Start to listen. If this keeps happening, use Chrome, Edge, Opera or Opera GX.</p>}
             {phase === 'idle' && (
               <button disabled={!user} onClick={beginPrep} className={`inline-flex items-center gap-2 rounded-xl bg-gradient-to-r ${t.grad} px-6 py-3 text-sm font-bold text-white shadow-sm disabled:opacity-50`}>
                 <Mic className="h-4 w-4" /> Start
