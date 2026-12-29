@@ -134,7 +134,7 @@ export async function GET(req: Request) {
     // Mocks may hold different numbers of each task type; show this mock's real counts.
     const tasks = FULL_TASKS.map(t => ({ ...t, count: FULL_BANKS[mock].filter(q => q.type === t.type).length }));
     return NextResponse.json({ credits, aiReady:aiReady(), attemptId:slot.data()?.attemptId || null, tasks, total:FULL_BANKS[mock].length, parts:PARTS, staff:['admin','developer','teacher'].includes(auth.role),
-      history: history.docs.filter(d => attemptMockNo(d.data().mockId) === mock).map(d => ({ id:d.id, status:d.data().status, createdAt:d.data().createdAt, results:d.data().results || null })).sort((a,b)=>b.createdAt-a.createdAt).slice(0,20) });
+      history: history.docs.filter(d => attemptMockNo(d.data().mockId) === mock && !d.data().replacedAt).map(d => ({ id:d.id, status:d.data().status, createdAt:d.data().createdAt, results:d.data().results || null })).sort((a,b)=>b.createdAt-a.createdAt).slice(0,20) });
   } catch(e) { return failure(e); }
 }
 function failure(e: unknown) {
@@ -179,9 +179,13 @@ export async function POST(req: Request) {
       const id = await adminDb!.runTransaction(async tx => {
         const [slot,user] = await Promise.all([tx.get(session),tx.get(userRef)]);
         const existingId = slot.data()?.attemptId;
+        let replaced: FirebaseFirestore.DocumentReference | null = null;
         if (existingId) {
           const existing = await tx.get(attempts().doc(existingId));
-          if (existing.exists && existing.data()?.status !== 'scored') return existingId as string;
+          // Starting again names the attempt it replaces, so a double tap cannot take two credits.
+          const replace = body.restart === existingId && existing.data()?.status === 'in_progress';
+          if (existing.exists && existing.data()?.status !== 'scored' && !replace) return existingId as string;
+          if (replace) replaced = existing.ref;
         }
         if (!aiReady()) throw new ExamError('AI marking is temporarily unavailable. No mock credit has been used. Please contact Smart Labs.',503);
         const d = user.data() || {};
@@ -202,6 +206,7 @@ export async function POST(req: Request) {
           if (FULL_BANK[i].type==='reorder-paragraphs') source.data={...source.data,paragraphIds:source.data.paragraphs.map(()=>randomUUID())};
           tx.set(newRef.collection('responses').doc(String(i)),{source,answer:'',played:false});
         });
+        if (replaced) tx.update(replaced,{replacedAt:now}); // kept, only hidden from the student's list
         tx.set(session,{attemptId:newRef.id});
         return newRef.id;
       });
