@@ -70,6 +70,8 @@ interface Props<Q extends SpeakingQuestion> {
   searchText: (q: Q) => string;
   /** If set, the prompt is spoken aloud (TTS) before the student records. */
   speakPrompt?: (q: Q) => string | null;
+  /** The question's recording starts by itself 3 seconds after the question opens. */
+  autoPlay?: boolean;
   prepSeconds: number;
   recordSeconds: number;
   /** Short "how it works" line under the title. */
@@ -233,6 +235,21 @@ export function SpeakingTrainer<Q extends SpeakingQuestion>(p: Props<Q>) {
     // eslint-disable-next-line
   }, [p, question, user]);
 
+  const heardRef = useRef(''), autoRef = useRef('');
+  useEffect(() => {
+    if (!p.autoPlay || !user || !question?.audioUrl || phase !== 'idle' || answerBlob || autoRef.current === question.id) return;
+    const timer = setTimeout(() => {
+      const attempt = attemptRef.current, audio = promptAudioRef.current = new Audio(question.audioUrl);
+      autoRef.current = question.id;
+      // A browser that blocks the sound shows the Start button again, which plays it.
+      const over = (heard: boolean) => { if (attempt !== attemptRef.current) return; heardRef.current = heard ? question.id : ''; setPhase('idle'); };
+      audio.onended = () => over(true); audio.onerror = () => over(false);
+      setPhase('listening');
+      audio.play().catch(() => over(false));
+    }, 3000);
+    return () => clearTimeout(timer);
+  }, [p.autoPlay, question, phase, answerBlob, user]);
+
   const beginPrep = useCallback(async () => {
     if (!user) { setErrMsg('Sign in to save and check your speaking answers.'); setPhase('error'); return; }
     reset();
@@ -240,7 +257,8 @@ export function SpeakingTrainer<Q extends SpeakingQuestion>(p: Props<Q>) {
     setResult(null); setErrMsg('');
     // Optionally play the prompt aloud first.
     const toSpeak = p.speakPrompt?.(question);
-    if (toSpeak) { setPhase('listening'); await speak(toSpeak, question.audioUrl); }
+    const heard = heardRef.current === question.id; heardRef.current = '';
+    if (toSpeak && !heard) { setPhase('listening'); await speak(toSpeak, question.audioUrl); }
     if (attempt !== attemptRef.current) return;
     setPhase('prep');
     setCount(p.prepSeconds);

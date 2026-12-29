@@ -30,6 +30,7 @@ export default function RespondToSituationPage() {
             </div>
           )}
           searchText={(q) => q.situation}
+          autoPlay
           prepSeconds={20}
           recordSeconds={40}
           instructions="Read and listen to the situation, then respond"
