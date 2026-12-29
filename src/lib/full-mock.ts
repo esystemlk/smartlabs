@@ -25,6 +25,9 @@ export const FULL_WEIGHTS: Record<string, number[]> = {
   'select-missing-word': [1,1,0,0,0], 'highlight-incorrect-words': [4,8,13,0,0],
   'write-from-dictation': [5,13,0,0,23],
 };
+/** Seconds to look at the question before its recording plays. */
+const LOOK_SECONDS = 3;
+const LOOK_FIRST = ['retell-lecture', 'listening-mcq-multiple', 'listening-fill-blanks', 'listening-mcq-single', 'highlight-incorrect-words'];
 export const FULL_TASKS = [
   ['read-aloud','Read Aloud',5,40,40], ['repeat-sentence','Repeat Sentence',10,0,15],
   ['describe-image','Describe Image',5,25,40], ['retell-lecture','Retell Lecture',3,10,40],
@@ -39,7 +42,7 @@ export const FULL_TASKS = [
   ['listening-fill-blanks','Fill in the Blanks · Type In',2,0,0], ['highlight-correct-summary','Highlight Correct Summary',2,0,0],
   ['listening-mcq-single','Multiple Choice · Single Answer',2,0,0], ['select-missing-word','Select Missing Word',1,0,0],
   ['highlight-incorrect-words','Highlight Incorrect Words',2,0,0], ['write-from-dictation','Write from Dictation',3,0,0],
-].map(([type,label,count,prepare,respond], i) => ({ type: String(type), label: String(label), count: Number(count), prepare: Number(prepare), respond: Number(respond), part: i < 9 ? 0 : i < 14 ? 1 : 2 }));
+].map(([type,label,count,prepare,respond], i) => ({ type: String(type), label: String(label), count: Number(count), prepare: Number(prepare), respond: Number(respond), look: LOOK_FIRST.includes(String(type)) ? LOOK_SECONDS : 0, part: i < 9 ? 0 : i < 14 ? 1 : 2 }));
 export const PARTS = [{ label: 'Speaking & Writing', seconds: 84*60 }, { label: 'Reading', seconds: 30*60 }, { label: 'Listening', seconds: 43*60 }];
 export type FullAnswer = string | string[] | number[];
 export interface FullScore { raw: number; max: number; percent: number; detail?: unknown }
@@ -90,4 +93,15 @@ export function scoreObjective(type: string, data: Record<string, any>, answer: 
   }
   raw = Math.max(0,Math.min(max,raw));
   return { raw, max, percent: max ? raw/max*100 : 0 };
+}
+
+/** The clock for one question: its own limit, or a fair share of what is left when the section time is shared (as in the real exam). */
+export function questionTime(e: { current: number; partEndsAt: number; questionStartedAt: number; questionEndsAt: number }, tasks: { count: number; part: number; prepare: number; respond: number }[], now: number) {
+  let seen = 0;
+  const task = tasks.find(t => (seen += t.count) > e.current);
+  if (!task) return null;
+  if (task.respond) return { shared: false, total: task.respond * 1000, left: Math.max(0, Math.min(e.questionEndsAt, e.partEndsAt) - now) };
+  const toGo = tasks.filter(t => t.part <= task.part).reduce((n, t) => n + t.count, 0) - e.current;
+  const total = Math.max(0, e.partEndsAt - e.questionStartedAt) / toGo;
+  return { shared: true, total, left: Math.max(0, e.questionStartedAt + total - now) };
 }
