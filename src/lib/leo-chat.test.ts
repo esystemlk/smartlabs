@@ -31,5 +31,8 @@ const now = Date.UTC(2026, 11, 29), about = aboutStudent({ target: 65, exam: now
 assert.match(about, /in 10 days/); assert.match(about, /45 \(2 done\)/); assert.match(about, /overall 55/); assert.match(about, /"he go" should be "he goes"/);
 const c = chatContents([{ from: 'student', text: '', at: 1, file: 'audio', seen: 'hello' }, { from: 'leo', text: 'Good', at: 1 }], 'And now?');
 assert.deepEqual(c.map(x => x.role), ['user', 'model', 'user']); assert.match(JSON.stringify(c[0]), /recording\. It said: hello/);
+const two = chatContents([{ from: 'student', text: '', at: 1, file: 'both', seen: 'Photo: x' }], '', [{ mimeType: 'image/png', data: 'P' }, { mimeType: 'audio/webm', data: 'A' }]);
+assert.match(JSON.stringify(two[0]), /a photo and a recording\. It said: Photo: x/); assert.equal(two[1].parts.length, 3, 'the photo and the recording go together');
+assert.equal(cleanReply(reply(spoken), 'both')!.marking!.total, 13, 'a recording with its photo can be marked'); assert.equal(cleanReply(reply(spoken), 'photo')!.marking, null);
 assert.equal(photoType(new Uint8Array([0xff, 0xd8, 0xff, 0xe0])), 'image/jpeg'); assert.equal(photoType(new Uint8Array([60, 104, 116, 109])), null);
 console.log('leo-chat ok');

@@ -1,7 +1,7 @@
 import { adminDb } from '@/lib/firebase-admin';
 import { AiBusyError, generateWithFailover } from '@/lib/gemini-fetch';
 import { leoDay } from '@/lib/leo';
-import { aboutStudent, chatContents, CHAT_DAILY, CHAT_DAYS, CHAT_MESSAGES, CHAT_SYSTEM, cleanReply, MAX_TEXT, photoType, type ChatMessage } from '@/lib/leo-chat';
+import { aboutStudent, chatContents, CHAT_DAILY, CHAT_DAYS, CHAT_MESSAGES, CHAT_SYSTEM, cleanReply, MAX_TEXT, photoType, SENT, type ChatMessage, type Sent } from '@/lib/leo-chat';
 import { member, no } from '@/lib/server/leo-member';
 import { logAiCall } from '@/lib/services/ai-usage.service';
 import { detectSpeakingAudio } from '@/lib/speaking-recordings';
@@ -48,17 +48,19 @@ export async function POST(request: Request) {
   const ref = chats().doc(id);
   if (form.get('delete') === 'yes') { if (await mine(id, who.uid)) await ref.delete(); return json({ ok: true }); }
 
-  const text = String(form.get('text') ?? '').trim(), blob = form.get('file');
+  const text = String(form.get('text') ?? '').trim(), blobs = form.getAll('file').filter((x): x is File => x instanceof Blob);
   if (text.length > MAX_TEXT) return no(`Please keep a message under ${MAX_TEXT} characters.`, 400);
-  let file: { mimeType: string; data: string } | undefined;
-  if (blob instanceof Blob) {
-    if (blob.size > MAX_FILE) return no('Choose a file smaller than 4 MB.', 413);
+  if (blobs.reduce((n, b) => n + b.size, 0) > MAX_FILE) return no(blobs.length > 1 ? 'The photo and the recording are too big together. Keep them under 4 MB.' : 'Choose a file smaller than 4 MB.', 413);
+  const files: { mimeType: string; data: string }[] = [], isPhoto = (f: { mimeType: string }) => f.mimeType.startsWith('image/');
+  for (const blob of blobs) {
     const bytes = new Uint8Array(await blob.arrayBuffer()), mimeType = photoType(bytes) ?? (bytes.length > 800 ? detectSpeakingAudio(bytes, blob.type) : null);
     if (!mimeType) return no('Leo can open photos (JPG, PNG, WebP) and audio (MP3, M4A, WAV, OGG, WebM).', 415);
-    file = { mimeType, data: Buffer.from(bytes).toString('base64') };
+    if (files.some(f => isPhoto(f) === isPhoto({ mimeType }))) return no('Send one photo and one recording at a time.', 400);
+    files.push({ mimeType, data: Buffer.from(bytes).toString('base64') });
   }
-  if (!text && !file) return no('Write a message first.', 400);
-  const kind = file && (file.mimeType.startsWith('image/') ? 'photo' as const : 'audio' as const);
+  files.sort((a, b) => Number(isPhoto(b)) - Number(isPhoto(a))); // the photo first: it is usually the question
+  if (!text && !files.length) return no('Write a message first.', 400);
+  const kind: Sent | undefined = files.length > 1 ? 'both' : files[0] && (isPhoto(files[0]) ? 'photo' : 'audio');
 
   const old = (await ref.get()).data();
   if (old && old.uid !== who.uid) return no('This chat is no longer here.', 404);
@@ -78,7 +80,7 @@ export async function POST(request: Request) {
   const log = (o: object) => void logAiCall({ userId: who.uid, email: who.email, ip: null, task: 'leo-chat', keyLabel: 'FAILOVER', keyIndex: 0, model: null, success: false, isRateLimit: false, error: null, timestamp: new Date(), ...o }).catch(() => {});
   try {
     const r = await generateWithFailover({
-      contents: chatContents(before, text, file), systemInstruction: { parts: [{ text: `${CHAT_SYSTEM}\n\nTHE STUDENT'S RECORD\n${await about(who.uid, who.account)}` }] },
+      contents: chatContents(before, text, files), systemInstruction: { parts: [{ text: `${CHAT_SYSTEM}\n\nTHE STUDENT'S RECORD\n${await about(who.uid, who.account)}` }] },
       generationConfig: { temperature: 0.3, maxOutputTokens: 8192, responseMimeType: 'application/json' }, deadlineMs: 50_000, attemptMs: 28_000,
       validate: t => !!cleanReply(t, kind),
     });
@@ -87,7 +89,7 @@ export async function POST(request: Request) {
     const pair: ChatMessage[] = [{ from: 'student', text, at, ...(kind ? { file: kind, seen } : {}) }, { from: 'leo', text: reply, at, marking }];
     await adminDb!.runTransaction(async tx => {
       const d = (await tx.get(ref)).data();
-      tx.set(ref, { uid: who.uid, title: d?.title ?? (text.replace(/\s+/g, ' ').slice(0, 60) || (kind === 'photo' ? 'A photo' : 'A recording')), at, expiresAt: at + CHAT_DAYS * 86_400_000, messages: [...(d?.messages ?? []), ...pair] });
+      tx.set(ref, { uid: who.uid, title: d?.title ?? (text.replace(/\s+/g, ' ').slice(0, 60) || SENT[kind!].replace('a', 'A')), at, expiresAt: at + CHAT_DAYS * 86_400_000, messages: [...(d?.messages ?? []), ...pair] });
     });
     return json({ messages: pair, left: CHAT_DAILY - used });
   } catch (e) {
