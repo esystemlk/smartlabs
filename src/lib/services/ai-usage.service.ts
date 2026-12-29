@@ -37,6 +37,8 @@ export async function logAiCall(log: AiCallLog): Promise<void> {
     const db = await getDb();
     if (!db) return;
 
+    if (!log.success) await import('@/lib/site-errors').then(m => m.serverError('ai', `AI: ${log.task}`, log.error ?? 'Failed', log.userId, [log.keyLabel, log.model].filter(Boolean).join(', ')));
+
     const dateStr = log.timestamp.toISOString().slice(0, 10); // YYYY-MM-DD
 
     // 1. Individual call log

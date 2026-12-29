@@ -1,4 +1,4 @@
-import { NextResponse } from 'next/server';
+import { NextResponse, after } from 'next/server';
 import { randomUUID } from 'crypto';
 import admin from 'firebase-admin';
 import { adminDb } from '@/lib/firebase-admin';
@@ -9,6 +9,7 @@ import { FULL_BANKS } from '@/lib/full-mock-bank';
 import { fullMockNo, fullMockId, fullMockSessionId, attemptMockNo, FULL_MOCKS_LIVE, FULL_TASKS, PARTS, aggregateFullScores, speakingTask, type FullAttempt, type FullAnswer } from '@/lib/full-mock';
 import { scoreFullQuestion } from '@/lib/full-mock-scoring';
 import { hasMockAiKey } from '@/lib/mock-ai-context';
+import { serverError } from '@/lib/site-errors';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -138,7 +139,7 @@ export async function GET(req: Request) {
   } catch(e) { return failure(e); }
 }
 function failure(e: unknown) {
-  if (!(e instanceof ExamError)) console.error('[full-mock]',e instanceof Error ? e.message : 'Unexpected error');
+  if (!(e instanceof ExamError)) { console.error('[full-mock]',e instanceof Error ? e.message : 'Unexpected error'); after(() => serverError('server','Full mock',e)); }
   return NextResponse.json({ error:e instanceof ExamError ? e.message : 'The exam service is unavailable. Your saved progress is safe.' },{status:e instanceof ExamError ? e.status : 503});
 }
 export async function POST(req: Request) {
@@ -250,7 +251,8 @@ export async function POST(req: Request) {
       });
       if (claim) {
         try {
-          const score = await scoreFullQuestion(a.questions[index].type,claim.source,claim.answer ?? '',claim.audioPath,req.headers.get('Authorization')!);
+          const score = await scoreFullQuestion(a.questions[index].type,claim.source,claim.answer ?? '',claim.audioPath,req.headers.get('Authorization')!)
+            .catch(e => { after(() => serverError('marking',`Full mock ${attemptMockNo((a as any).mockId)}`,e,a.userId,`question ${index+1}, ${a.questions[index].type}`)); throw new ExamError('Marking this answer failed. It will be tried again.',503); });
           await adminDb!.runTransaction(async tx => {
             const attemptRef=attempts().doc(id);
             const latest=await tx.get(attemptRef);

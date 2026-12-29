@@ -108,6 +108,8 @@ export function FullMockExam({ mock }: { mock: FullMockNo }) {
     const finish=setTimeout(()=>{void stopRecording().then(b=>{if(b)setSample(URL.createObjectURL(b));setIntroPhase('done');});},55000);
     return()=>{left=true;clearTimeout(prepare);clearTimeout(finish);};
   },[screen]);
+  // Staff see what students see: PTE Studio > Admin > Errors.
+  useEffect(()=>{ if(!error||!user)return; const ex=examRef.current; void user.getIdToken().then(t=>fetch('/api/site-errors',{method:'POST',keepalive:true,headers:{Authorization:`Bearer ${t}`,'Content-Type':'application/json'},body:JSON.stringify({kind:'mock',site:'smartlabs.lk',message:error,where:window.location.pathname,brave:'brave' in navigator,detail:ex?.question?`question ${ex.current+1}, ${ex.question.type}`:screen})})).catch(()=>{}); },[error]);
   const [askRestart,setAskRestart] = useState(false);
   const latest = meta?.history?.find((h:any)=>h.id===meta.attemptId)?.status;
   const begin = async (resume = false, restart?: string) => {

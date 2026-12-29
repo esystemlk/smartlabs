@@ -14,11 +14,12 @@ export default function RespondToSituationPage() {
         <SpeakingTrainer
           taskType="respond-to-situation"
           title="Respond to a Situation"
-          subtitle="Read the situation, then respond appropriately and naturally."
+          subtitle="Read and listen to the situation, then respond appropriately and naturally."
           color={task?.color ?? 'cyan'}
           weight={task?.weight ?? '13%'}
           questions={questions}
           getPromptText={(q) => q.situation}
+          speakPrompt={(q) => q.situation}
           renderPrompt={(q) => (
             <div className="space-y-3">
               <div className="flex items-center gap-2 text-muted-foreground">
@@ -31,7 +32,7 @@ export default function RespondToSituationPage() {
           searchText={(q) => q.situation}
           prepSeconds={20}
           recordSeconds={40}
-          instructions="Read the situation, then respond"
+          instructions="Read and listen to the situation, then respond"
         />
       )}</BankQuestions>
     </div>
