@@ -8,6 +8,7 @@ import { useToast } from '@/hooks/use-toast';
 import { payhereUrls } from '@/lib/payhere';
 import { MOCK_PACKAGES } from '@/lib/mock-packages';
 import { FULL_MOCKS_LIVE } from '@/lib/full-mock';
+import { SKILL_TESTS, skillCount } from '@/lib/skill-test';
 import { formatDuration } from '@/types/mock-test';
 import {
   ArrowRight, BookOpen, Clock, Loader2, PenLine, CreditCard, X, Zap,
@@ -233,6 +234,22 @@ function MockTestsInner() {
                 })}
               </div>
             )}
+          </div>
+
+          <div className="max-w-5xl mx-auto mb-10">
+            <h2 className="mb-4 text-sm font-black uppercase tracking-wider text-slate-700">Speaking and listening tests</h2>
+            <div className="grid md:grid-cols-2 gap-5">
+              {([['speaking', 'Speaking tests', 'All seven speaking types with exam timing. Marked by AI: 1 credit for each answer.'], ['listening', 'Listening tests', 'Seven listening types. Each recording plays once. Free, and checked at once.']] as const).map(([kind, title, text]) => (
+                <div key={kind} className="rounded-3xl border border-slate-200 bg-white p-6">
+                  <h3 className="text-lg font-black text-slate-900">{title}</h3>
+                  <p className="mt-1 text-sm leading-relaxed text-slate-500">{text}</p>
+                  <p className="my-4 inline-flex items-center gap-1.5 text-xs font-semibold text-slate-500"><Clock size={14} /> about 15 minutes · {skillCount(kind)} questions</p>
+                  <div className="flex flex-wrap gap-2">
+                    {SKILL_TESTS.map(no => <Link key={no} href={`/mock-tests/pte/${kind}/${no}`} aria-label={`${kind === 'speaking' ? 'Speaking' : 'Listening'} test ${no}`} className="flex-1 whitespace-nowrap rounded-2xl bg-slate-900 px-4 py-3 text-center text-sm font-black text-white hover:bg-slate-800">Test {no}</Link>)}
+                  </div>
+                </div>
+              ))}
+            </div>
           </div>
 
           {/* ── Legacy reading practice ── */}

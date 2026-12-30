@@ -34,7 +34,8 @@ function active(v: any): boolean {
   return ms > Date.now();
 }
 
-export function CreditsPill({ pool, className = '' }: { pool: CreditPool; className?: string }) {
+/** The balance that can pay for AI marking in this pool, or null while it is not known. */
+export function useCredits(pool: CreditPool) {
   const { user } = useUser();
   const firestore = useFirestore();
   const [state, setState] = useState<{ unlimited: boolean; remaining: number } | null>(null);
@@ -51,6 +52,12 @@ export function CreditsPill({ pool, className = '' }: { pool: CreditPool; classN
     }, () => setState(null));
     return () => unsub();
   }, [user, firestore, pool]);
+  return state;
+}
+
+export function CreditsPill({ pool, className = '' }: { pool: CreditPool; className?: string }) {
+  const { user } = useUser();
+  const state = useCredits(pool);
 
   if (!user) return null;
 

@@ -26,7 +26,7 @@ const THEME: Record<string, { text: string; bg: string; soft: string; border: st
   sky:     { text: 'text-sky-600',     bg: 'bg-sky-600',     soft: 'bg-sky-500/10',     border: 'border-sky-500',     ring: 'ring-sky-500/30' },
   violet:  { text: 'text-violet-600',  bg: 'bg-violet-600',  soft: 'bg-violet-500/10',  border: 'border-violet-500',  ring: 'ring-violet-500/30' },
 };
-const theme = (c: string) => THEME[c] ?? THEME.orange;
+export const theme = (c: string) => THEME[c] ?? THEME.orange;
 
 interface Props {
   variant: ListeningVariant;
@@ -185,12 +185,12 @@ export function ListeningTrainer(p: Props) {
   );
 }
 
-type Th = ReturnType<typeof theme>;
-interface Progress { answered: boolean; mark: Mark }
+export type Th = ReturnType<typeof theme>;
+export interface Progress { answered: boolean; mark: Mark }
 type ReportFn = (r: Progress) => void;
 
 /* ── Multiple choice (single / multiple) ─────────────────────────────────── */
-function MultiChoice({ q, multi, submitted, t, onReport }: { q: AnyQ; multi: boolean; submitted: boolean; t: Th; onReport: ReportFn }) {
+export function MultiChoice({ q, multi, submitted, t, onReport }: { q: AnyQ; multi: boolean; submitted: boolean; t: Th; onReport: ReportFn }) {
   const correct = useMemo<Set<string>>(() => new Set(multi ? (q.correctAnswers ?? []) : [q.correctAnswer]), [q, multi]);
   const [sel, setSel] = useState<Set<string>>(new Set());
   useEffect(() => {
@@ -222,7 +222,7 @@ function MultiChoice({ q, multi, submitted, t, onReport }: { q: AnyQ; multi: boo
 }
 
 /* ── Highlight Correct Summary — pick the best summary ───────────────────── */
-function SummaryChoice({ q, submitted, t, onReport }: { q: AnyQ; submitted: boolean; t: Th; onReport: ReportFn }) {
+export function SummaryChoice({ q, submitted, t, onReport }: { q: AnyQ; submitted: boolean; t: Th; onReport: ReportFn }) {
   const [sel, setSel] = useState<string | null>(null);
   useEffect(() => { onReport({ answered: !!sel, mark: markChoices([sel], [q.correctSummaryId]) }); }, [sel, q.correctSummaryId, onReport]);
   return (
@@ -243,7 +243,7 @@ function SummaryChoice({ q, submitted, t, onReport }: { q: AnyQ; submitted: bool
 }
 
 /* ── Select Missing Word ─────────────────────────────────────────────────── */
-function MissingWord({ q, submitted, t, onReport }: { q: AnyQ; submitted: boolean; t: Th; onReport: ReportFn }) {
+export function MissingWord({ q, submitted, t, onReport }: { q: AnyQ; submitted: boolean; t: Th; onReport: ReportFn }) {
   const [sel, setSel] = useState<string | null>(null);
   useEffect(() => { onReport({ answered: !!sel, mark: markChoices([sel], [q.correctAnswer]) }); }, [sel, q.correctAnswer, onReport]);
   return (
@@ -266,7 +266,7 @@ function MissingWord({ q, submitted, t, onReport }: { q: AnyQ; submitted: boolea
 }
 
 /* ── Fill in the Blanks — type each missing word ─────────────────────────── */
-function FillBlanks({ q, submitted, t, onReport }: { q: AnyQ; submitted: boolean; t: Th; onReport: ReportFn }) {
+export function FillBlanks({ q, submitted, t, onReport }: { q: AnyQ; submitted: boolean; t: Th; onReport: ReportFn }) {
   const parts: string[] = String(q.transcript).split('{BLANK}');
   const correctWords: string[] = q.correctWords ?? [];
   const [vals, setVals] = useState<string[]>(() => Array(correctWords.length).fill(''));
@@ -299,7 +299,7 @@ function FillBlanks({ q, submitted, t, onReport }: { q: AnyQ; submitted: boolean
 }
 
 /* ── Highlight Incorrect Words — click words that differ from the audio ───── */
-function HighlightWords({ q, submitted, t, onReport }: { q: AnyQ; submitted: boolean; t: Th; onReport: ReportFn }) {
+export function HighlightWords({ q, submitted, t, onReport }: { q: AnyQ; submitted: boolean; t: Th; onReport: ReportFn }) {
   const words: string[] = q.transcript ?? [];
   const incorrect = useMemo(() => wrongWords(q.transcript ?? [], q.incorrectWords ?? [], q.audioText ?? ''), [q]); // positions
   const [picked, setPicked] = useState<Set<number>>(new Set());
