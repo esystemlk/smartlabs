@@ -167,17 +167,32 @@ function SSTInner() {
     }
   };
 
+  const autoStart = useRef<ReturnType<typeof setTimeout>>();
   const togglePlay = async () => {
+    clearTimeout(autoStart.current);
     let src = audioSrc;
     if (!src) src = await prepareAudio();
     if (!src) return;
     const el = audioRef.current;
     if (!el) return;
     if (isPlaying) { el.pause(); return; }
-    // Start the write timer when the student first hears the lecture.
-    if (!timerRunning && timeLeft === WRITE_SECONDS) setTimerRunning(true);
-    try { await el.play(); } catch { /* autoplay blocked; user can retry */ }
+    if (el.getAttribute('src') !== src) el.src = src; // set only here: a second load of the same sound would stop it
+    try {
+      await el.play();
+      // Start the write timer when the student first hears the lecture.
+      if (!timerRunning && timeLeft === WRITE_SECONDS) setTimerRunning(true);
+    } catch (e) {
+      if ((e as Error)?.name === 'AbortError') return;
+      toast({ variant: 'destructive', title: 'The lecture did not start.', description: 'Press play to listen. If this keeps happening, use Chrome, Edge, Opera or Opera GX.' });
+    }
   };
+  // The lecture starts by itself 3 seconds after the question opens.
+  const playRef = useRef(togglePlay); playRef.current = togglePlay;
+  useEffect(() => {
+    if (!selected?.audioUrl) return;
+    autoStart.current = setTimeout(() => void playRef.current(), 3000);
+    return () => clearTimeout(autoStart.current);
+  }, [selected]);
 
   const handleSubmit = async () => {
     if (!user) { setShowSignIn(true); return; }
@@ -231,12 +246,14 @@ function SSTInner() {
   };
 
   const selectQuestion = (q: PteQuestion) => {
+    audioRef.current?.pause();
     setSelected(q); setSummary(''); setResult(null); setError(null);
     setAudioSrc(null); setIsPlaying(false); setRevealTranscript(false);
     setTimeLeft(WRITE_SECONDS); setTimerRunning(false);
   };
 
   const backToList = () => {
+    audioRef.current?.pause();
     setSelected(null); setSummary(''); setResult(null); setError(null);
     setAudioSrc(null); setIsPlaying(false); setRevealTranscript(false);
     setTimeLeft(WRITE_SECONDS); setTimerRunning(false);
@@ -262,7 +279,6 @@ function SSTInner() {
       {/* Audio element */}
       <audio
         ref={audioRef}
-        src={audioSrc ?? undefined}
         onPlay={() => setIsPlaying(true)}
         onPause={() => setIsPlaying(false)}
         onEnded={() => setIsPlaying(false)}
@@ -300,7 +316,7 @@ function SSTInner() {
                   <p className="text-sm font-black text-slate-800">Listen to the lecture</p>
                   <p className="text-xs text-slate-500 mt-0.5">
                     {selected.audioUrl && selected.audioUrl.trim().length > 0
-                      ? 'Play the audio, then write your summary below. You can replay it.'
+                      ? 'The lecture starts by itself after 3 seconds. Then write your summary below. You can replay it.'
                       : 'AI voice will read the lecture aloud. Play it, then write your summary below.'}
                   </p>
                 </div>

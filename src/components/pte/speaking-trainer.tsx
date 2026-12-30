@@ -9,6 +9,7 @@ import { MAX_SPEAKING_AUDIO_BYTES } from '@/lib/speaking-recordings';
 import { speakingRequest } from '@/lib/services/speaking-recordings.client';
 import { useUser } from '@/firebase';
 import { recordPracticeResult } from '@/lib/services/activity.service';
+import { closeTone, startTone, wakeTone } from '@/lib/start-tone';
 import {
   Mic, Square, Loader2, RotateCcw, Play, Search, ChevronLeft, ChevronRight,
   Shuffle, Volume2, ArrowLeft, BadgeCheck, ListChecks, AlertTriangle,
@@ -68,10 +69,8 @@ interface Props<Q extends SpeakingQuestion> {
   renderPrompt: (q: Q) => React.ReactNode;
   /** Text used for the search box. */
   searchText: (q: Q) => string;
-  /** If set, the prompt is spoken aloud (TTS) before the student records. */
+  /** If set, the question is heard before the student records. Its recording starts by itself 3 seconds after the question opens. */
   speakPrompt?: (q: Q) => string | null;
-  /** The question's recording starts by itself 3 seconds after the question opens. */
-  autoPlay?: boolean;
   prepSeconds: number;
   recordSeconds: number;
   /** Short "how it works" line under the title. */
@@ -170,7 +169,7 @@ export function SpeakingTrainer<Q extends SpeakingQuestion>(p: Props<Q>) {
   const reset = useCallback(() => {
     attemptRef.current++;
     operationRef.current = false;
-    clearTimer(); stopStream(); stopMeter(); promptAudioRef.current?.pause();
+    clearTimer(); stopStream(); stopMeter(); promptAudioRef.current?.pause(); window.speechSynthesis?.cancel();
     if (mediaRef.current) { mediaRef.current.onstop = null; if (mediaRef.current.state !== 'inactive') { try { mediaRef.current.stop(); } catch { /* ignore */ } } }
     mediaRef.current = null; chunksRef.current = [];
     answerIdRef.current = null; setAnswerBlob(null); setSaved(false); setSaveStage('');
@@ -180,7 +179,7 @@ export function SpeakingTrainer<Q extends SpeakingQuestion>(p: Props<Q>) {
 
   // Reset whenever the question changes.
   useEffect(() => { reset(); }, [question?.id, user?.uid, reset]);
-  useEffect(() => () => { attemptRef.current++; clearTimer(); if (mediaRef.current) mediaRef.current.onstop = null; stopStream(); stopMeter(); promptAudioRef.current?.pause(); window.speechSynthesis?.cancel(); }, []);
+  useEffect(() => () => { attemptRef.current++; clearTimer(); if (mediaRef.current) mediaRef.current.onstop = null; stopStream(); stopMeter(); promptAudioRef.current?.pause(); window.speechSynthesis?.cancel(); closeTone(); }, []);
 
   const promptAudioRef = useRef<HTMLAudioElement | null>(null);
   const speak = (text: string, url?: string) => new Promise<void>((resolve) => {
@@ -201,10 +200,13 @@ export function SpeakingTrainer<Q extends SpeakingQuestion>(p: Props<Q>) {
 
   const startRecording = useCallback(async () => {
     const attempt = attemptRef.current;
+    setCount(0);
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
       if (attempt !== attemptRef.current) { stream.getTracks().forEach(track => track.stop()); return; }
       streamRef.current = stream;
+      await startTone(); // "speak now", as in the exam. It ends before the recording starts.
+      if (attempt !== attemptRef.current) return;
       startMeter(stream);
       const mime = MediaRecorder.isTypeSupported('audio/webm;codecs=opus') ? 'audio/webm;codecs=opus' : '';
       const mr = new MediaRecorder(stream, mime ? { mimeType: mime, audioBitsPerSecond: 32000 } : undefined);
@@ -238,7 +240,7 @@ export function SpeakingTrainer<Q extends SpeakingQuestion>(p: Props<Q>) {
   const [blocked, setBlocked] = useState(false);
   const heardRef = useRef(''), autoRef = useRef('');
   useEffect(() => {
-    if (!p.autoPlay || !user || !question?.audioUrl || phase !== 'idle' || answerBlob || autoRef.current === question.id) return;
+    if (!p.speakPrompt || !user || !question?.audioUrl || phase !== 'idle' || answerBlob || autoRef.current === question.id) return;
     const timer = setTimeout(() => {
       const attempt = attemptRef.current, audio = promptAudioRef.current = new Audio(question.audioUrl);
       autoRef.current = question.id;
@@ -249,11 +251,11 @@ export function SpeakingTrainer<Q extends SpeakingQuestion>(p: Props<Q>) {
       audio.play().catch(e => { if (attempt === attemptRef.current) setBlocked(e?.name === 'NotAllowedError'); over(false); });
     }, 3000);
     return () => clearTimeout(timer);
-  }, [p.autoPlay, question, phase, answerBlob, user]);
+  }, [p.speakPrompt, question, phase, answerBlob, user]);
 
   const beginPrep = useCallback(async () => {
     if (!user) { setErrMsg('Sign in to save and check your speaking answers.'); setPhase('error'); return; }
-    setBlocked(false); reset();
+    wakeTone(); setBlocked(false); reset();
     const attempt = attemptRef.current;
     setResult(null); setErrMsg('');
     // Optionally play the prompt aloud first.
@@ -264,6 +266,7 @@ export function SpeakingTrainer<Q extends SpeakingQuestion>(p: Props<Q>) {
     setPhase('prep');
     setCount(p.prepSeconds);
     clearTimer();
+    if (!p.prepSeconds) return void startRecording();
     let remaining = p.prepSeconds;
     timerRef.current = setInterval(() => {
       remaining = Math.max(0, remaining - 1); setCount(remaining);
@@ -372,12 +375,12 @@ export function SpeakingTrainer<Q extends SpeakingQuestion>(p: Props<Q>) {
                 <Mic className="h-4 w-4" /> Start
               </button>
             )}
-            {phase === 'listening' && <p className="flex items-center justify-center gap-2 text-sm font-medium"><Volume2 className="h-5 w-5 animate-pulse" /> Listen…</p>}
+            {phase === 'listening' && <p className="flex items-center justify-center gap-2 text-sm font-medium"><Volume2 className="h-5 w-5 animate-pulse" /> Listen… <button onClick={reset} className="text-xs text-primary underline">Stop</button></p>}
             {phase === 'prep' && (
               <div>
-                <p className="text-sm text-muted-foreground">Get ready — recording starts in</p>
-                <p className={`text-4xl font-black ${t.text}`}>{count}</p>
-                <button onClick={() => { clearTimer(); void startRecording(); }} className="mt-2 text-xs text-primary underline">Skip & record now</button>
+                <p className="text-sm text-muted-foreground">{count ? 'Get ready — recording starts in' : 'Speak after the beep'}</p>
+                {count > 0 && <p className={`text-4xl font-black ${t.text}`}>{count}</p>}
+                {count > 0 && <button onClick={() => { clearTimer(); void startRecording(); }} className="mt-2 text-xs text-primary underline">Skip & record now</button>}
               </div>
             )}
             {phase === 'recording' && (
@@ -453,7 +456,7 @@ export function SpeakingTrainer<Q extends SpeakingQuestion>(p: Props<Q>) {
           )}
         </div>
 
-        <div className="order-first lg:order-last"><CompactQuestionBank questions={p.questions} label={p.searchText} selectedIndex={index} onSelect={setIndex} disabled={busy} mobileCollapse /></div>
+        <div className="order-first lg:order-last"><CompactQuestionBank questions={p.questions} label={p.searchText} selectedIndex={index} onSelect={setIndex} disabled={busy && phase !== 'listening'} mobileCollapse /></div>
       </div>
     </div>
   );

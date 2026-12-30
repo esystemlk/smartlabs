@@ -23,11 +23,11 @@ export default function RepeatSentencePage() {
           renderPrompt={() => (
             <div className="flex flex-col items-center justify-center gap-2 py-6 text-center text-muted-foreground">
               <Volume2 className="h-8 w-8" />
-              <p className="text-sm">Press <b>Start</b> — the sentence will play once. Repeat it right after.</p>
+              <p className="text-sm">The sentence starts by itself. Then press <b>Start</b> and repeat it after the beep.</p>
             </div>
           )}
           searchText={(q) => q.text}
-          prepSeconds={2}
+          prepSeconds={0}
           recordSeconds={15}
           instructions="Listen and repeat"
         />

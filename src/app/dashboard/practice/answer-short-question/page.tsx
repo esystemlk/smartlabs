@@ -23,11 +23,11 @@ export default function AnswerShortQuestionPage() {
           renderPrompt={() => (
             <div className="flex flex-col items-center justify-center gap-2 py-6 text-center text-muted-foreground">
               <MessageCircleQuestion className="h-8 w-8" />
-              <p className="text-sm">Press <b>Start</b> — you’ll hear a short question. Answer immediately in a few words.</p>
+              <p className="text-sm">The question starts by itself. Then press <b>Start</b> and answer in a few words after the beep.</p>
             </div>
           )}
           searchText={(q) => q.question}
-          prepSeconds={2}
+          prepSeconds={0}
           recordSeconds={10}
           instructions="Listen and answer briefly"
         />

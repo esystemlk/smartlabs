@@ -24,12 +24,12 @@ export default function SummarizeGroupDiscussionPage() {
             <div className="flex flex-col items-center justify-center gap-2 py-6 text-center">
               <Headphones className="h-8 w-8 text-muted-foreground" />
               <p className="font-semibold">{q.title}</p>
-              <p className="text-sm text-muted-foreground">Press <b>Start</b> to hear the discussion, then summarize it after a short prep.</p>
+              <p className="text-sm text-muted-foreground">The discussion starts by itself. Then press <b>Start</b>: you get 10 seconds to prepare and 2 minutes to speak.</p>
             </div>
           )}
           searchText={(q) => q.title}
           prepSeconds={10}
-          recordSeconds={40}
+          recordSeconds={120}
           instructions="Listen to the discussion, then summarize"
         />
       )}</BankQuestions>

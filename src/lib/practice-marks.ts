@@ -1,0 +1,21 @@
+// PTE's partial credit for the auto-checked practice questions. The same rules as src/lib/mark.ts in PTE Studio.
+export interface Mark { got: number; of: number }
+
+/** +1 for each right choice, -1 for each wrong one, never below 0. Single choice is the same with one answer. */
+export function markChoices<T>(picked: T[], correct: T[]): Mark {
+  const good = picked.filter(p => correct.includes(p)).length;
+  return { got: Math.max(0, good - (picked.length - good)), of: correct.length };
+}
+
+const same = (a = '', b = '') => a.trim().toLowerCase() === b.trim().toLowerCase();
+export const markBlanks = (given: string[], correct: string[]): Mark => ({ got: correct.filter((c, i) => same(given[i], c)).length, of: correct.length });
+
+/** One mark for each neighbouring pair kept in the right order. */
+export const markOrder = (given: string[], correct: string[]): Mark => ({ got: correct.slice(1).filter((c, i) => given[given.indexOf(c) - 1] === correct[i]).length, of: correct.length - 1 });
+
+const norm = (w = '') => w.replace(/[^A-Za-z0-9']/g, '').toLowerCase();
+/** Positions of the words that differ from the recording. The same word can be right in one place and wrong in another. */
+export function wrongWords(shown: string[], incorrect: string[], spoken: string): number[] {
+  const heard = spoken.split(/\s+/).filter(Boolean), bad = incorrect.map(norm), aligned = heard.length === shown.length;
+  return shown.flatMap((w, i) => (bad.includes(norm(w)) && !(aligned && norm(heard[i]) === norm(w)) ? [i] : []));
+}

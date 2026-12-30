@@ -7,6 +7,8 @@ import { ArrowLeft, Volume2, Loader2, CheckCircle2, XCircle, RotateCcw, ChevronR
 import { cn } from '@/lib/utils';
 import { useUser } from '@/firebase';
 import { recordPracticeResult } from '@/lib/services/activity.service';
+import { markBlanks, markChoices, wrongWords, type Mark } from '@/lib/practice-marks';
+import { closeTone, startTone, wakeTone } from '@/lib/start-tone';
 
 /** Interactive Listening variants (deterministic marking). */
 export type ListeningVariant = 'mcsa' | 'mcma' | 'fill-blanks' | 'summary' | 'missing-word' | 'highlight-words';
@@ -36,36 +38,34 @@ interface Props {
   questions: AnyQ[];
 }
 
-/** Reads text aloud with the browser's speech engine (the "audio" for practice). */
+/** Plays the question's recording, or reads its text with the browser's voice when there is none. A beep marks the end. */
 function useSpeech() {
   const [speaking, setSpeaking] = useState(false);
-  const [supported, setSupported] = useState(true);
-  useEffect(() => {
-    setSupported(typeof window !== 'undefined' && 'speechSynthesis' in window);
-    return () => { audioRef.current?.pause(); try { window.speechSynthesis?.cancel(); } catch { /* ignore */ } };
-  }, []);
+  const [blocked, setBlocked] = useState(false);
   const audioRef = useRef<HTMLAudioElement | null>(null);
-  const speak = useCallback((text: string, url?: string) => {
-    if (url) {
-      const audio = audioRef.current = new Audio(url);
-      audio.onplay = () => setSpeaking(true);
-      audio.onended = audio.onpause = () => setSpeaking(false);
-      audio.play().catch(e => { if (e?.name !== 'AbortError') speak(text); });
-      return;
-    }
-    try {
-      if (!('speechSynthesis' in window)) return;
-      window.speechSynthesis.cancel();
+  const run = useRef(0); // the latest play or stop wins
+  const stop = useCallback(() => { run.current++; audioRef.current?.pause(); try { window.speechSynthesis?.cancel(); } catch { /* ignore */ } setSpeaking(false); }, []);
+  useEffect(() => () => { stop(); closeTone(); }, [stop]);
+  const speak = useCallback(async (text: string, url?: string) => {
+    stop(); setBlocked(false);
+    const me = ++run.current;
+    const over = (heard: boolean) => { if (me !== run.current) return; setSpeaking(false); if (heard) void startTone(); };
+    const voice = () => {
+      if (!('speechSynthesis' in window)) return over(false);
       const u = new SpeechSynthesisUtterance(text);
-      u.rate = 0.96; u.pitch = 1;
-      u.onstart = () => setSpeaking(true);
-      u.onend = () => setSpeaking(false);
-      u.onerror = () => setSpeaking(false);
+      u.lang = 'en-US'; u.rate = 0.96; u.onend = () => over(true); u.onerror = () => over(false);
       window.speechSynthesis.speak(u);
-    } catch { setSpeaking(false); }
-  }, []);
-  const stop = useCallback(() => { audioRef.current?.pause(); try { window.speechSynthesis?.cancel(); } catch { /* ignore */ } setSpeaking(false); }, []);
-  return { speak, stop, speaking, supported };
+    };
+    setSpeaking(true);
+    if (!url) return voice();
+    const audio = audioRef.current ??= new Audio();
+    audio.onended = () => over(true); audio.src = url;
+    try { await audio.play(); } catch (e) {
+      if (me !== run.current) return;
+      if ((e as Error)?.name === 'NotAllowedError') { setBlocked(true); over(false); } else voice();
+    }
+  }, [stop]);
+  return { speak, stop, speaking, blocked };
 }
 
 export function ListeningTrainer(p: Props) {
@@ -74,17 +74,24 @@ export function ListeningTrainer(p: Props) {
   const [index, setIndex] = useState(0);
   const [submitted, setSubmitted] = useState(false);
   const [resetToken, setResetToken] = useState(0);
-  const { speak, stop, speaking, supported } = useSpeech();
+  const [wait, setWait] = useState(3); // seconds until the recording starts by itself
+  const { speak, stop, speaking, blocked } = useSpeech();
 
   const question = p.questions[index];
   const audioText: string = String(question?.audioText ?? question?.audioTextStart ?? '');
 
   const reset = useCallback(() => { setSubmitted(false); setResetToken((n) => n + 1); stop(); }, [stop]);
-  const go = (i: number) => { setIndex(i); reset(); };
+  const go = (i: number) => { setIndex(i); reset(); setWait(3); };
+  useEffect(() => {
+    if (!wait || !question) return;
+    const timer = setTimeout(() => { setWait(wait - 1); if (wait === 1) void speak(audioText, question.audioUrl); }, 1000);
+    return () => clearTimeout(timer);
+  }, [wait, question, audioText, speak]);
 
-  // answered/allCorrect are reported up from each variant renderer.
-  const [progress, setProgress] = useState({ answered: false, allCorrect: false });
-  const onReport = useCallback((r: { answered: boolean; allCorrect: boolean }) => setProgress(r), []);
+  // The marks are reported up from each variant renderer.
+  const [progress, setProgress] = useState<Progress>({ answered: false, mark: { got: 0, of: 1 } });
+  const onReport = useCallback((r: Progress) => setProgress(r), []);
+  const { got, of } = progress.mark, allCorrect = got === of;
   const attemptKey = `${question?.id ?? index}-${resetToken}`;
 
   if (!question) {
@@ -117,13 +124,13 @@ export function ListeningTrainer(p: Props) {
         </div>
         <p className="mt-2 text-sm text-muted-foreground">{p.instructions}</p>
         <button
-          onClick={() => (speaking ? stop() : speak(audioText, question.audioUrl))}
+          onClick={() => { setWait(0); wakeTone(); if (speaking) stop(); else void speak(audioText, question.audioUrl); }}
           className={cn('mt-4 inline-flex items-center gap-2 rounded-xl px-5 py-3 text-sm font-extrabold text-white transition-all active:scale-95', t.bg)}
         >
           {speaking ? <Loader2 size={16} className="animate-spin" /> : <Play size={16} />}
-          {speaking ? 'Playing… (tap to stop)' : 'Play audio'}
+          {speaking ? 'Playing… (tap to stop)' : wait ? `Starts in ${wait} s` : 'Play audio'}
         </button>
-        {!supported && <p className="mt-2 text-xs text-amber-600">Your browser can’t play the audio voice — read the transcript after submitting.</p>}
+        {blocked && <p role="alert" className="mt-3 rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-950">Your browser stopped the sound from starting by itself. Press Play audio to listen. If this keeps happening, use Chrome, Edge, Opera or Opera GX.</p>}
         {p.variant === 'missing-word' && <p className="mt-2 text-xs text-muted-foreground">The last word is replaced by a beep — choose the word that completes the sentence.</p>}
       </div>
 
@@ -138,9 +145,9 @@ export function ListeningTrainer(p: Props) {
 
         {submitted && (
           <div className={cn('mt-5 flex items-center gap-2 rounded-xl border-2 p-3 text-sm font-bold',
-            progress.allCorrect ? 'border-emerald-300 bg-emerald-50 text-emerald-800' : 'border-rose-300 bg-rose-50 text-rose-800')}>
-            {progress.allCorrect ? <CheckCircle2 size={18} /> : <XCircle size={18} />}
-            {progress.allCorrect ? 'Correct — well done!' : 'Not quite — the correct answer is highlighted.'}
+            allCorrect ? 'border-emerald-300 bg-emerald-50 text-emerald-800' : 'border-rose-300 bg-rose-50 text-rose-800')}>
+            {allCorrect ? <CheckCircle2 size={18} /> : <XCircle size={18} />}
+            {allCorrect ? 'Correct — well done!' : `You got ${got} of ${of} mark${of === 1 ? '' : 's'}. The correct answer is highlighted.`}
           </div>
         )}
       </div>
@@ -149,13 +156,13 @@ export function ListeningTrainer(p: Props) {
       <div className="mt-4 flex flex-wrap gap-3">
         {!submitted ? (
           <button onClick={() => {
-            setSubmitted(true);
+            setSubmitted(true); setWait(0); stop();
             if (user) {
               recordPracticeResult(user.uid, {
                 title: p.title,
                 category: 'Listening',
-                score: progress.allCorrect ? 1 : 0,
-                maxScore: 1,
+                score: got,
+                maxScore: of,
               });
             }
           }} disabled={!progress.answered}
@@ -179,15 +186,15 @@ export function ListeningTrainer(p: Props) {
 }
 
 type Th = ReturnType<typeof theme>;
-type ReportFn = (r: { answered: boolean; allCorrect: boolean }) => void;
+interface Progress { answered: boolean; mark: Mark }
+type ReportFn = (r: Progress) => void;
 
 /* ── Multiple choice (single / multiple) ─────────────────────────────────── */
 function MultiChoice({ q, multi, submitted, t, onReport }: { q: AnyQ; multi: boolean; submitted: boolean; t: Th; onReport: ReportFn }) {
   const correct = useMemo<Set<string>>(() => new Set(multi ? (q.correctAnswers ?? []) : [q.correctAnswer]), [q, multi]);
   const [sel, setSel] = useState<Set<string>>(new Set());
   useEffect(() => {
-    const allCorrect = sel.size === correct.size && [...sel].every((x) => correct.has(x));
-    onReport({ answered: sel.size > 0, allCorrect });
+    onReport({ answered: sel.size > 0, mark: markChoices([...sel], [...correct]) });
   }, [sel, correct, onReport]);
   const toggle = (opt: string) => { if (submitted) return; setSel((prev) => { if (!multi) return new Set([opt]); const n = new Set(prev); n.has(opt) ? n.delete(opt) : n.add(opt); return n; }); };
   return (
@@ -209,7 +216,7 @@ function MultiChoice({ q, multi, submitted, t, onReport }: { q: AnyQ; multi: boo
           );
         })}
       </div>
-      {multi && !submitted && <p className="mt-2 text-xs text-muted-foreground">Select all answers that apply.</p>}
+      {multi && !submitted && <p className="mt-2 text-xs text-muted-foreground">Select all answers that apply. A wrong choice loses a mark.</p>}
     </div>
   );
 }
@@ -217,7 +224,7 @@ function MultiChoice({ q, multi, submitted, t, onReport }: { q: AnyQ; multi: boo
 /* ── Highlight Correct Summary — pick the best summary ───────────────────── */
 function SummaryChoice({ q, submitted, t, onReport }: { q: AnyQ; submitted: boolean; t: Th; onReport: ReportFn }) {
   const [sel, setSel] = useState<string | null>(null);
-  useEffect(() => { onReport({ answered: !!sel, allCorrect: sel === q.correctSummaryId }); }, [sel, q.correctSummaryId, onReport]);
+  useEffect(() => { onReport({ answered: !!sel, mark: markChoices([sel], [q.correctSummaryId]) }); }, [sel, q.correctSummaryId, onReport]);
   return (
     <div className="space-y-2.5">
       {(q.summaries as { id: string; text: string }[]).map((s) => {
@@ -238,10 +245,11 @@ function SummaryChoice({ q, submitted, t, onReport }: { q: AnyQ; submitted: bool
 /* ── Select Missing Word ─────────────────────────────────────────────────── */
 function MissingWord({ q, submitted, t, onReport }: { q: AnyQ; submitted: boolean; t: Th; onReport: ReportFn }) {
   const [sel, setSel] = useState<string | null>(null);
-  useEffect(() => { onReport({ answered: !!sel, allCorrect: sel === q.correctAnswer }); }, [sel, q.correctAnswer, onReport]);
+  useEffect(() => { onReport({ answered: !!sel, mark: markChoices([sel], [q.correctAnswer]) }); }, [sel, q.correctAnswer, onReport]);
   return (
     <div>
-      <p className="mb-3 text-sm text-muted-foreground italic">“…{q.audioTextStart} <span className="font-black not-italic">[beep]</span>”</p>
+      {submitted ? <p className="mb-3 text-sm italic text-muted-foreground">“{q.audioTextStart} <b className="not-italic">{q.correctAnswer}</b>”</p>
+        : <p className="mb-3 text-base font-bold">Which word or phrase completes the recording?</p>}
       <div className="flex flex-wrap gap-2.5">
         {(q.options as string[]).map((opt, i) => {
           const chosen = sel === opt; const good = submitted && opt === q.correctAnswer; const bad = submitted && chosen && opt !== q.correctAnswer;
@@ -263,9 +271,7 @@ function FillBlanks({ q, submitted, t, onReport }: { q: AnyQ; submitted: boolean
   const correctWords: string[] = q.correctWords ?? [];
   const [vals, setVals] = useState<string[]>(() => Array(correctWords.length).fill(''));
   useEffect(() => {
-    const answered = vals.every((v) => v.trim());
-    const allCorrect = vals.every((v, i) => v.trim().toLowerCase() === String(correctWords[i] ?? '').toLowerCase());
-    onReport({ answered, allCorrect });
+    onReport({ answered: vals.some((v) => v.trim()), mark: markBlanks(vals, correctWords) });
   }, [vals, correctWords, onReport]);
   return (
     <p className="text-base leading-loose">
@@ -295,20 +301,16 @@ function FillBlanks({ q, submitted, t, onReport }: { q: AnyQ; submitted: boolean
 /* ── Highlight Incorrect Words — click words that differ from the audio ───── */
 function HighlightWords({ q, submitted, t, onReport }: { q: AnyQ; submitted: boolean; t: Th; onReport: ReportFn }) {
   const words: string[] = q.transcript ?? [];
-  const incorrect = useMemo<Set<string>>(() => new Set((q.incorrectWords ?? []).map((w: string) => w.toLowerCase())), [q]);
+  const incorrect = useMemo(() => wrongWords(q.transcript ?? [], q.incorrectWords ?? [], q.audioText ?? ''), [q]); // positions
   const [picked, setPicked] = useState<Set<number>>(new Set());
   useEffect(() => {
-    const chosenWords = [...picked].map((i) => words[i]?.replace(/[.,!?;:]/g, '').toLowerCase());
-    const allTargets = [...incorrect];
-    const allCorrect = chosenWords.length === allTargets.length && chosenWords.every((w) => incorrect.has(w));
-    onReport({ answered: picked.size > 0, allCorrect });
-  }, [picked, words, incorrect, onReport]);
+    onReport({ answered: picked.size > 0, mark: markChoices([...picked], incorrect) });
+  }, [picked, incorrect, onReport]);
   const toggle = (i: number) => { if (submitted) return; setPicked((prev) => { const n = new Set(prev); n.has(i) ? n.delete(i) : n.add(i); return n; }); };
   return (
     <p className="text-base leading-loose">
       {words.map((w, i) => {
-        const clean = w.replace(/[.,!?;:]/g, '').toLowerCase();
-        const isTarget = incorrect.has(clean); const chosen = picked.has(i);
+        const isTarget = incorrect.includes(i); const chosen = picked.has(i);
         const good = submitted && chosen && isTarget; const bad = submitted && chosen && !isTarget; const missed = submitted && !chosen && isTarget;
         return (
           <span key={i}>

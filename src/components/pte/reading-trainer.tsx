@@ -14,6 +14,7 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { useUser } from '@/firebase';
 import { recordPracticeResult } from '@/lib/services/activity.service';
+import { markBlanks, markChoices, markOrder, type Mark } from '@/lib/practice-marks';
 
 // Fixed theme classes per catalogue hue (Tailwind can't build dynamic names).
 const THEME: Record<string, { text: string; bg: string; soft: string; grad: string; ring: string; border: string }> = {
@@ -34,7 +35,7 @@ type AnyQ = any;
 /** What a question renderer reports up to the trainer shell. */
 interface AttemptProgress {
   answered: boolean;   // enough input to allow Submit
-  allCorrect: boolean; // the confirmed answer is fully correct
+  mark: Mark;          // partial credit, as in the exam
 }
 type ReportFn = (r: AttemptProgress) => void;
 
@@ -74,7 +75,8 @@ export function ReadingTrainer(p: Props) {
   // Per-attempt controls.
   const [submitted, setSubmitted] = useState(false); // user confirmed their own answer
   const [peeked, setPeeked] = useState(false);        // user tapped "See Answer"
-  const [progress, setProgress] = useState<AttemptProgress>({ answered: false, allCorrect: false });
+  const [progress, setProgress] = useState<AttemptProgress>({ answered: false, mark: { got: 0, of: 1 } });
+  const { got, of } = progress.mark, allCorrect = got === of;
   const [resetToken, setResetToken] = useState(0);    // bumped on Redo to remount the answer UI
   const [elapsed, setElapsed] = useState(0);          // count-up timer (seconds)
   const [translateOn, setTranslateOn] = useState(false);
@@ -95,7 +97,7 @@ export function ReadingTrainer(p: Props) {
   const resetAttempt = useCallback(() => {
     setSubmitted(false);
     setPeeked(false);
-    setProgress({ answered: false, allCorrect: false });
+    setProgress({ answered: false, mark: { got: 0, of: 1 } });
     setElapsed(0);
     setResetToken((n) => n + 1);
   }, []);
@@ -203,10 +205,10 @@ export function ReadingTrainer(p: Props) {
               {/* Result banner after the learner confirms their own answer. */}
               {submitted && (
                 <div className={cn('mt-5 flex items-center gap-2 rounded-xl border-2 p-3 text-sm font-bold',
-                  progress.allCorrect ? 'border-green-500 bg-green-500/10 text-green-700' : 'border-red-500 bg-red-500/10 text-red-700')}>
-                  {progress.allCorrect
+                  allCorrect ? 'border-green-500 bg-green-500/10 text-green-700' : 'border-red-500 bg-red-500/10 text-red-700')}>
+                  {allCorrect
                     ? <><CheckCircle2 className="h-5 w-5 shrink-0" /> Correct — well done!</>
-                    : <><XCircle className="h-5 w-5 shrink-0" /> Not quite — the correct answer is highlighted above.</>}
+                    : <><XCircle className="h-5 w-5 shrink-0" /> You got {got} of {of} mark{of === 1 ? '' : 's'}. The correct answer is shown above.</>}
                 </div>
               )}
             </div>
@@ -223,8 +225,8 @@ export function ReadingTrainer(p: Props) {
                       recordPracticeResult(user.uid, {
                         title: p.title,
                         category: 'Reading',
-                        score: progress.allCorrect ? 1 : 0,
-                        maxScore: 1,
+                        score: got,
+                        maxScore: of,
                       });
                     }
                   }}
@@ -279,9 +281,7 @@ function DropdownFIB({ q, graded, onReport }: { q: AnyQ; graded: boolean; onRepo
   const parts = q.passage.split(/\{\d+\}/);
 
   useEffect(() => {
-    const answered = q.blanks.every((b: AnyQ) => picked[b.id]);
-    const allCorrect = q.blanks.every((b: AnyQ) => picked[b.id] === b.correctAnswer);
-    onReport({ answered, allCorrect });
+    onReport({ answered: q.blanks.some((b: AnyQ) => picked[b.id]), mark: markBlanks(q.blanks.map((b: AnyQ) => picked[b.id]), q.blanks.map((b: AnyQ) => b.correctAnswer)) });
   }, [picked, q.blanks, onReport]);
 
   return (
@@ -327,9 +327,7 @@ function DragDropFIB({ q, graded, t, onReport }: { q: AnyQ; graded: boolean; t: 
   const parts = q.passage.split('{BLANK}');
 
   useEffect(() => {
-    const answered = answers.every((a) => a !== null);
-    const allCorrect = answers.every((a, i) => a === q.correctWords[i]);
-    onReport({ answered, allCorrect });
+    onReport({ answered: answers.some((a) => a !== null), mark: markBlanks(answers.map((a) => a ?? ''), q.correctWords) });
   }, [answers, q.correctWords, onReport]);
 
   const placeWord = (word: string, bankIdx: number) => {
@@ -408,9 +406,7 @@ function MultiChoice({ q, multi, graded, t, onReport }: { q: AnyQ; multi: boolea
   const [sel, setSel] = useState<Set<string>>(new Set());
 
   useEffect(() => {
-    const answered = sel.size > 0;
-    const allCorrect = sel.size === correctSet.size && [...sel].every((s) => correctSet.has(s));
-    onReport({ answered, allCorrect });
+    onReport({ answered: sel.size > 0, mark: markChoices([...sel], [...correctSet]) });
   }, [sel, correctSet, onReport]);
 
   const toggle = (opt: string) => {
@@ -464,7 +460,7 @@ function MultiChoice({ q, multi, graded, t, onReport }: { q: AnyQ; multi: boolea
       {multi
         ? <div className="space-y-2.5">{rows}</div>
         : <RadioGroup value={[...sel][0] ?? ''} className="space-y-2.5">{rows}</RadioGroup>}
-      {multi && !graded && <p className="mt-2 text-xs text-muted-foreground">Select all answers that apply.</p>}
+      {multi && !graded && <p className="mt-2 text-xs text-muted-foreground">Select all answers that apply. A wrong choice loses a mark.</p>}
       {graded && (
         <div className="mt-4 rounded-xl border border-green-500 bg-green-500/10 p-3 text-sm">
           <span className="font-semibold text-green-800">Correct answer{correctSet.size > 1 ? 's' : ''}: </span>
@@ -485,7 +481,7 @@ function ReorderQ({ q, graded, t, onReport }: { q: AnyQ; graded: boolean; t: Th;
 
   useEffect(() => {
     // A re-order item is always "answered" (there is always an order to submit).
-    onReport({ answered: true, allCorrect: JSON.stringify(items) === JSON.stringify(q.paragraphs) });
+    onReport({ answered: true, mark: markOrder(items, q.paragraphs) });
   }, [items, q.paragraphs, onReport]);
 
   return (

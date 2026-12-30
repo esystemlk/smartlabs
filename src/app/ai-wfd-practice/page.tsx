@@ -19,7 +19,7 @@ interface WfdQuestion {
   wordCount: number;
 }
 
-/** Real exam allows 3 plays of the dictation audio. */
+/** For practice only: the real exam plays each sentence once. */
 const MAX_PLAYS = 3;
 
 export default function WfdPracticePage() {
@@ -94,6 +94,7 @@ export default function WfdPracticePage() {
   );
 
   const selectQuestion = (q: WfdQuestion) => {
+    audioRef.current?.pause();
     setSelected(q);
     setAnswer('');
     setResult(null);
@@ -102,6 +103,7 @@ export default function WfdPracticePage() {
   };
 
   const backToList = () => {
+    audioRef.current?.pause();
     setSelected(null);
     setAnswer('');
     setResult(null);
@@ -109,7 +111,9 @@ export default function WfdPracticePage() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
+  const autoStart = useRef<ReturnType<typeof setTimeout>>();
   const togglePlay = async () => {
+    clearTimeout(autoStart.current);
     const el = audioRef.current;
     if (!el || !audioUrl) return;
     if (isPlaying) { el.pause(); return; }
@@ -121,10 +125,18 @@ export default function WfdPracticePage() {
       el.currentTime = 0;
       await el.play();
       setPlays(p => p + 1);
-    } catch {
-      toast({ variant: 'destructive', title: 'Could not play the audio.' });
+    } catch (e) {
+      if ((e as Error)?.name === 'AbortError') return;
+      toast({ variant: 'destructive', title: 'The sentence did not start.', description: 'Press play to listen. If this keeps happening, use Chrome, Edge, Opera or Opera GX.' });
     }
   };
+  // The sentence starts by itself 3 seconds after its recording is ready.
+  const playRef = useRef(togglePlay); playRef.current = togglePlay;
+  useEffect(() => {
+    if (!audioUrl) return;
+    autoStart.current = setTimeout(() => void playRef.current(), 3000);
+    return () => clearTimeout(autoStart.current);
+  }, [audioUrl]);
 
   const handleSubmit = async () => {
     if (!user) { toast({ variant: 'destructive', title: 'Please sign in to score your answer.' }); return; }
@@ -202,7 +214,7 @@ export default function WfdPracticePage() {
                   <p className="text-sm font-black text-slate-800">Listen to the sentence</p>
                   <p className="text-xs text-slate-500 mt-0.5">
                     {audioUrl
-                      ? `You have up to ${MAX_PLAYS} plays in this practice mode. Type what you hear.`
+                      ? `The sentence starts by itself after 3 seconds. You have up to ${MAX_PLAYS} plays here; the real exam plays it once.`
                       : 'Loading the audio…'}
                   </p>
                 </div>
