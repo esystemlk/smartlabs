@@ -211,6 +211,7 @@ export function ReadingTrainer(p: Props) {
                     : <><XCircle className="h-5 w-5 shrink-0" /> You got {got} of {of} mark{of === 1 ? '' : 's'}. The correct answer is shown above.</>}
                 </div>
               )}
+              {submitted && !allCorrect && (p.variant === 'dropdown' || p.variant === 'dragdrop') && <p className="mt-3 text-sm">Grammar can fix this. <Link href="/dashboard/grammar" className="font-bold text-primary underline">Play an 8-minute grammar lesson</Link>.</p>}
             </div>
           </div>
 
