@@ -4,8 +4,9 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useUser } from '@/firebase';
 import { questionTime, FULL_TASKS, PARTS, SKILLS, speakingTask, type FullAnswer, type FullMockNo } from '@/lib/full-mock';
+import { useOrderDrag } from '@/lib/use-order-drag';
 import { closeTone, startTone, wakeTone } from '@/lib/start-tone';
-import { ArrowRight, Check, Clock3, Headphones, Mic, Volume2, ShieldCheck, BadgeCheck, ChevronUp, ChevronDown, Save, Loader2, AlertCircle, BookOpen, Award, ArrowLeft } from 'lucide-react';
+import { ArrowRight, Check, Clock3, Headphones, Mic, Volume2, ShieldCheck, BadgeCheck, GripVertical, Save, Loader2, AlertCircle, BookOpen, Award, ArrowLeft } from 'lucide-react';
 import { FullMockReport } from '@/components/mock/FullMockReport';
 
 const clock = (n: number) => `${Math.floor(Math.max(0,n)/60).toString().padStart(2,'0')}:${Math.floor(Math.max(0,n)%60).toString().padStart(2,'0')}`;
@@ -260,7 +261,7 @@ function instructions(type:string) {
   if(type==='summarize-spoken-text')return 'Listen once and write a summary of 50–70 words. You have 10 minutes, including the audio.';
   if(type==='write-from-dictation')return 'Listen once and type the sentence exactly. Check spelling before continuing.';
   if(type==='highlight-incorrect-words')return 'Listen once and select the words in the transcript that differ from the recording. Incorrect selections reduce points, to a minimum of zero.';
-  if(type==='reorder-paragraphs')return 'Arrange the paragraphs in the correct order. Use the arrows to move each paragraph. Correct adjacent pairs earn points.';
+  if(type==='reorder-paragraphs')return 'Arrange the paragraphs in the correct order. Drag each paragraph to its place. Correct adjacent pairs earn points.';
   if(type.includes('multiple'))return 'Select all correct answers. Each incorrect selection cancels one correct point; the minimum for this question is zero.';
   if(type==='fill-blanks')return 'Drag a word from the bank into each blank, or select a word using the dropdown. Each correct blank earns one point.';
   if(type.includes('fill-blanks'))return 'Complete each blank with the correct word. Each correct blank earns one point.';
@@ -275,6 +276,6 @@ function BlankQuestion({q,answer,change}:{q:any;answer:FullAnswer;change:(v:Full
 function ReorderQuestion({q,answer,change}:{q:any;answer:FullAnswer;change:(v:FullAnswer)=>void}) {
   const order:string[]=Array.isArray(answer)&&answer.length?answer as string[]:q.paragraphs.map((p:any)=>p.id);
   useEffect(()=>{if(!Array.isArray(answer)||!answer.length)change(order);},[]);
-  const move=(i:number,by:number)=>{const a=[...order];[a[i],a[i+by]]=[a[i+by],a[i]];change(a);};
-  return <div className="space-y-3">{order.map((id,i)=><div key={id} className="flex items-center gap-4 rounded-xl border border-slate-200 p-4"><span className="text-sm font-bold text-violet-400">{i+1}</span><p className="flex-1 text-base leading-7">{q.paragraphs.find((p:any)=>p.id===id)?.text}</p><div><button aria-label="Move paragraph up" disabled={i===0} className="block p-1 disabled:opacity-20" onClick={()=>move(i,-1)}><ChevronUp className="h-5 w-5"/></button><button aria-label="Move paragraph down" disabled={i===order.length-1} className="block p-1 disabled:opacity-20" onClick={()=>move(i,1)}><ChevronDown className="h-5 w-5"/></button></div></div>)}</div>;
+  const d=useOrderDrag(order,change);
+  return <><div className="relative flex flex-col gap-3" role="group" aria-label="Paragraphs to put in order">{d.dom.map(id=><div key={id} {...d.item(id)} className="flex select-none items-center gap-4 rounded-xl border border-slate-200 bg-white p-4 cursor-grab data-[dragging]:relative data-[dragging]:z-10 data-[dragging]:cursor-grabbing data-[dragging]:border-violet-500 data-[dragging]:shadow-xl"><span className="text-sm font-bold text-violet-400">{d.place(id)+1}</span><p className="flex-1 text-base leading-7">{q.paragraphs.find((p:any)=>p.id===id)?.text}</p><button {...d.handle(id)} className="flex h-11 w-11 shrink-0 cursor-grab touch-none items-center justify-center rounded-lg text-slate-400 hover:bg-violet-50 hover:text-violet-600"><GripVertical className="h-6 w-6"/></button></div>)}</div><p className="sr-only" role="status">{d.said}</p></>;
 }
