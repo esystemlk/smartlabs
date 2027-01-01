@@ -4,6 +4,7 @@ import {useMemo,useState,type ReactNode} from 'react';
 import Link from 'next/link';
 import {CompactQuestionBank} from './compact-question-bank';
 import {ArrowLeft,ArrowRight,AudioLines,BookOpen,Check,ChevronRight,Headphones,Lightbulb,Loader2,Lock,PenLine,Search,BadgeCheck} from 'lucide-react';
+import {TrainLink} from '@/components/training/train-link';
 import './practice-design.css';
 
 export type PtePracticeKind='swt'|'sst'|'wfd';
@@ -24,7 +25,7 @@ export function PtePracticeHero({kind}:{kind:PtePracticeKind}){
 }
 
 export function PtePracticeSession({kind,questionTitle,hasResult}:{kind:PtePracticeKind;questionTitle:string;hasResult:boolean}){
- const task=practiceDesign[kind];return <div className="pte-practice-session"><div><span className="pte-practice-eyebrow">PTE {task.skill.toUpperCase()} · YOUR PRACTICE SPACE</span><h1 id="practice-workspace-title" tabIndex={-1}>{task.name}</h1><p>{questionTitle}</p></div><div className="pte-practice-session-facts">{task.limits.slice(0,2).map(item=><span key={item}>{item}</span>)}</div><ol className="pte-practice-progress" aria-label="Practice progress">{['Choose a question','Your response','Review feedback'].map((step,index)=><li key={step} aria-current={(hasResult?2:1)===index?'step':undefined}><span>{index<(hasResult?2:1)?<Check size={13}/>:index+1}</span>{step}</li>)}</ol></div>;
+ const task=practiceDesign[kind];return <><div className="pte-practice-session"><div><span className="pte-practice-eyebrow">PTE {task.skill.toUpperCase()} · YOUR PRACTICE SPACE</span><h1 id="practice-workspace-title" tabIndex={-1}>{task.name}</h1><p>{questionTitle}</p></div><div className="pte-practice-session-facts">{task.limits.slice(0,2).map(item=><span key={item}>{item}</span>)}</div><ol className="pte-practice-progress" aria-label="Practice progress">{['Choose a question','Your response','Review feedback'].map((step,index)=><li key={step} aria-current={(hasResult?2:1)===index?'step':undefined}><span>{index<(hasResult?2:1)?<Check size={13}/>:index+1}</span>{step}</li>)}</ol></div>{hasResult&&<TrainLink task={{swt:'summarize-written-text',sst:'summarize-spoken-text',wfd:'write-from-dictation'}[kind]}/>}</>;
 }
 
 type LibraryQuestion={title:string;category?:string;wordCount?:number};

@@ -468,6 +468,7 @@ export default function Header() {
                       <div className="flex items-center gap-3 text-[11px] font-semibold text-muted-foreground">
                         <span className="flex items-center gap-1"><span className="font-black uppercase text-primary">AI</span> = AI-scored</span>
                         <Link href="/dashboard/grammar" className="text-primary hover:underline">Grammar games →</Link>
+                        <Link href="/dashboard/training" className="text-primary hover:underline">Training →</Link>
                         <Link href="/pte-registration" className="text-primary hover:underline">Course plans →</Link>
                       </div>
                     </div>
@@ -879,6 +880,7 @@ export default function Header() {
               <div className="pb-2 border-b border-border">
                 <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-2 px-4">PTE Practice</p>
                 <Link href="/dashboard/grammar" onClick={() => setMobileMenuOpen(false)} className="mx-2 block rounded-lg px-2 py-2 text-sm font-bold hover:bg-muted">Grammar games</Link>
+                <Link href="/dashboard/training" onClick={() => setMobileMenuOpen(false)} className="mx-2 block rounded-lg px-2 py-2 text-sm font-bold hover:bg-muted">Training</Link>
                 {PTE_CATALOG.map((section) => (
                   <details key={section.id} className="group px-2">
                     <summary className="flex cursor-pointer list-none items-center justify-between rounded-lg px-2 py-2 hover:bg-muted">

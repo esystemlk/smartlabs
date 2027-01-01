@@ -1,5 +1,6 @@
 'use client';
 
+import { TrainLink } from '@/components/training/train-link';
 import { normalizeEssayResult } from '@/lib/essay-result-normalize';
 import { useState, useEffect, useRef, useMemo, useCallback } from 'react';
 import Link from 'next/link';
@@ -2432,6 +2433,7 @@ function AIEssayPracticeInner() {
           </div>
         </section>
       )}
+      {showResults && aiResult && <TrainLink task="write-essay" />}
 
       {/* ── Sign-In Modal ── */}
       {showSignInModal && (
