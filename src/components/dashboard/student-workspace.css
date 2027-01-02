@@ -66,3 +66,4 @@ body:has(.student-dock) .smartlabs-accessibility-launcher[data-magnifier="false"
 /* Training, with Pip */
 .training-entry{gap:20px;background:#ffdcc0;color:#1a1240}.training-entry img{width:104px;height:104px;object-fit:contain}
 @media(max-width:640px){.grammar-entry{flex-direction:column;align-items:flex-start;gap:14px;padding:20px}}
+.lessons-entry{background:#dff7c8}

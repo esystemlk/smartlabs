@@ -39,6 +39,7 @@ export function ExamFooter({ exam }: { exam: StudentExam }) {
 }
 
 /** The way into the grammar games, on the home page and the PTE page. */
+const LessonsEntry = () => <Link className="grammar-entry training-entry lessons-entry" href="/dashboard/lessons"><img src="/studio/team/owl-hello.webp" alt="" /><span><b>English lessons</b>Seven lessons from our lecturers: from one sentence to one smooth minute of speech. Free.</span><em>Open lessons <ArrowRight size={17} /></em></Link>;
 const GrammarEntry = () => <Link className="grammar-entry" href="/dashboard/grammar"><span><b>Grammar games</b>New to English rules? Train them with 8-minute games made for PTE. Free.</span><em>Play now <ArrowRight size={17} /></em></Link>;
 const TrainingEntry = () => <Link className="grammar-entry training-entry" href="/dashboard/training"><img src="/studio/pip/plan.webp" alt="" /><span><b>Training</b>Words, sounds, flow, spelling, notes, fast reading and writing steps. Ten short questions a day. Free.</span><em>Start training <ArrowRight size={17} /></em></Link>;
 
@@ -67,6 +68,7 @@ export function StudentHomeView({ name, registrations, results, extra, credits }
       <div className="dash-tiles">{QUICK.map(q => <Link key={q.label} href={q.href} className={`dash-tile dash-tint-${q.tint}`}><Icon3d name={q.icon} /><b>{q.label}</b><small>{q.sub}</small></Link>)}</div>
     </section>
 
+    <LessonsEntry />
     <GrammarEntry />
     <TrainingEntry />
     <a className="dash-ielts" href={IELTS_URL} target="_blank" rel="noopener noreferrer">
@@ -89,7 +91,7 @@ export function PteDashboardView({ skill }: { skill?: string }) {
       text={section ? `Explore ${section.tasks.length} ${section.label.toLowerCase()} tasks. Choose the task you want to practise.` : 'Find every PTE skill in one place. Choose a section, pick a task, and build your confidence one response at a time.'}>
       {!section && <a className="dash-btn dash-btn-light" href={IELTS_URL} target="_blank" rel="noopener noreferrer">Looking for IELTS? IELTS Studio <ArrowUpRight size={16} /></a>}
     </DashboardHero>
-    {!section && <><GrammarEntry /><TrainingEntry /></>}
+    {!section && <><LessonsEntry /><GrammarEntry /><TrainingEntry /></>}
     {!section && <RecordedLearningEntry exam="pte"/>}
     <div className="student-section-heading"><h2>{section ? 'Choose a practice task' : 'Choose your skill'}</h2><span className="student-muted">{section ? 'Full task names. Direct practice links.' : `${PTE_CATALOG.reduce((sum, section) => sum + section.tasks.length, 0)} tasks across four skills`}</span></div>
     {section ? <div className="student-task-list">{section.tasks.map(task => { const href = taskHref(task); return <article className="student-task-row" key={task.taskType}><div><span className="student-eyebrow">{section.label}</span><h2>{task.label}</h2><p>{task.scoring === 'ai' ? 'Practise your response and receive AI practice feedback.' : 'Practise with automatic answer checking.'}</p></div>{href ? <Link className="student-button" href={href}>Start practice <ArrowRight size={16} /></Link> : <span className="student-status">Coming soon</span>}</article>; })}</div>
