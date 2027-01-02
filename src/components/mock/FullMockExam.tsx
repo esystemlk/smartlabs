@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { useUser } from '@/firebase';
 import { FULL_TASKS, speakingTask, type FullAnswer, type FullMockNo } from '@/lib/full-mock';
 import { closeTone, startTone, wakeTone } from '@/lib/start-tone';
-import { ExamScreen, Grading, type Stage } from '@/components/mock/exam/exam';
+import { AdminStart, ExamScreen, Grading, StaffFill, type Stage } from '@/components/mock/exam/exam';
 import { Ask, Ic, Layer } from '@/components/mock/exam/parts';
 import { StartScreens } from '@/components/mock/exam/start';
 import { FullMockReport } from '@/components/mock/FullMockReport';
@@ -113,15 +113,16 @@ export function FullMockExam({ mock }: { mock: FullMockNo }) {
     } catch(e){setError((e as Error).message);setBusy(false);}
   };
   // Staff test mode only (server rejects others): fill the correct answer and move on without waiting for audio or timers.
-  const staffSkip = useCallback(async () => {
-    if(moving.current || !examRef.current?.question) return;
+  // all: fill every empty answer and hand the test in. Before the test starts it also starts it.
+  const staffSkip = useCallback(async (all = false) => {
+    if(moving.current || !all && !examRef.current?.question) return;
     moving.current=true;setBusy(true);setError('');
     try {
       audio.current?.pause(); await stopRecording();
-      const ex=examRef.current;
-      apply(await api({action:'autofill',attemptId:ex.id,index:ex.current}));
+      const ex=examRef.current?.question?examRef.current:await api({action:'start',mock});
+      apply(await api({action:'autofill',attemptId:ex.id,index:ex.current,all}));
     }catch(e){setError((e as Error).message);}finally{moving.current=false;setBusy(false);}
-  },[api,apply]); // eslint-disable-line react-hooks/exhaustive-deps
+  },[api,apply,mock]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Durable, bounded background scoring: each request is awaited by the server before returning.
   // Only one AI worker runs per attempt; a server lease also protects across tabs.
@@ -203,13 +204,14 @@ export function FullMockExam({ mock }: { mock: FullMockNo }) {
     return <>{q.audioUrl&&<audio key={exam.current} ref={audio} src={q.audioUrl} preload="auto" onEnded={()=>{setStage('');void referenceEnded();}} onError={()=>setError('The question audio could not load. Your answer is saved. Check your connection.')}/>}
       <ExamScreen key={`q${exam.current}`} {...{title,answer,stage,busy,problem}} tasks={meta.tasks} parts={meta.parts} current={exam.current} total={exam.total} q={{...q,played:q.played||playedHere.current}} onChange={change} audio={audio.current} stream={stream.current}
         left={{part:exam.partEndsAt-now,question:exam.questionEndsAt-now,look:exam.questionStartedAt+(spec.look||0)*1000-now,prepare:(q.responseStartsAt||exam.questionStartedAt+spec.prepare*1000)-now}}
-        extra={meta.staff&&<button className="xbtn" disabled={busy} onClick={()=>void staffSkip()} title="Staff test mode: fills the correct answer and skips ahead">Staff: fill &amp; skip</button>}
+        extra={meta.staff&&<StaffFill busy={busy} onNext={()=>void staffSkip()} onAll={meta.admin?()=>void staffSkip(true):undefined}/>}
         onNext={()=>void advance()} onExit={()=>void leave()} onPlay={replay} onContinue={()=>void referenceEnded()} onMic={()=>{setError('');autoRecord.current=false;}}/></>;
   }
 
   const last=latest==='in_progress'||latest==='submitted'?latest:null, free=meta.credits.unlimited, none=!free&&meta.credits.remaining<1, past=(meta.history||[]).filter((h:any)=>h.status==='scored').slice(0,3);
   const first=<><div className="tip" style={{marginTop:24}}><Ic n={last?'save':'info'}/><div>{last ? <><h3>{last==='submitted'?'Your last test is being marked':'You have a test in progress'}</h3>{last==='submitted'?'Your results open when they are ready.':'Your answers are saved. Continuing uses no extra credit. The timer kept running.'}<br/><button className="txtbtn" disabled={busy} onClick={()=>last==='submitted'?open(meta.attemptId):void begin(true)}>{busy?'Opening…':last==='submitted'?'See my marking':'Continue my test'}</button>{last==='in_progress'&&!none&&meta.aiReady!==false&&<> · <button className="txtbtn" disabled={busy} onClick={()=>setAskRestart(true)}>Start again{free?'':' (1 credit)'}</button></>}</>
     : meta.aiReady===false ? <><h3>AI marking is not available right now</h3>Please come back later. No credit is used.</> : none ? <><h3>You need 1 mock credit</h3>You can look at the steps, but you cannot start yet.<br/><Link className="txtbtn" href={home}>Get a mock credit</Link></> : <><h3>{free?'Your plan covers this test':`You have ${meta.credits.remaining} mock credit${meta.credits.remaining===1?'':'s'}`}</h3>{free?'AI marking is included.':'Starting uses 1 mock credit. AI marking is included.'}</>}</div></div>
+    {meta.admin&&last!=='submitted'&&meta.aiReady!==false&&!none&&<AdminStart busy={busy} onAll={()=>void staffSkip(true)} onStart={()=>void begin(!!last)}/>}
     {past.length>0&&<div className="links" style={{marginTop:12}}>{past.map((h:any)=><button key={h.id} className="txtbtn" onClick={()=>open(h.id)}>Results of {new Date(h.createdAt).toLocaleDateString()}: {h.results?.overall}</button>)}</div>}</>;
   return <><StartScreens {...{title,first,busy,problem}} tasks={meta.tasks} parts={meta.parts} canStart={!!last||(meta.aiReady!==false&&!none)} credit={last?'This opens your unfinished test. No extra credit is used.':free?'Your plan covers this test.':'The test uses 1 mock credit when the timer starts.'} onExit={()=>{window.location.href=home;}} onStart={()=>void begin(!!last)}/>
     {askRestart&&last&&<Layer cls="only"><Ask icon="info" title="Start again from question 1?" no="Keep my test" yes="Yes, start again" onNo={()=>setAskRestart(false)} onYes={()=>{setAskRestart(false);void begin(false,meta.attemptId);}}>Your unfinished test will close and you cannot go back to it. {free?'':`This uses 1 of your ${meta.credits.remaining} mock credits. `}The timer starts now.</Ask></Layer>}</>;

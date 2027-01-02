@@ -72,6 +72,22 @@ function studentQuestion(source: Record<string, any>, type: string) {
 }
 // Staff test mode: the correct answer for a question, built server-side so the key never reaches the browser.
 // Speaking tasks have no recording, so they are scored as skipped.
+// Fits most topics and has a few mistakes on purpose, so the review has something to correct.
+const TEST_ESSAY = `This question is widely discussed today, and people have strong opinions on both sides. I largely agree with the statement, although I accept that there are good arguments against it. This essay explains my position with reasons and examples.
+
+Firstly, the change would bring clear benefits to ordinary people. When goverments invest in services that everybody can use, daily life becomes cheaper, safer and healthier. For example, many cities that planned carefully now have cleaner air and shorter journeys, and local businesses have grown as a result. These gains are shared by the whole community rather than by a small group.
+
+On the other hand, critics argue that such plans is expensive and take many years to finish. This concern is reasonable, because public money is limited and mistakes are difficult to repair. However, the cost of doing nothing is often higher. If a problem is ignored, it usually becomes larger, and the next generation must pay for it.
+
+In addition, a balanced approach can reduce the risks. Leaders could begin with small projects, measure the results, and listen to the people who are affected before they expand the programme.
+
+In conclusion, I believe that the advantages are greater than the disadvantages. With careful planning and honest communication, society can enjoy the benefits while keeping the costs under control.`;
+/** What a test fill puts in for one question. Spoken answers are recordings made for testing; Repeat Sentence uses its own recording. */
+async function testFill(q: { id: string; type: string }, source: any): Promise<{ answer?: FullAnswer; audioPath?: string }> {
+  if (!speakingTask(q.type)) return { answer:autoAnswer(q.type,source?.data || {}) };
+  const path = q.type === 'repeat-sentence' ? decodeURIComponent(/\/o\/([^?]+)/.exec(source?.audioUrl || '')?.[1] || '') : `full-mock-fill/${q.id}.mp3`;
+  return path && (await admin.storage().bucket(BUCKET).file(path).exists())[0] ? { audioPath:path } : { answer:'' };
+}
 function autoAnswer(type: string, d: Record<string, any>): FullAnswer {
   if (type === 'rw-fill-blanks') return d.blanks.map((b: any) => b.correctAnswer);
   if (type === 'fill-blanks' || type === 'listening-fill-blanks') return d.correctWords.map((w: string) => w.split('|')[0]);
@@ -80,7 +96,7 @@ function autoAnswer(type: string, d: Record<string, any>): FullAnswer {
   if (type === 'highlight-incorrect-words') return d.transcript.map((w: string, i: number) => d.incorrectWords.includes(w) ? i : -1).filter((n: number) => n >= 0);
   if (type === 'write-from-dictation') return d.text;
   if (type === 'swt' || type === 'summarize-spoken-text') return d.sampleAnswer || 'Admin test answer.';
-  if (type === 'write-essay') return 'This is an automatically filled staff test essay used only to check that the mock runs from start to finish.';
+  if (type === 'write-essay') return TEST_ESSAY;
   if (speakingTask(type)) return '';
   return String(d.correctSummaryId ?? d.correctAnswer ?? '');
 }
@@ -135,7 +151,7 @@ export async function GET(req: Request) {
     ]);
     // Mocks may hold different numbers of each task type; show this mock's real counts.
     const tasks = FULL_TASKS.map(t => ({ ...t, count: FULL_BANKS[mock].filter(q => q.type === t.type).length }));
-    return NextResponse.json({ credits, aiReady:aiReady(), attemptId:slot.data()?.attemptId || null, tasks, total:FULL_BANKS[mock].length, parts:PARTS, staff:['admin','developer','teacher'].includes(auth.role),
+    return NextResponse.json({ credits, aiReady:aiReady(), attemptId:slot.data()?.attemptId || null, tasks, total:FULL_BANKS[mock].length, parts:PARTS, staff:['admin','developer','teacher'].includes(auth.role), admin:['admin','developer'].includes(auth.role),
       history: history.docs.filter(d => attemptMockNo(d.data().mockId) === mock && !d.data().replacedAt).map(d => ({ id:d.id, status:d.data().status, createdAt:d.data().createdAt, results:d.data().results || null })).sort((a,b)=>b.createdAt-a.createdAt).slice(0,20) });
   } catch(e) { return failure(e); }
 }
@@ -283,14 +299,34 @@ export async function POST(req: Request) {
     }
     if (!['save','play','respond','autofill'].includes(body.action)) throw new ExamError('Unknown exam action.');
     if (body.action === 'autofill' && !['admin','developer','teacher'].includes(role)) throw new ExamError('Staff access is required.',403);
+    const all = body.action === 'autofill' && body.all === true; // fill every empty answer and hand the test in
+    if (all && !['admin','developer'].includes(role)) throw new ExamError('Admin access is required.',403);
     const index = body.index;
     if (!Number.isInteger(index) || index<0 || index>=a.questions.length) throw new ExamError('Invalid question index.');
     if (body.action === 'save' && !(typeof body.answer === 'string' && body.answer.length<20000 || Array.isArray(body.answer) && body.answer.length<250 && body.answer.every((v: unknown) => typeof v === 'string' && v.length<2000 || typeof v === 'number' && Number.isInteger(v)))) throw new ExamError('Invalid answer.');
+    const fills = new Map<number, Record<string, any>>();
+    if (body.action === 'autofill' && a.status === 'in_progress') {
+      const rows = new Map((await records(id).get()).docs.map(d => [Number(d.id),d.data()]));
+      await Promise.all(a.questions.map(async (q,i) => {
+        const row = rows.get(i);
+        if (!row || (all ? i < a.current || row.audioPath || row.answer?.length : i !== index)) return; // fill-all keeps what the admin answered
+        const fill: Record<string, any> = { ...await testFill(q,row.source),savedAt:Date.now(),autofilledBy:uid };
+        // Answers that need no AI are marked at once, so only the AI answers are left to wait for.
+        if (all && !speakingTask(q.type) && !['swt','write-essay','summarize-spoken-text'].includes(q.type)) fill.score = await scoreFullQuestion(q.type,row.source,fill.answer as FullAnswer,undefined,'');
+        fills.set(i,fill);
+      }));
+    }
     await adminDb!.runTransaction(async tx => {
       const ref = attempts().doc(id); const rowRef = records(id).doc(String(index));
       const [snap,row] = await Promise.all([tx.get(ref),tx.get(rowRef)]);
       const latest = snap.data() as FullAttempt; const now = Date.now();
       if (latest.status !== 'in_progress' || latest.current !== index) return; // repeat saves are idempotent
+      if (all) {
+        fills.forEach((fill,i) => tx.update(records(id).doc(String(i)),fill));
+        latest.scoredIndices = [...new Set([...(latest.scoredIndices || []),...[...fills].filter(([,f]) => f.score).map(([i]) => i)])];
+        latest.current = latest.questions.length; latest.status = 'submitted';
+        tx.set(ref,latest,{merge:true});return;
+      }
       if (now > latest.expiresAt || now > latest.partEndsAt+5000 || now > latest.questionEndsAt+15000) {
         sync(latest,now);tx.set(ref,latest,{merge:true});return;
       }
@@ -303,7 +339,7 @@ export async function POST(req: Request) {
           latest.questionEndsAt = Math.min(latest.partEndsAt,startsAt+spec.respond*1000);
         }
       } else if (body.action === 'autofill') {
-        tx.update(rowRef,{answer:autoAnswer(latest.questions[index].type,row.data()?.source?.data || {}),savedAt:now,autofilledBy:uid});
+        tx.update(rowRef,fills.get(index)!);
         next(latest,now);
       } else if (body.action === 'play') {
         if (!row.data()?.source?.audioUrl || row.data()?.played) return;
