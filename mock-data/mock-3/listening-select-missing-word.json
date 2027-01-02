@@ -1,0 +1,23 @@
+{
+  "section": "listening",
+  "taskType": "select-missing-word",
+  "storagePrefix": "select-missing-word",
+  "source": "mock-3",
+  "items": [
+    {
+      "id": "mock3-1",
+      "title": "Mock 3 — Select Missing Word Q1",
+      "category": "mock-3",
+      "audioTextStart": "So, what is scribing, and why do you feel it helps students? Scribes work for schools and colleges during examinations. Scribing is when somebody writes for a student who finds reading and concentrating for longer periods of time rather challenging, and whose handwriting may also be unclear. The major benefit is that this helps the child relax as it reduces stress levels. Another advantage is keeping a child focused on the question, which in turn helps build confidence. Without confidence, the child might not be able to express their ideas. Because they work as a team, the relationship between the scribe and student is fundamental. The learner is completely relying on someone else, and trusting that person with their answers, so the scribe has to …",
+      "options": [
+        "make students feel comfortable.",
+        "improve students' handwriting.",
+        "write for a long time.",
+        "be a confident person."
+      ],
+      "correctAnswer": "make students feel comfortable.",
+      "localPath": "C:/Users/SMART LABS/Downloads/MockTest/MockTest/assets/audio/p3-s2-q09.mp3",
+      "why": "The ending is about trust between the scribe and the student, so the scribe has to make students feel comfortable."
+    }
+  ]
+}

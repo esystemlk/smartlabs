@@ -1,0 +1,21 @@
+{
+  "section": "writing",
+  "taskType": "swt",
+  "source": "mock-3",
+  "items": [
+    {
+      "id": "mock3-1",
+      "title": "Mock 3 — Summarize Written Text Q1",
+      "category": "mock-3",
+      "passage": "Not only can plants add visual interest to our interior spaces, they are also believed to be beneficial for one's health and well-being. Studies have highlighted a range of benefits that houseplants can bring, from relaxation to improved air quality, and they are widely considered to be a symbol of society's growing appreciation of and respect for nature. Nevertheless, houseplants are not without their environmental issues. Many of the most popular houseplants are those which look unusual and exotic. Inevitably, these are unlikely to be native species, and therefore, may be ordered from abroad, increasing their 'plant miles' and carbon emissions. At the very least, such plants may have to be grown in greenhouses, which require special heating and lighting, which, as everyone knows, can be harmful for the environment.\n\nFurthermore, many houseplants are kept in small plastic pots or containers, and as the plants grow, these pots are thrown away. The pots cannot be reused if they have been damaged by the plant's roots so, unfortunately, this creates plastic waste. Therefore, it is worth considering how to reduce the negative impact of houseplants. For instance, instead of ordering plants online to be delivered to your home, there may be opportunities to find plants in the local area. That would cut down on carbon emissions, particularly if you are able to collect the plants on foot. Indeed, many communities have groups where people swap plants and seeds. Not only is this better for the environment, but it is also cheaper. Other steps may include researching energy-efficient ways to keep plants warm, and using containers made from sustainable materials rather than plastic. Simple measures such as these make it possible to appreciate the benefits of houseplants without harming the environment.",
+      "sampleAnswer": "Although houseplants improve well-being and air quality, buying exotic species grown in heated greenhouses and sold in plastic pots harms the environment, so people should obtain plants locally, save energy and choose sustainable containers."
+    },
+    {
+      "id": "mock3-2",
+      "title": "Mock 3 — Summarize Written Text Q2",
+      "category": "mock-3",
+      "passage": "It has been known for some time that working in a complex environment can sharpen certain mental abilities. One of the most well-known examples is that of London taxi drivers, who have to memorise the layout of a vast city and consequently show an enlarged hippocampus, an area of the brain involved in navigation and spatial memory.\n\nA more recent study has attempted to ascertain which factors are generally important in the development of navigational skills. Subjects were asked to complete a task embedded in a computer game which involved memorising a map and then steering a boat using this mental picture.\n\nA number of factors were significant, but one of the most interesting outcomes was that there were differences between those who lived in a rural environment and their town dwelling counterparts. Country dwellers showed significantly better navigational skills, presumably because town dwellers just come to rely on street names and numbers and so these skills are less activated.\n\nMoreover, it appears that the type of city can also make a difference. Subjects from cities with a more organic, less predictable topography performed better than those from the kind of grid-based cities that are common in North America, such as Chicago. There may be a useful maxim for urban planners here, that there can be such a thing as too much simplicity when it comes to city design.",
+      "sampleAnswer": "Navigational skill is developed by complex surroundings, as country dwellers and people from irregular cities performed better than residents of grid-based cities in a recent game study, which suggests that planners should avoid making cities too simple."
+    }
+  ]
+}

@@ -1,0 +1,40 @@
+{
+  "section": "listening",
+  "taskType": "listening-mcq-single",
+  "storagePrefix": "listening-mcq-single",
+  "source": "mock-3",
+  "items": [
+    {
+      "id": "mock3-1",
+      "title": "Mock 3 — Listening MCQ Single Q1",
+      "category": "mock-3",
+      "audioText": "Continuing our topic of human interaction with the environment, let's look now at the popularity of artificial grass. Some companies marketing this grass suggest that it's environmentally friendly. Experts refute this. The grass is essentially a plastic carpet laid over the earth, preventing burrowing insects from reaching the soil and trapping soil-dwelling insects underground. The assumption that artificial grass is easy to care for is also misleading, as it needs a degree of maintenance otherwise it can deteriorate quickly and will then end up in landfill. Better to renounce the idea of having a perfect-looking artificial lawn and opt for a plot of land filled with low-maintenance shrubs and perennial plants. That creates a more manageable and rewarding garden which restores the connection to nature.",
+      "question": "The lecture is about",
+      "options": [
+        "reducing the ecological footprint of artificial grass.",
+        "the remedial action to take following the use of artificial grass.",
+        "the drawbacks of using artificial grass.",
+        "extending the life of artificial grass."
+      ],
+      "correctAnswer": "the drawbacks of using artificial grass.",
+      "localPath": "C:/Users/SMART LABS/Downloads/MockTest/MockTest/assets/audio/p3-s2-q07.mp3",
+      "why": "The speaker lists problems: it harms insects, needs maintenance and ends up in landfill. The advice is to avoid it, not to improve it."
+    },
+    {
+      "id": "mock3-2",
+      "title": "Mock 3 — Listening MCQ Single Q2",
+      "category": "mock-3",
+      "audioText": "So, a word now about the dissertation because you'll also need to start preparing for that this term. I know you don't hand it in until next year, but we need you to decide on your research area and discuss that with your supervisor. The supervisor won't point you to any particular topic, deciding on that's part of your writing process if you like. But they will point out any possible problems and suggest some reading. Then, at the end of term, we want you to give a presentation on what you're going to do, and that does need to be specific, not just a general area. Preferably even with a precise hypothesis you're going to investigate, though we won't hold you to that. A bit tough maybe, but in the past people have often spent too much time wondering what to do, or they change their mind after the end of term, and then they fail to submit their dissertation on time.",
+      "question": "What does the speaker tell the students about preparing to write their dissertation?",
+      "options": [
+        "Students have to put forward a precise hypothesis in their end of term presentation.",
+        "Students need to establish their area of research in detail before the end of term.",
+        "Students should discuss any major changes of topic with their supervisor.",
+        "Students can expect their supervisor to advise them on a suitable topic."
+      ],
+      "correctAnswer": "Students need to establish their area of research in detail before the end of term.",
+      "localPath": "C:/Users/SMART LABS/Downloads/MockTest/MockTest/assets/audio/p3-s2-q08.mp3",
+      "why": "The end-of-term presentation must be specific, 'not just a general area'. A precise hypothesis is only preferred, and the supervisor will not choose the topic."
+    }
+  ]
+}

@@ -1,0 +1,24 @@
+{
+  "section": "speaking",
+  "taskType": "retell-lecture",
+  "storagePrefix": "retell-lecture",
+  "source": "mock-3",
+  "items": [
+    {
+      "id": "mock3-1",
+      "title": "Mock 3 — Retell Lecture Q1",
+      "category": "mock-3",
+      "transcript": "What's the solution to saving the numerous endangered coral reefs which are indispensable to our oceans? They help sustain many underwater species by providing habitats and food and protect coastlines from storms and erosion. However, many of them are now in a dire condition. One essential element for a healthy reef is the presence of fish as they feed on algae, small organisms that live on the coral. This is in turn advantageous to the coral itself, as it's competing with the algae for oxygen and light, so there's a relationship of mutual dependence between the fish and the coral. Now scientists are looking into ways of attracting fish to coral reefs that are deteriorating. One promising development is that they have managed to identify what a healthy coral reef sounds like and then make a recording of it. And they've ascertained that if they replay the recording at other spots in the ocean, it draws fish to these locations. The hope is that playing these recordings at failing coral reefs could encourage fish to gather at them, or even to congregate at artificial ones created by conservationists.",
+      "localPath": "C:/Users/SMART LABS/Downloads/MockTest/MockTest/assets/audio/p1-s2-q22.mp3",
+      "imagePath": "C:/Users/SMART LABS/Downloads/MockTest/MockTest/assets/img/q22-coral-reef.png"
+    },
+    {
+      "id": "mock3-2",
+      "title": "Mock 3 — Retell Lecture Q2",
+      "category": "mock-3",
+      "transcript": "So, this of course is the Shard, London's tallest building, and we might even say London's new symbol. It's worth studying not just for the way it blends into the London skyline, but because several new engineering techniques were pioneered when it was built. One was the so-called top-down construction, which basically means that the foundations were dug and the concrete centre of the building was put up at the same time, at least as far as the 23rd story. This reduced the construction time by three months. Although this wasn't an entirely new thing, it had certainly never been used for a skyscraper before. Then there was the use of the building's permanent lift shaft during construction, with the lift jumping higher as the building became taller. That was thought to be the best way to transport people and materials up and down, rather than using any outside construction. And I should also mention the spire, which gives the famous shattered glass appearance. Rather than being lifted up in one piece, it was assembled 300 metres in the air at the top of the building.",
+      "localPath": "C:/Users/SMART LABS/Downloads/MockTest/MockTest/assets/audio/p1-s2-q23.mp3",
+      "imagePath": "C:/Users/SMART LABS/Downloads/MockTest/MockTest/assets/img/q23-the-shard.png"
+    }
+  ]
+}

@@ -1,0 +1,48 @@
+{
+  "section": "listening",
+  "taskType": "listening-mcq-multiple",
+  "storagePrefix": "listening-mcq-multiple",
+  "source": "mock-3",
+  "items": [
+    {
+      "id": "mock3-1",
+      "title": "Mock 3 — Listening MCQ Multiple Q1",
+      "category": "mock-3",
+      "audioText": "I'd like to spend today looking at the importance that the ancient Athenian philosopher Plato placed on education. We truly gain the clearest understanding of Plato's thoughts on education by examining his portrayal of Socrates. Socrates, Plato's most influential teacher and also his friend, was sentenced to death after his philosophical questions threatened the political elite of Athens. The works of Plato take the form of dialogues, and these dialogues categorically present an idealized version of Socrates as a wise and clever teacher. Socrates sought to develop the whole individual. Education was not merely the amassing of facts to the ancient Greeks, but an ability to take one's place in the world and society. Do statements like developing the whole individual and quest for truth remind you of anything? They probably remind you of university recruitment brochures. Plato has without a doubt had an enormous influence on education in the Western world, and many schools base their mission statements on the same terms Plato used to describe an ideal education. If Plato hadn't professed his philosophies, we might be sitting in a very different-looking classroom today.",
+      "question": "What claims does the speaker make about Plato and Socrates?",
+      "options": [
+        "The ideas of both Plato and Socrates have affected education today.",
+        "To some extent, Plato's portrayal of Socrates diverges from reality.",
+        "Socrates developed methods to aid the memorizing of facts.",
+        "Socrates had an influence on how politics was conducted in Athens.",
+        "Socrates believed that the individual was more important than society."
+      ],
+      "correctAnswers": [
+        "The ideas of both Plato and Socrates have affected education today.",
+        "To some extent, Plato's portrayal of Socrates diverges from reality."
+      ],
+      "localPath": "C:/Users/SMART LABS/Downloads/MockTest/MockTest/assets/audio/p3-s2-q01.mp3",
+      "why": "The speaker says schools still use Plato's terms and ideas, and that the dialogues show an 'idealized version' of Socrates. Education was 'not merely the amassing of facts', and it prepared people for their place in society."
+    },
+    {
+      "id": "mock3-2",
+      "title": "Mock 3 — Listening MCQ Multiple Q2",
+      "category": "mock-3",
+      "audioText": "People often think that robots can't be programmed to do creative jobs, such as composing a new original piece of music for a film. But that's not really the case. There are already machines which can compose music or even paint pictures. And robots can think imaginatively in some other situations as well, like coming up with the possible courses of action in response to a problem. They can even list them in order of preference, although we wouldn't want to follow that in all cases, as sometimes there can be ethical dilemmas involved, which only humans can really appreciate. And this brings me on to those jobs where robots can't compete with humans. Which are those which need a good understanding of how people are feeling? So nurses and counselors are pretty safe. The other thing that matters is the actual workplace. A workplace which is structured and predictable, like an airport, is fine, but spaces where there are many objects, all placed randomly, as in many people's homes, are very difficult for robots to cope with. So that plumber who has to deal with emergencies in numerous, unpredictable locations probably can't be replaced.",
+      "question": "According to the speaker, robots can replace humans when a job involves",
+      "options": [
+        "recognising human emotions.",
+        "creating original works of art.",
+        "working in an unstructured environment.",
+        "evaluating solutions to a problem.",
+        "making moral choices."
+      ],
+      "correctAnswers": [
+        "creating original works of art.",
+        "evaluating solutions to a problem."
+      ],
+      "localPath": "C:/Users/SMART LABS/Downloads/MockTest/MockTest/assets/audio/p3-s2-q02.mp3",
+      "why": "Machines already compose music and paint, and robots can list possible solutions in order of preference. Ethics, feelings and unpredictable places are still hard for them."
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "section": "writing",
+  "taskType": "write-essay",
+  "source": "mock-3",
+  "items": [
+    {
+      "id": "mock3-1",
+      "title": "Mock 3 — Write Essay Q1",
+      "category": "mock-3",
+      "text": "As cities continue to expand, governments should prioritize developing stronger public transport networks accessible to everyone instead of constructing additional roads mainly for people who own vehicles. To what extent do you agree or disagree?"
+    }
+  ]
+}

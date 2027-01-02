@@ -1,0 +1,252 @@
+{
+  "section": "reading",
+  "taskType": "rw-fill-blanks",
+  "source": "mock-3",
+  "items": [
+    {
+      "id": "mock3-1",
+      "title": "Mock 3 — Fill in the Blanks (Dropdown) Q1",
+      "category": "mock-3",
+      "passage": "Umami was first identified in Japan, in 1908, when Dr. Kikunae Ikeda concluded that kombu, a type of edible seaweed, had a different taste than most foods. He conducted {1} that found that the high concentration of glutamate in kombu was what made it so tasty. From there, he crystallized monosodium glutamate (MSG), the seasoning that would become {2} the world over.\n\nDecades later, umami became scientifically defined as one of the five individual tastes sensed by receptors on the {3}.\n\nThen in 1996, a team of University of Miami researchers studying taste perception made another breakthrough. They discovered separate taste receptor cells in the tongue for detecting umami. Before then, the concept was uncharted. \"Up until our research, the {4} wisdom in the scientific community was that umami was not a separate sense.\"",
+      "blanks": [
+        {
+          "id": "1",
+          "options": [
+            "experiences",
+            "contests",
+            "experiments",
+            "attempts"
+          ],
+          "correctAnswer": "experiments"
+        },
+        {
+          "id": "2",
+          "options": [
+            "spread",
+            "exported",
+            "exclusive",
+            "popular"
+          ],
+          "correctAnswer": "popular"
+        },
+        {
+          "id": "3",
+          "options": [
+            "fingers",
+            "mouth",
+            "tongue",
+            "jaws"
+          ],
+          "correctAnswer": "tongue"
+        },
+        {
+          "id": "4",
+          "options": [
+            "predominant",
+            "insignificant",
+            "important",
+            "erroneous"
+          ],
+          "correctAnswer": "predominant"
+        }
+      ],
+      "why": "Scientists conduct experiments. 'Become popular the world over' is a natural phrase, and taste receptors are on the tongue. The predominant wisdom is the view most people held before the discovery."
+    },
+    {
+      "id": "mock3-2",
+      "title": "Mock 3 — Fill in the Blanks (Dropdown) Q2",
+      "category": "mock-3",
+      "passage": "Heavy metals occur naturally in rocks and in the earth's surface. At times they can be carried into lakes and rivers {1} natural processes such as volcanic eruptions. However, human activity such as mining can also result in these metals {2} released into the environment. If soil or water is contaminated, then dangerous amounts of these metals can accumulate in food crops. All types of plants can be affected but the {3} sources of heavy metal poisoning in humans are green leafy vegetables like cabbage. Unfortunately, {4} the serious health risks, soil contamination by heavy metals is still a problem in certain parts of the world.",
+      "blanks": [
+        {
+          "id": "1",
+          "options": [
+            "within",
+            "through",
+            "inside",
+            "across"
+          ],
+          "correctAnswer": "through"
+        },
+        {
+          "id": "2",
+          "options": [
+            "are",
+            "were",
+            "to be",
+            "being"
+          ],
+          "correctAnswer": "being"
+        },
+        {
+          "id": "3",
+          "options": [
+            "large",
+            "major",
+            "great",
+            "considerable"
+          ],
+          "correctAnswer": "major"
+        },
+        {
+          "id": "4",
+          "options": [
+            "despite",
+            "nonetheless",
+            "although",
+            "regardless"
+          ],
+          "correctAnswer": "despite"
+        }
+      ],
+      "why": "'Through' shows the means. After 'result in' plus a noun, use the -ing form: 'being released'. 'Major sources' is the usual phrase, and 'despite' comes before a noun phrase."
+    },
+    {
+      "id": "mock3-3",
+      "title": "Mock 3 — Fill in the Blanks (Dropdown) Q3",
+      "category": "mock-3",
+      "passage": "Barbara Hepworth achieved renown for her impressive and thought-provoking sculpture and received plaudits for driving a public art revival in the English town of St. Ives. Born in 1903, Hepworth's career might have begun to stagnate in the 1930s, {1} her visits to the studios of some of her ground-breaking European contemporaries, among whom were Picasso and Mondrian. These interactions are credited with injecting vigour and clarity into Hepworth's work. {2} enough time, Hepworth would harness the inspiration from this tour to create works which were abstract, but also embodied important human relationships. {3} particular interest to Hepworth were the relationships between people and the natural world and those between parents and children.\n\nIn 1939, Hepworth relocated to St. Ives. Although chosen as a place of safety and convenience at the time, this picturesque Cornish town became the place where Hepworth not only established a notable artists' hub, but also thrived as an artist herself. {4} a major figure in the international art scene, Hepworth continued to exhibit all over the world while she was living in St Ives. However, she also gifted her adopted hometown with a public sculpture park made up of her own works.",
+      "blanks": [
+        {
+          "id": "1",
+          "options": [
+            "barring",
+            "but for",
+            "insofar as",
+            "notwithstanding"
+          ],
+          "correctAnswer": "but for"
+        },
+        {
+          "id": "2",
+          "options": [
+            "Considering",
+            "Following",
+            "Given",
+            "Taken"
+          ],
+          "correctAnswer": "Given"
+        },
+        {
+          "id": "3",
+          "options": [
+            "For",
+            "In",
+            "Of",
+            "With"
+          ],
+          "correctAnswer": "Of"
+        },
+        {
+          "id": "4",
+          "options": [
+            "Being",
+            "Having been",
+            "To be",
+            "To have been"
+          ],
+          "correctAnswer": "Being"
+        }
+      ],
+      "why": "'But for' means 'if it had not been for' and matches 'might have begun'. 'Given enough time' and 'Of particular interest' are fixed phrases. 'Being a major figure' gives the reason she kept exhibiting."
+    },
+    {
+      "id": "mock3-4",
+      "title": "Mock 3 — Fill in the Blanks (Dropdown) Q4",
+      "category": "mock-3",
+      "passage": "There have been increasingly worrying developments related to the rapidity of climate change ever since the industrial revolution and the invention of the steam engine. This has resulted {1} the climate crisis that is now of global concern.\n\nIt is apparent that green technology provides the best solution to help prevent further climate damage. Standards of sustainability {2} by non-renewable energy sources, such as nuclear, gas and oil. As an alternative, solar energy is possibly the most underrated of the renewable sources we have access to. Solar power converts natural light into electrical energy by using photovoltaics, thereby reducing levels of pollution and greenhouse gases.\n\n{3}, there have been claims that solar panels are too expensive and unattractive. New insights may help to {4} these issues. Companies are now developing lower-cost and smaller versions of solar panels to make them more attractive to energy consumers.",
+      "blanks": [
+        {
+          "id": "1",
+          "options": [
+            "by",
+            "on",
+            "to",
+            "in"
+          ],
+          "correctAnswer": "in"
+        },
+        {
+          "id": "2",
+          "options": [
+            "has not been met",
+            "have not been met",
+            "were not being met",
+            "had not been met"
+          ],
+          "correctAnswer": "have not been met"
+        },
+        {
+          "id": "3",
+          "options": [
+            "In contrast",
+            "Although",
+            "However",
+            "Even though"
+          ],
+          "correctAnswer": "However"
+        },
+        {
+          "id": "4",
+          "options": [
+            "address",
+            "action",
+            "amend",
+            "process"
+          ],
+          "correctAnswer": "address"
+        }
+      ],
+      "why": "'Result in' leads to an outcome. 'Standards' is plural and the situation continues, so 'have not been met'. 'However' can stand before a comma. We 'address' issues."
+    },
+    {
+      "id": "mock3-5",
+      "title": "Mock 3 — Fill in the Blanks (Dropdown) Q5",
+      "category": "mock-3",
+      "passage": "A topic of gender equality in the workplace has been discussed for a number of years. Recently, research into the topic has been {1} pace with scholars starting to pool their resources in their efforts to collaboratively identify the fundamental themes. Many researchers aim to help address inequality {2} the challenges that exist.\n\nAcademic research examines occupations, industries and organisational hierarchy to gain a deeper understanding of the working realities {3} by women in the labour market. Labour market policies tend to be based on economists' workplace models that involve an outdated assumption that only men have lifelong careers.\n\nThis notion does not tally with today's reality in which women state their intention to work {4} the age of 60. Thus this seismic shift in behaviour should be factored into policy-making decisions and reflected in workplace practices.",
+      "blanks": [
+        {
+          "id": "1",
+          "options": [
+            "increasing",
+            "gathering",
+            "producing",
+            "achieving"
+          ],
+          "correctAnswer": "gathering"
+        },
+        {
+          "id": "2",
+          "options": [
+            "despite",
+            "nevertheless",
+            "although",
+            "however"
+          ],
+          "correctAnswer": "despite"
+        },
+        {
+          "id": "3",
+          "options": [
+            "addressed",
+            "forced",
+            "faced",
+            "resisted"
+          ],
+          "correctAnswer": "faced"
+        },
+        {
+          "id": "4",
+          "options": [
+            "through",
+            "beyond",
+            "towards",
+            "upon"
+          ],
+          "correctAnswer": "beyond"
+        }
+      ],
+      "why": "'Gather pace' means to speed up. 'Despite' comes before a noun phrase, while 'although' needs a full clause. Realities are 'faced', and 'beyond the age of 60' means later than 60."
+    }
+  ]
+}

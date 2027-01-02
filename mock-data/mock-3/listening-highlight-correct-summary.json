@@ -1,0 +1,62 @@
+{
+  "section": "listening",
+  "taskType": "highlight-correct-summary",
+  "storagePrefix": "highlight-correct-summary",
+  "source": "mock-3",
+  "items": [
+    {
+      "id": "mock3-1",
+      "title": "Mock 3 — Highlight Correct Summary Q1",
+      "category": "mock-3",
+      "audioText": "It's been reported recently that some business schools have decided to make changes to students' grades by increasing them by 10 percent. This means that a C grade automatically becomes a B, and a B grade automatically becomes an A under the new grading system. And the change is retrospective, which means that it applies to all grades that have been achieved since the school's current grading system, which was introduced in 2007, has been in place. Now, there are at least eight business schools who've changed their grading levels, and they decided to award their graduates higher grades so they would be more attractive in the highly competitive job market. However, changing grades like this has been criticized by the academic and business communities because many people think the grades have been falsely exaggerated and don't reflect the true ability of the student. In fact, many employers realize when a school has made adjustments to students' grades, and so there is no real benefit in doing this. Lifting the grades may even be damaging to the students because employers may believe that the graduates were given the high grades when they didn't deserve them.",
+      "summaries": [
+        {
+          "id": "s1",
+          "text": "In order to improve the chances of their students obtaining jobs after they have finished their courses, some business schools are adjusting their grades. These adjustments are being made to all grades awarded since 2007 but instead of benefiting the students it is, in some instances, having the opposite effect."
+        },
+        {
+          "id": "s2",
+          "text": "Business students are finding it increasingly difficult to get employment, as the standard of law courses has declined since 2007. Employers have criticized the schools for adopting unsatisfactory teaching methods, and have urged them to ensure students get higher grades."
+        },
+        {
+          "id": "s3",
+          "text": "Some business schools have realized that their grading system has been inaccurate since 2007 and are currently making changes to correct the errors. Students' grades are being revised, and employers have welcomed this move as it means that they will be able to employ better qualified students."
+        },
+        {
+          "id": "s4",
+          "text": "Since 2007, the education of business students has been improving but this has not been reflected in the grades that they are achieving. Business schools have been under pressure from employers to ensure that the grades that students are achieving match their abilities far better than in recent years."
+        }
+      ],
+      "correctSummaryId": "s1",
+      "localPath": "C:/Users/SMART LABS/Downloads/MockTest/MockTest/assets/audio/p3-s2-q05.mp3",
+      "why": "The schools raised grades back to 2007 to make graduates more attractive, but employers notice and may trust the grades less."
+    },
+    {
+      "id": "mock3-2",
+      "title": "Mock 3 — Highlight Correct Summary Q2",
+      "category": "mock-3",
+      "audioText": "This theory, the broken windows theory, has been around since the 1980s and it basically says that signs of petty crime, like broken windows in a neighborhood, will encourage further crime. Whereas if you have a clean, well-maintained environment, this shows that crime isn't tolerated. So the principle is target the petty crime and antisocial behavior and this will reduce not just the petty crime, but serious crime as well, because one leads to the other. It was tried out in New York in the 1990s and the crime figures for that period did show a significant fall in both minor and more serious crime. So they do seem to support this idea, although of course it's very difficult to really establish the cause in these cases. The problem with this theory for me is that it all seems rather superficial. I think any serious student of social science or policing methods would want to ask, but why did this vandalism or antisocial behavior happen in the first place? We want to look at social issues like poverty or unemployment as possible causes and the theory doesn't really address that.",
+      "summaries": [
+        {
+          "id": "s1",
+          "text": "The 'broken windows' theory states that focussing on minor crime in a neighbourhood will result in a fall in general crime levels. In New York, implementing the strategy did coincide with a fall in minor and serious crimes. However, the theory ignores social conditions that may have caused the crime in the first place."
+        },
+        {
+          "id": "s2",
+          "text": "The 'broken windows' theory was tried out in New York in the 1990s. It suggests police should target petty crime because this will also lead to a fall in serious crime. Figures showed a fall in both types of crime and social scientists also welcomed the theory as a way of helping people who live in poor neighbourhoods."
+        },
+        {
+          "id": "s3",
+          "text": "The 'broken windows' theory claims that tackling minor crimes will lead to a drop in all criminal offences, both major and minor. It appears to have been applied successfully in New York. However, we cannot know if it was the real cause as the strategy was accompanied by other changes in police numbers and policing methods."
+        },
+        {
+          "id": "s4",
+          "text": "The 'broken windows' theory states that if police target petty crime in a neighbourhood and ensure the environment is well maintained, then this will reduce crime in general. When this was put into practice in New York, it resulted in a significant fall in petty crime. Unfortunately, the level of serious crime remained the same."
+        }
+      ],
+      "correctSummaryId": "s1",
+      "localPath": "C:/Users/SMART LABS/Downloads/MockTest/MockTest/assets/audio/p3-s2-q06.mp3",
+      "why": "It includes the theory, the New York result and the speaker's main criticism: causes such as poverty and unemployment are ignored."
+    }
+  ]
+}

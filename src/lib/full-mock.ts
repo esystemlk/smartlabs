@@ -1,7 +1,7 @@
-export type FullMockNo = '1' | '2';
-export const FULL_MOCK_NOS: FullMockNo[] = ['1', '2'];
-// Mocks shown to students. Add '2' once its 66 questions and media are seeded and verified.
-export const FULL_MOCKS_LIVE: FullMockNo[] = ['1', '2'];
+export type FullMockNo = '1' | '2' | '3';
+export const FULL_MOCK_NOS: FullMockNo[] = ['1', '2', '3'];
+// Mocks shown to students. Seed and verify the questions and media of a mock before its number is pushed here.
+export const FULL_MOCKS_LIVE: FullMockNo[] = ['1', '2', '3'];
 export const fullMockNo =(v: unknown): FullMockNo => FULL_MOCK_NOS.includes(v as FullMockNo) ? v as FullMockNo : '1';
 export const fullMockId = (n: FullMockNo) => `pte-full-mock-${n}`;
 // Mock 1 kept the bare uid as its session doc; later mocks get their own slot so attempts never collide.
@@ -74,7 +74,7 @@ export function scoreObjective(type: string, data: Record<string, any>, answer: 
   if (type === 'rw-fill-blanks' || type === 'fill-blanks' || type === 'listening-fill-blanks') {
     const correct: string[] = type === 'rw-fill-blanks' ? data.blanks.map((b: any) => b.correctAnswer) : data.correctWords;
     max = correct.length;
-    raw = correct.filter((v,i) => normalize(v) === normalize(arr[i])).length;
+    raw = correct.filter((v,i) => normalize(v).split('|').includes(normalize(arr[i]))).length; // "a|b" accepts both spellings
   } else if (type === 'reorder-paragraphs') {
     max = data.paragraphs.length-1;
     const order = data.paragraphIds ? arr.map(id=>data.paragraphIds.indexOf(String(id))) : arr.map(Number);

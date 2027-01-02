@@ -1,0 +1,37 @@
+{
+  "section": "reading",
+  "taskType": "reading-mcq-single",
+  "source": "mock-3",
+  "items": [
+    {
+      "id": "mock3-1",
+      "title": "Mock 3 — Reading MCQ Single Q1",
+      "category": "mock-3",
+      "passage": "There are multiple reasons why this business textbook is widely used. The author was a professor of business for thirty years and collected together lectures given during that time to create this important work. This explains the broad range of topics covered. An excellent teacher, he makes complicated subjects easy to understand. However, the secret of the book's success is explained by the professor's reason for writing it. He saw a gap in the market which needed filling. Previous textbooks hadn't discussed how 'green' businesses could protect the environment and still make a profit. The professor was ahead of his time and has since influenced business students around the world.",
+      "question": "According to the writer, what is the main reason why the book is so popular?",
+      "options": [
+        "The author is very good at explaining things.",
+        "The book contains some original ideas.",
+        "The author has a lot of teaching experience.",
+        "The book deals with many different subjects."
+      ],
+      "correctAnswer": "The book contains some original ideas.",
+      "why": "'However, the secret of the book's success' signals the main reason: it covered green business before other textbooks did. The other options are true but are not the main reason."
+    },
+    {
+      "id": "mock3-2",
+      "title": "Mock 3 — Reading MCQ Single Q2",
+      "category": "mock-3",
+      "passage": "There is a romantic notion that the forests of North America lay largely untouched before the arrival of European settlers and that the lifestyle of indigenous North American people had had little impact on this pristine wilderness. But studies of pollen and tree survey data have shown a predominance of fire-adapted species such as oak and hickory, which points to a regular, deliberate burning of the undergrowth and low lying trees. It seems that, like the creation of so-called wood pastures in Europe, this burning was a form of forest management practised by indigenous people to promote plant species needed for food and animal fodder.",
+      "question": "What is the writer's main purpose in this extract?",
+      "options": [
+        "to refute the idea that indigenous Americans exerted no control over their environment",
+        "to contrast natural North American forests with the man-made forests of Europe",
+        "to criticise the European settlers' destruction of the forests of North America",
+        "to assert that indigenous Americans' lifestyle had only a negligible effect on the landscape"
+      ],
+      "correctAnswer": "to refute the idea that indigenous Americans exerted no control over their environment",
+      "why": "The writer opens with a popular belief and then uses evidence of deliberate burning to show it is wrong. Europe is only an example, and the settlers are not criticised."
+    }
+  ]
+}

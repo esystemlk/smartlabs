@@ -1,0 +1,29 @@
+{
+  "section": "listening",
+  "taskType": "write-from-dictation",
+  "storagePrefix": "write-from-dictation",
+  "source": "mock-3",
+  "items": [
+    {
+      "id": "mock3-1",
+      "title": "Mock 3 — Write from Dictation Q1",
+      "category": "mock-3",
+      "text": "Objects in the foreground of a painting are usually quite detailed.",
+      "localPath": "C:/Users/SMART LABS/Downloads/MockTest/MockTest/assets/audio/p3-s2-q12.mp3"
+    },
+    {
+      "id": "mock3-2",
+      "title": "Mock 3 — Write from Dictation Q2",
+      "category": "mock-3",
+      "text": "One of the purposes of education is to encourage independent learning.",
+      "localPath": "C:/Users/SMART LABS/Downloads/MockTest/MockTest/assets/audio/p3-s2-q13.mp3"
+    },
+    {
+      "id": "mock3-3",
+      "title": "Mock 3 — Write from Dictation Q3",
+      "category": "mock-3",
+      "text": "Some successful managers do not have academic qualifications.",
+      "localPath": "C:/Users/SMART LABS/Downloads/MockTest/MockTest/assets/audio/p3-s2-q14.mp3"
+    }
+  ]
+}

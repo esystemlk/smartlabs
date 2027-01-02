@@ -1,0 +1,45 @@
+{
+  "section": "reading",
+  "taskType": "mcq-multiple",
+  "source": "mock-3",
+  "items": [
+    {
+      "id": "mock3-1",
+      "title": "Mock 3 — Reading MCQ Multiple Q1",
+      "category": "mock-3",
+      "passage": "The Scream is one of the world's most famous works of art. It was created by the Norwegian artist Edvard Munch in 1893. In fact, Munch produced four pictures of the same scene. All these pictures show a screaming person - it's not clear if it's a man or a woman - standing on a bridge over a river.\n\nMany people have tried to guess the possible reasons why the person is so unhappy. Those ideas are, however, not what interest geographers. Instead, they focus on the sky in the background of the picture. It is an unusual orange and red colour. This could be explained by a real event in the artist's life. He reported in his diary seeing a 'blood red sky' during a walk at sunset.\n\nAccording to a Norwegian scientist, it might have been caused by a rare event known as mother-of-pearl clouds. Mother-of-pearl is a material which the hard outside parts of a sea animal called abalone are made of. The clouds got their name because they look like these parts. They are rare because they can only be seen in certain places and times of day during the winter when a level of the atmosphere, known as the stratosphere, becomes cooler. Normally, the stratosphere is so dry that clouds can't form, but when temperatures get beneath about 108 degrees below zero, all of the water in the air gets cold enough to form small objects made from ice. When the sun hits the perfect place in the sky, these reflect the light, causing the clouds to look as if they're shaking.",
+      "question": "According to the text, which of the following are true statements about mother-of-pearl clouds?",
+      "options": [
+        "They were named after something that is found in the sea.",
+        "They are only able to form when the water in the atmosphere is cold enough.",
+        "They can only be seen in Norway.",
+        "They were seen by the artist early in the morning.",
+        "They were described by many geographers before Munch painted them."
+      ],
+      "correctAnswers": [
+        "They were named after something that is found in the sea.",
+        "They are only able to form when the water in the atmosphere is cold enough."
+      ],
+      "why": "The clouds are named after a material from a sea animal, and they form only when the water in the air gets cold enough. The text says 'certain places', not only Norway, and the walk was at sunset. It mentions no earlier descriptions by geographers."
+    },
+    {
+      "id": "mock3-2",
+      "title": "Mock 3 — Reading MCQ Multiple Q2",
+      "category": "mock-3",
+      "passage": "Most previous decades saw significant increases in the amount of traffic on the roads, but in the 21st century a new trend has become evident. In some industrialised countries, traffic levels and car ownership are falling. It would be wrong to claim that the car industry has never seen this before. In the 1970s, for example, a rise in oil prices meant that owning a car became too expensive for some households.\n\nBut this time the change is more likely to be due to long-term social trends. Many people, or certainly those who live in town, have more facilities available in their immediate environment, which has reduced the need for long drives. Indeed, the rise of online retail often means that a trip to the mall is no longer needed at all. The presence of the Internet at home means more telecommuting, and even online socialising can be seen as a substitute for car trips.\n\nThere are also generational differences. In the past, owning a car was often seen as milestone on the way to maturity and success, like buying your first home, but young people today are not so attached to this idea of cars and homes as status symbols. How these changes will develop over the next decades is unclear but it is entirely possible that, thirty years hence, private car ownership will have become something of a rarity.",
+      "question": "What does the text suggest as possible causes for this century's decline in car use?",
+      "options": [
+        "Car ownership is less strongly associated with success.",
+        "Digital technology means that travel is less necessary.",
+        "People in towns are more aware of environmental issues.",
+        "Owning a car has become more expensive.",
+        "Fewer homes in towns come with space for keeping cars."
+      ],
+      "correctAnswers": [
+        "Car ownership is less strongly associated with success.",
+        "Digital technology means that travel is less necessary."
+      ],
+      "why": "Young people no longer see cars as status symbols, and shopping, working and socialising online replace trips. Higher cost refers to the 1970s. The environment and parking space are never mentioned."
+    }
+  ]
+}

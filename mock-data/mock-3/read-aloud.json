@@ -1,0 +1,43 @@
+{
+  "section": "speaking",
+  "taskType": "read-aloud",
+  "source": "mock-3",
+  "items": [
+    {
+      "id": "mock3-1",
+      "title": "Mock 3 — Read Aloud Q1",
+      "category": "mock-3",
+      "text": "A bridge must carry its own weight as well as the weight of the traffic that crosses it. Engineers therefore study the ground, the wind and the expected number of vehicles before they choose a design. A long bridge often hangs from strong steel cables, while a short one may rest on simple concrete supports."
+    },
+    {
+      "id": "mock3-2",
+      "title": "Mock 3 — Read Aloud Q2",
+      "category": "mock-3",
+      "text": "Learning to play a musical instrument takes patience, because progress is slow at first. Most teachers recommend short practice sessions every day instead of one long session at the weekend. After several months, students usually notice that their hands move more easily and that they can read music with greater confidence."
+    },
+    {
+      "id": "mock3-3",
+      "title": "Mock 3 — Read Aloud Q3",
+      "category": "mock-3",
+      "text": "Honey bees share information about food by performing a kind of dance inside the hive. The direction of the dance shows where the flowers are, and its length shows how far the other bees must fly. This simple but accurate system allows thousands of insects to work together without wasting energy."
+    },
+    {
+      "id": "mock3-4",
+      "title": "Mock 3 — Read Aloud Q4",
+      "category": "mock-3",
+      "text": "Museums do much more than store old objects behind glass. They help visitors understand how people lived, worked and solved problems in the past. Many museums now offer digital tours, so students in distant towns can study important collections without paying for a long journey."
+    },
+    {
+      "id": "mock3-5",
+      "title": "Mock 3 — Read Aloud Q5",
+      "category": "mock-3",
+      "text": "The invention of the printing press revolutionised the spread of knowledge, making books affordable and widely available. Before this, texts were copied by hand, a slow and costly process that limited literacy to a privileged few."
+    },
+    {
+      "id": "mock3-6",
+      "title": "Mock 3 — Read Aloud Q6",
+      "category": "mock-3",
+      "text": "Artificial intelligence is transforming industries ranging from healthcare to transportation. While these technologies promise greater efficiency and new discoveries, they also raise important questions about privacy, employment, and the ethical use of data."
+    }
+  ]
+}

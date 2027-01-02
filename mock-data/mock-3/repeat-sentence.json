@@ -1,0 +1,78 @@
+{
+  "section": "speaking",
+  "taskType": "repeat-sentence",
+  "storagePrefix": "repeat-sentence",
+  "source": "mock-3",
+  "items": [
+    {
+      "id": "mock3-1",
+      "title": "Mock 3 — Repeat Sentence Q1",
+      "category": "mock-3",
+      "text": "Some students participate eagerly in group assignments, whereas others prefer to study independently.",
+      "localPath": "C:/Users/SMART LABS/Downloads/MockTest/MockTest/assets/audio/p1-s2-q07.mp3"
+    },
+    {
+      "id": "mock3-2",
+      "title": "Mock 3 — Repeat Sentence Q2",
+      "category": "mock-3",
+      "text": "The reading list consists of both books and journal articles.",
+      "localPath": "C:/Users/SMART LABS/Downloads/MockTest/MockTest/assets/audio/p1-s2-q08.mp3"
+    },
+    {
+      "id": "mock3-3",
+      "title": "Mock 3 — Repeat Sentence Q3",
+      "category": "mock-3",
+      "text": "Students are not allowed to write in library books.",
+      "localPath": "C:/Users/SMART LABS/Downloads/MockTest/MockTest/assets/audio/p1-s2-q09.mp3"
+    },
+    {
+      "id": "mock3-4",
+      "title": "Mock 3 — Repeat Sentence Q4",
+      "category": "mock-3",
+      "text": "Please remind all visiting lecturers to sign in at reception.",
+      "localPath": "C:/Users/SMART LABS/Downloads/MockTest/MockTest/assets/audio/p1-s2-q10.mp3"
+    },
+    {
+      "id": "mock3-5",
+      "title": "Mock 3 — Repeat Sentence Q5",
+      "category": "mock-3",
+      "text": "A successful entrepreneur needs to have ambition, determination and commitment.",
+      "localPath": "C:/Users/SMART LABS/Downloads/MockTest/MockTest/assets/audio/p1-s2-q11.mp3"
+    },
+    {
+      "id": "mock3-6",
+      "title": "Mock 3 — Repeat Sentence Q6",
+      "category": "mock-3",
+      "text": "Active learning involves taking responsibility for your own studies and analysing what you know.",
+      "localPath": "C:/Users/SMART LABS/Downloads/MockTest/MockTest/assets/audio/p1-s2-q12.mp3"
+    },
+    {
+      "id": "mock3-7",
+      "title": "Mock 3 — Repeat Sentence Q7",
+      "category": "mock-3",
+      "text": "Suburban sprawl is the outward expansion of an urbanised area into its agricultural surroundings.",
+      "localPath": "C:/Users/SMART LABS/Downloads/MockTest/MockTest/assets/audio/p1-s2-q13.mp3"
+    },
+    {
+      "id": "mock3-8",
+      "title": "Mock 3 — Repeat Sentence Q8",
+      "category": "mock-3",
+      "text": "Not getting enough sleep has been associated with numerous health risks.",
+      "localPath": "C:/Users/SMART LABS/Downloads/MockTest/MockTest/assets/audio/p1-s2-q14.mp3"
+    },
+    {
+      "id": "mock3-9",
+      "title": "Mock 3 — Repeat Sentence Q9",
+      "category": "mock-3",
+      "text": "Artificial intelligence may soon replace social media bloggers with robotic alternatives.",
+      "localPath": "C:/Users/SMART LABS/Downloads/MockTest/MockTest/assets/audio/p1-s2-q15.mp3"
+    },
+    {
+      "id": "mock3-10",
+      "title": "Mock 3 — Repeat Sentence Q10",
+      "category": "mock-3",
+      "text": "Scientists are hoping to measure the basic properties of black holes by taking photographs.",
+      "localPath": "C:/Users/SMART LABS/Downloads/MockTest/MockTest/assets/audio/p1-s2-q16.mp3"
+    }
+  ]
+}

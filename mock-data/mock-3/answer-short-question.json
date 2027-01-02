@@ -1,0 +1,48 @@
+{
+  "section": "speaking",
+  "taskType": "answer-short-question",
+  "storagePrefix": "answer-short-question",
+  "source": "mock-3",
+  "items": [
+    {
+      "id": "mock3-1",
+      "title": "Mock 3 — Answer Short Question Q1",
+      "category": "mock-3",
+      "question": "Who do we call to mend a leaking tap or shower?",
+      "answer": "plumber",
+      "localPath": "C:/Users/SMART LABS/Downloads/MockTest/MockTest/assets/audio/p1-s2-q24.mp3"
+    },
+    {
+      "id": "mock3-2",
+      "title": "Mock 3 — Answer Short Question Q2",
+      "category": "mock-3",
+      "question": "What piece of equipment does a doctor use to listen to your heart?",
+      "answer": "stethoscope",
+      "localPath": "C:/Users/SMART LABS/Downloads/MockTest/MockTest/assets/audio/p1-s2-q25.mp3"
+    },
+    {
+      "id": "mock3-3",
+      "title": "Mock 3 — Answer Short Question Q3",
+      "category": "mock-3",
+      "question": "What do people wear on their head to protect themselves when travelling on a motorbike?",
+      "answer": "helmet",
+      "localPath": "C:/Users/SMART LABS/Downloads/MockTest/MockTest/assets/audio/p1-s2-q26.mp3"
+    },
+    {
+      "id": "mock3-4",
+      "title": "Mock 3 — Answer Short Question Q4",
+      "category": "mock-3",
+      "question": "How many sides does an octagon have?",
+      "answer": "eight",
+      "localPath": "C:/Users/SMART LABS/Downloads/MockTest/MockTest/assets/audio/p1-s2-q27.mp3"
+    },
+    {
+      "id": "mock3-5",
+      "title": "Mock 3 — Answer Short Question Q5",
+      "category": "mock-3",
+      "question": "What do you call a geometric shape with five sides?",
+      "answer": "pentagon",
+      "localPath": "C:/Users/SMART LABS/Downloads/MockTest/MockTest/assets/audio/p1-s2-q28.mp3"
+    }
+  ]
+}

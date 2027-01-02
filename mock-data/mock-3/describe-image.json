@@ -1,0 +1,43 @@
+{
+  "section": "speaking",
+  "taskType": "describe-image",
+  "storagePrefix": "describe-image",
+  "source": "mock-3",
+  "items": [
+    {
+      "id": "mock3-1",
+      "title": "Mock 3 — Describe Image Q1",
+      "category": "mock-3",
+      "describe": "Table of the most popular leisure activities among 18-30-year-olds and 31-45-year-olds living in urban and rural areas. It compares leisure activities of two age groups in urban and rural areas. Eating out leads in urban areas (45% and 48%). Rural 18-30-year-olds prefer physical exercise (43%). Rural 31-45-year-olds prefer further education (45%), far above urban residents (17-18%).",
+      "localPath": "C:/Users/SMART LABS/Downloads/MockTest/MockTest/assets/img/q17-leisure-table.png"
+    },
+    {
+      "id": "mock3-2",
+      "title": "Mock 3 — Describe Image Q2",
+      "category": "mock-3",
+      "describe": "Two pie charts of the distribution of blood types in Iceland and Norway. The charts compare blood types O, A, B and AB in Iceland and Norway. Type O is the largest group in Iceland, at more than half. In Norway type A is the largest, at about half, followed by O. Type B is small and AB is the rarest in both countries.",
+      "localPath": "C:/Users/SMART LABS/Downloads/MockTest/MockTest/assets/img/q18-blood-types.png"
+    },
+    {
+      "id": "mock3-3",
+      "title": "Mock 3 — Describe Image Q3",
+      "category": "mock-3",
+      "describe": "Graph of the longest suspension bridge in Japan, Turkey and the USA by length and tower height. It shows bridge length against tower height for three countries. Japan's bridge is the longest (almost 2,000 m) with the tallest towers (about 260 m). Turkey is second (about 1,550 m long). The USA has the shortest of the three (about 1,300 m) and the lowest towers.",
+      "localPath": "C:/Users/SMART LABS/Downloads/MockTest/MockTest/assets/img/q19-suspension-bridges.png"
+    },
+    {
+      "id": "mock3-4",
+      "title": "Mock 3 — Describe Image Q4",
+      "category": "mock-3",
+      "describe": "Bar chart of consumer expenditure in per cent for the United States, 2017-2018. It shows how consumers in the United States spent their money in 2017-2018. Housing is by far the largest item at 33%. Transport (16%), food (12.9%) and insurance (11.6%) follow. Education is the smallest at 2.4%.",
+      "localPath": "C:/Users/SMART LABS/Downloads/MockTest/MockTest/assets/img/q20-consumer-expenditure.png"
+    },
+    {
+      "id": "mock3-5",
+      "title": "Mock 3 — Describe Image Q5",
+      "category": "mock-3",
+      "describe": "Line graph of volunteering in the UK from 2013 to 2018. It shows the percentage of people volunteering in the UK from 2013 to 2018. Those volunteering at least once in the last 12 months fell from about 70% to just over 60%. Those volunteering at least once a month fell from about 44% to 38%. Both lines decline slightly, and the gap between them stays similar.",
+      "localPath": "C:/Users/SMART LABS/Downloads/MockTest/MockTest/assets/img/q21-volunteering-uk.png"
+    }
+  ]
+}

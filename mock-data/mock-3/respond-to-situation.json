@@ -1,0 +1,24 @@
+{
+  "section": "speaking",
+  "taskType": "respond-to-situation",
+  "storagePrefix": "respond-to-situation",
+  "source": "mock-3",
+  "items": [
+    {
+      "id": "mock3-1",
+      "title": "Mock 3 — Respond to a Situation Q1",
+      "category": "mock-3",
+      "situation": "You want to become a volunteer at a local school in your free time and help children with their reading. You decide to tell a member of staff at your university that you want to do this and why you want to do it. You also need advice about how and where you could do this. What do you say?",
+      "sampleAnswer": "Hello, do you have a moment? I have some free time this term, and I would love to volunteer at a local school and help children with their reading. I enjoy working with children, and I think it would also help my own confidence. Could you tell me how to apply, and do you know any schools near here that need volunteers? Thank you.",
+      "localPath": "C:/Users/SMART LABS/Downloads/MockTest/MockTest/assets/audio/p1-s2-q31.mp3"
+    },
+    {
+      "id": "mock3-2",
+      "title": "Mock 3 — Respond to a Situation Q2",
+      "category": "mock-3",
+      "situation": "You are in your second year of university and have been working on a big assignment for your psychology class. Unfortunately, you've had the flu for the past week and couldn't concentrate or get much work done. You have a doctor's note and feel a little better now. You go to your lecturer's office to talk. What would you say?",
+      "sampleAnswer": "Good morning, Professor. I am sorry to trouble you. I have had the flu for the past week, so I could not finish much of my psychology assignment. I have a note from my doctor here. I feel better now, and I have started working again. Could I please have a few more days to finish it properly? I can send you what I have done so far.",
+      "localPath": "C:/Users/SMART LABS/Downloads/MockTest/MockTest/assets/audio/p1-s2-q32.mp3"
+    }
+  ]
+}

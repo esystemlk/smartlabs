@@ -1,0 +1,78 @@
+{
+  "section": "reading",
+  "taskType": "fill-blanks",
+  "source": "mock-3",
+  "items": [
+    {
+      "id": "mock3-1",
+      "title": "Mock 3 — Fill in the Blanks Drag & Drop Q1",
+      "category": "mock-3",
+      "passage": "The {BLANK} of US presidential candidates releasing their tax records started in the 1970s with Richard Nixon, about whom there were a number of questionable stories in the {BLANK}. These suggested that he had used a number of dubious methods to reduce his tax {BLANK} to under a thousand dollars in two years. To pacify the mood of public {BLANK}, Nixon released his tax records for every year that he held office.",
+      "correctWords": [
+        "tradition",
+        "press",
+        "liability",
+        "disquiet"
+      ],
+      "extraWords": [
+        "administration",
+        "election",
+        "accountant"
+      ],
+      "why": "A repeated practice is a tradition. Stories appear in the press, 'tax liability' is the amount owed, and public disquiet is a feeling of worry."
+    },
+    {
+      "id": "mock3-2",
+      "title": "Mock 3 — Fill in the Blanks Drag & Drop Q2",
+      "category": "mock-3",
+      "passage": "Regular exercise is beneficial for those areas of the brain which are {BLANK} in memory and learning. Exercise appears to trigger the {BLANK} of certain chemicals which have a direct {BLANK} on the health of brain cells. It also helps the brain to function by {BLANK} stress and anxiety.",
+      "correctWords": [
+        "involved",
+        "release",
+        "impact",
+        "reducing"
+      ],
+      "extraWords": [
+        "explained",
+        "causing",
+        "consideration"
+      ],
+      "why": "'Involved in', 'trigger the release of' and 'have an impact on' are common word partners. Exercise helps by reducing stress."
+    },
+    {
+      "id": "mock3-3",
+      "title": "Mock 3 — Fill in the Blanks Drag & Drop Q3",
+      "category": "mock-3",
+      "passage": "The number of friends that people have has increased recently due to a(n) {BLANK} rise in social media use. It can be said that collecting friends is the new 21st-century hobby. However, being a friend is about communicating and {BLANK}. And so, if you have hundreds of friends, you have a lot of responsibility. This can make life {BLANK} and lead to a condition called 'friendship overload', which involves feeling like you have too many responsibilities towards friends.",
+      "correctWords": [
+        "huge",
+        "caring",
+        "stressful"
+      ],
+      "extraWords": [
+        "anxious",
+        "relaxing",
+        "fair"
+      ],
+      "why": "A 'huge rise' is a large increase. 'Communicating and caring' are matching -ing forms, and too much responsibility makes life stressful."
+    },
+    {
+      "id": "mock3-4",
+      "title": "Mock 3 — Fill in the Blanks Drag & Drop Q4",
+      "category": "mock-3",
+      "passage": "It is widely accepted that extensive reading can {BLANK} students academically. However, reading fiction also helps develop the skills required to manage social {BLANK}. Such reading enables us to experience situations from other people's {BLANK}, which develops our ability to understand others and react in an appropriate way. For example, in a recent experiment, people who {BLANK} strongly to characters in novels were found to be more likely to help others in need.",
+      "correctWords": [
+        "benefit",
+        "relationships",
+        "perspectives",
+        "relate"
+      ],
+      "extraWords": [
+        "activity",
+        "approaches",
+        "engage"
+      ],
+      "why": "After 'can' you need a verb: 'benefit'. 'Social relationships' and 'from other people's perspectives' are natural phrases, and you 'relate to' a character."
+    }
+  ]
+}

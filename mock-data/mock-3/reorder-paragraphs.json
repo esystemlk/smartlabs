@@ -1,0 +1,32 @@
+{
+  "section": "reading",
+  "taskType": "reorder-paragraphs",
+  "source": "mock-3",
+  "items": [
+    {
+      "id": "mock3-1",
+      "title": "Mock 3 — Reorder Paragraphs Q1",
+      "category": "mock-3",
+      "paragraphs": [
+        "When taking pictures, we presume we're fixing objects in our minds.",
+        "In fact, a research project involving people photographing some museum exhibits, while just looking at others instead of photographing them, suggests we should be sceptical about this.",
+        "When asked for precise details of what they'd seen, participants struggled to recall items they'd photographed, rather than observed.",
+        "It's an oversimplification, however, to assume this proves we remember little of what we photograph, as demonstrated in further experiments where volunteers used zooms to focus in on items to photograph.",
+        "Contrary to what those initial findings suggested, their ability to describe features was now stronger than with items they'd merely looked at."
+      ],
+      "why": "Start with the assumption. 'In fact' then challenges it, the result follows, 'however' limits the result, and 'contrary to those initial findings' closes with the later experiments."
+    },
+    {
+      "id": "mock3-2",
+      "title": "Mock 3 — Reorder Paragraphs Q2",
+      "category": "mock-3",
+      "paragraphs": [
+        "Unlike artistic movements that emerge organically over time, the Dogme 95 school of filmmaking literally announced its arrival when it set out its creative manifesto at a film festival in Paris.",
+        "At this event, the movement's founders argued for a return to a more natural form of filmmaking, with greater emphasis on authenticity and storytelling.",
+        "For them, the prevailing reliance on special effects and digital techniques had been making contemporary cinema too contrived and superficial.",
+        "To combat this, they insisted that under no circumstances would Dogme 95 films make use of props, stunts, or any other cinematic devices that would be unnatural to the setting of the story."
+      ],
+      "why": "'At this event' refers back to the festival, 'For them' refers to the founders, and 'To combat this' refers to cinema being too contrived."
+    }
+  ]
+}

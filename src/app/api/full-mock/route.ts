@@ -74,7 +74,7 @@ function studentQuestion(source: Record<string, any>, type: string) {
 // Speaking tasks have no recording, so they are scored as skipped.
 function autoAnswer(type: string, d: Record<string, any>): FullAnswer {
   if (type === 'rw-fill-blanks') return d.blanks.map((b: any) => b.correctAnswer);
-  if (type === 'fill-blanks' || type === 'listening-fill-blanks') return d.correctWords;
+  if (type === 'fill-blanks' || type === 'listening-fill-blanks') return d.correctWords.map((w: string) => w.split('|')[0]);
   if (type === 'reorder-paragraphs') return d.paragraphIds;
   if (type === 'mcq-multiple' || type === 'listening-mcq-multiple') return d.correctAnswers;
   if (type === 'highlight-incorrect-words') return d.transcript.map((w: string, i: number) => d.incorrectWords.includes(w) ? i : -1).filter((n: number) => n >= 0);

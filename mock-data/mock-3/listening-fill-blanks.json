@@ -1,0 +1,40 @@
+{
+  "section": "listening",
+  "taskType": "listening-fill-blanks",
+  "storagePrefix": "listening-fill-blanks",
+  "source": "mock-3",
+  "items": [
+    {
+      "id": "mock3-1",
+      "title": "Mock 3 — Listening Fill in the Blanks Q1",
+      "category": "mock-3",
+      "audioText": "Harvard is the predominant form of referencing used in universities. It is used for the citation of sources of information used in writing any academic work. This is essential for quoting directly or paraphrasing. When used in the text, a fragment of the information needed to identify the source is used. A more comprehensive list of sources is used at the end of the academic work. These include details of the author, publisher, and year of publication. Accuracy is very important when compiling this list, so attention to detail is required.",
+      "transcript": "Harvard is the {BLANK} form of referencing used in universities. It is used for the {BLANK} of sources of information used in writing any academic work. This is essential for quoting directly or {BLANK}. When used in the text, a fragment of the information needed to identify the source is used. A more {BLANK} list of sources is used at the end of the academic work. These include details of the author, publisher and year of publication. Accuracy is very important when {BLANK} this list so attention to detail is required.",
+      "correctWords": [
+        "predominant",
+        "citation",
+        "paraphrasing",
+        "comprehensive",
+        "compiling"
+      ],
+      "localPath": "C:/Users/SMART LABS/Downloads/MockTest/MockTest/assets/audio/p3-s2-q03.mp3",
+      "why": "These are the words spoken in the recording. Check your spelling, because a misspelled word earns no point."
+    },
+    {
+      "id": "mock3-2",
+      "title": "Mock 3 — Listening Fill in the Blanks Q2",
+      "category": "mock-3",
+      "audioText": "One common trait found in those with good people skills is that they are often socially assertive. This means they interact with confidence and avoid social awkwardness, which can sometimes be an issue. However, even those who pride themselves on being naturally hospitable and welcoming can find social contact hard to maintain over prolonged periods. And actually, experiencing some anxiety is common when walking into a room of strangers. But this needn't be a deterrent to accepting social invitations. The key is to work on overcoming shyness while remaining genuine, as any sort of pretense comes across as false.",
+      "transcript": "One common trait found in those with good people skills is that they are often socially {BLANK}. This means they interact with confidence and avoid social {BLANK}, which can sometimes be an issue. However, even those who pride themselves on being naturally {BLANK} and welcoming can find social contact hard to maintain over prolonged periods. And actually, experiencing some anxiety is common when walking into a room of strangers. But this needn't be a {BLANK} to accepting social invitations. The key is to work on overcoming shyness while remaining genuine, as any sort of {BLANK} comes across as false.",
+      "correctWords": [
+        "assertive",
+        "awkwardness",
+        "hospitable",
+        "deterrent",
+        "pretence|pretense"
+      ],
+      "localPath": "C:/Users/SMART LABS/Downloads/MockTest/MockTest/assets/audio/p3-s2-q04.mp3",
+      "why": "These are the words spoken in the recording. Both 'pretence' and 'pretense' are accepted."
+    }
+  ]
+}

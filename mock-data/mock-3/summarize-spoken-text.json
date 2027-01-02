@@ -1,0 +1,16 @@
+{
+  "section": "listening",
+  "taskType": "summarize-spoken-text",
+  "storagePrefix": "summarize-spoken-text",
+  "source": "mock-3",
+  "items": [
+    {
+      "id": "mock3-1",
+      "title": "Mock 3 — Summarize Spoken Text Q1",
+      "category": "mock-3",
+      "transcript": "Can you imagine a world without the numerals 0 to 9 to represent numbers? We use them every day and don't really think about what we would do without them or even where they came from. In fact, it's almost impossible to imagine life without these numbers and the system of organizing them in different ways to represent different values. Without them, we wouldn't have computers. There would be no travel to space and very little in fields such as medicine or engineering. But here's something to make you stop and think. Would it surprise you to know that these numerals were almost unknown in Europe until the 12th century? The numerals that were generally used before then were those introduced by the ancient Romans and they were complicated and not very easy to use. The new system was first introduced into Europe in Spain from the Middle East by way of India and China. However, it was another 300 years before they were generally accepted. What's clear is that using 0 to 9 opened the way for the world we live in today, which is built on those numerals or digits.",
+      "sampleAnswer": "The numerals 0 to 9 are essential to modern life, because computers, space travel, medicine and engineering depend on them. However, they were almost unknown in Europe until the twelfth century, when people used complicated Roman numerals. They travelled from India through the Middle East and reached Europe through Spain, but it took about three hundred more years before they were generally accepted.",
+      "localPath": "C:/Users/SMART LABS/Downloads/MockTest/MockTest/assets/audio/p3-s1-q01.mp3"
+    }
+  ]
+}
